@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phụ Kiện 665 | Demo website</title>
+<style>
+:root{--red:#c9152b;--red2:#ef3348;--ink:#17202b;--muted:#687386;--line:#e8ebef;--bg:#f6f7f9;--blue:#18a8d8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,Arial,sans-serif;color:var(--ink);background:#fff}button,input{font:inherit}button{cursor:pointer;border:0}.top{background:#171c25;color:#fff;text-align:center;padding:8px;font-size:12px}.wrap{max-width:1240px;margin:auto;padding:0 22px}.head{display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}.logo{width:145px;height:68px;object-fit:contain;flex:0 0 auto}.search{flex:1;display:flex;border:1px solid #dce1e7;border-radius:10px;overflow:hidden}.search input{border:0;padding:13px;flex:1;outline:0}.search button,.primary{background:var(--red);color:#fff;padding:12px 20px;border-radius:8px;font-weight:700}.headlinks{display:flex;gap:16px;font-size:13px}.nav{display:flex;gap:24px;padding:14px 0;border-bottom:1px solid var(--line);font-weight:650;font-size:14px}.nav a{color:inherit;text-decoration:none;cursor:pointer}.nav a:hover{color:var(--red)}.hero{margin:22px 0 30px;position:relative;border-radius:16px;overflow:hidden;background:#090d13}.hero img{width:100%;display:block;height:250px;max-height:250px;object-fit:contain;background:#090d13}.hero .overlay{position:static;padding:13px 20px 17px;color:#fff;text-shadow:none;background:#111b2b}.hero .overlay h1{font-size:clamp(19px,2.5vw,27px);margin:0 0 3px}.hero .overlay p{font-size:13px;margin:0 0 9px}.hero .overlay .pill{margin-bottom:5px}.overlay h1{font-size:clamp(24px,4vw,44px);margin:0 0 6px}.overlay p{margin:0 0 15px}.section{padding:20px 0 34px}.secthead{display:flex;align-items:end;justify-content:space-between;margin-bottom:16px}.secthead h2{font-size:24px;margin:0}.muted{color:var(--muted)}.cats{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}.cat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 8px;text-align:center;font-weight:650}.cat b{display:block;font-size:25px;margin-bottom:7px}.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.product{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.prodimg{height:190px;background:linear-gradient(135deg,#f0f2f5,#fff);display:flex;align-items:center;justify-content:center;padding:12px}.prodimg img{max-width:100%;max-height:100%;object-fit:contain}.placeholder{font-size:52px;filter:drop-shadow(0 10px 10px #aab)}.prodinfo{padding:14px}.sku{font-size:11px;color:var(--muted);letter-spacing:.04em}.prodinfo h3{font-size:15px;margin:5px 0 8px;min-height:44px}.price{font-size:19px;font-weight:800;color:var(--red)}.old{font-size:12px;color:#929aaa;text-decoration:line-through;margin-left:7px}.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;padding:9px;border-radius:8px;background:#fff;border:1px solid var(--line);font-weight:650}.actions .add{background:var(--red);color:white;border-color:var(--red)}.ai-panel{background:linear-gradient(120deg,#111b2b,#122b48);border-radius:16px;padding:28px;color:white;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}.ai-panel h2{font-size:28px;margin:0 0 8px}.ai-box{background:white;color:var(--ink);border-radius:13px;padding:16px}.bubble{padding:11px 13px;border-radius:12px;margin:7px 0;background:#f0f3f7}.bubble.bot{background:#e9f6fc}.aiinput{display:flex;gap:8px;margin-top:12px}.aiinput input{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:10px}.footer{background:#171c25;color:#e9edf3;padding:35px 0;margin-top:40px}.page{display:none}.page.active{display:block}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar input,.toolbar select{padding:10px;border:1px solid var(--line);border-radius:8px}.adminbox{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}.adminbox table{width:100%;border-collapse:collapse;background:white}.adminbox th,.adminbox td{padding:12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.adminbox input{width:115px;padding:7px;border:1px solid #ccd3dd;border-radius:6px}.notice{background:#fff8e7;border:1px solid #f4dfaa;padding:12px;border-radius:9px;color:#6e5210;font-size:13px;margin:14px 0}.pill{display:inline-block;background:#eef6fa;color:#14799a;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:700}.chatpage{max-width:850px;margin:28px auto}.chatwindow{border:1px solid var(--line);border-radius:16px;overflow:hidden}.chathead{padding:18px;background:#13263d;color:white}.chatbody{padding:20px;min-height:300px;background:#fafbfd}.chatbody .bubble{max-width:80%}.chatbody .user{margin-left:auto;background:#fbecef}.chatfoot{padding:14px;border-top:1px solid var(--line);display:flex;gap:8px}.chatfoot input{flex:1;padding:12px;border:1px solid var(--line);border-radius:9px}.toast{position:fixed;bottom:18px;right:18px;background:#17202b;color:white;padding:12px 18px;border-radius:10px;display:none;box-shadow:0 6px 24px #0003}.mobilemenu{display:none}.config-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.config-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}.config-card h3{margin:5px 0}.config-card p{font-size:13px;color:var(--muted);min-height:38px;margin:4px 0 10px}.config-icon{font-size:28px}.config-card small{display:block;color:var(--muted);margin-top:9px;font-size:11px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button,.suggestions button{background:#f2f5f8;border:1px solid #e1e6ec;padding:6px 9px;border-radius:20px;font-size:11px}.spec{font-size:11px;color:#566274;margin-top:6px;min-height:30px}.ai-recommendations{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.ai-rec{border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;grid-template-columns:76px 1fr;gap:12px;background:#fff}.ai-rec img{width:76px;height:76px;object-fit:contain;background:#f5f7fa;border-radius:9px}.ai-rec h4{margin:0 0 4px;font-size:14px}.ai-rec p{font-size:12px;color:var(--muted);margin:3px 0}.ai-rec button{margin-top:7px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11px}.ai-rec .rec-price{font-weight:800;color:var(--red);font-size:14px}.ai-compare{overflow:auto;margin-top:12px}.ai-compare table{width:100%;border-collapse:collapse;background:white;font-size:13px}.ai-compare td,.ai-compare th{border:1px solid var(--line);padding:9px;text-align:left}.ai-compare th{background:#f5f7fa}.ai-rec-note{font-size:12px;color:var(--muted);margin:9px 0}.ai-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#baf3d0}.ai-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#32c875}.suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 20px 15px;background:#fafbfd}.suggestions button{cursor:pointer}.chathead{display:flex;justify-content:space-between;align-items:center;gap:10px}.ai-capabilities{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.ai-capabilities div{background:#f4f7fa;border-radius:10px;padding:11px;font-size:12px}.parts-hero{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;background:#f5f7fa;border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}.parts-hero img{width:100%;max-height:260px;object-fit:contain;background:#fff;border-radius:10px}.parts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.part-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.part-card h3{font-size:16px;margin:4px 0 8px}.part-card p,.source-note{font-size:13px;color:#5f6b7a;line-height:1.6}.part-card a,.parts-hero a{color:var(--red);font-weight:700}.config-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.config-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}.config-card h3{margin:5px 0}.config-card p{font-size:13px;color:var(--muted);min-height:38px;margin:4px 0 10px}.config-icon{font-size:28px}.config-card small{display:block;color:var(--muted);margin-top:9px;font-size:11px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button,.suggestions button{background:#f2f5f8;border:1px solid #e1e6ec;padding:6px 9px;border-radius:20px;font-size:11px}.spec{font-size:11px;color:#566274;margin-top:6px;min-height:30px}.ai-recommendations{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.ai-rec{border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;grid-template-columns:76px 1fr;gap:12px;background:#fff}.ai-rec img{width:76px;height:76px;object-fit:contain;background:#f5f7fa;border-radius:9px}.ai-rec h4{margin:0 0 4px;font-size:14px}.ai-rec p{font-size:12px;color:var(--muted);margin:3px 0}.ai-rec button{margin-top:7px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11px}.ai-rec .rec-price{font-weight:800;color:var(--red);font-size:14px}.ai-compare{overflow:auto;margin-top:12px}.ai-compare table{width:100%;border-collapse:collapse;background:white;font-size:13px}.ai-compare td,.ai-compare th{border:1px solid var(--line);padding:9px;text-align:left}.ai-compare th{background:#f5f7fa}.ai-rec-note{font-size:12px;color:var(--muted);margin:9px 0}.ai-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#baf3d0}.ai-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#32c875}.suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 20px 15px;background:#fafbfd}.suggestions button{cursor:pointer}.chathead{display:flex;justify-content:space-between;align-items:center;gap:10px}.ai-capabilities{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.ai-capabilities div{background:#f4f7fa;border-radius:10px;padding:11px;font-size:12px}.parts-hero{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;background:#f5f7fa;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.parts-hero img{width:100%;max-height:270px;object-fit:contain;background:#fff;border-radius:10px}.parts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.part-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.part-card h3{font-size:16px;margin:4px 0 8px}.part-card p,.source-note{font-size:13px;color:#5f6b7a;line-height:1.6}.parts-hero a{color:var(--red);font-weight:700}
+@media(max-width:900px){.ai-recommendations{grid-template-columns:1fr}.config-grid{grid-template-columns:repeat(2,1fr)}.ai-capabilities{grid-template-columns:repeat(2,1fr)}.parts-grid{grid-template-columns:repeat(2,1fr)}.parts-hero{grid-template-columns:1fr}.parts-grid{grid-template-columns:repeat(2,1fr)}.parts-hero{grid-template-columns:1fr}.cats{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(2,1fr)}.ai-panel{grid-template-columns:1fr}.headlinks{display:none}.nav{overflow:auto;white-space:nowrap}}
+@media(max-width:560px){.ai-recommendations{grid-template-columns:1fr}.config-grid{grid-template-columns:1fr}.ai-capabilities{grid-template-columns:repeat(2,1fr)}.parts-grid{grid-template-columns:1fr}.parts-grid{grid-template-columns:1fr}.wrap{padding:0 14px}.head{gap:10px;flex-wrap:wrap}.logo{width:78px;height:48px}.search{order:3;flex-basis:100%}.nav{gap:16px}.hero{margin:14px 0}.hero img{height:190px;min-height:190px;object-fit:contain}.overlay{left:16px!important;bottom:14px!important}.cats{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(2,1fr);gap:9px}.prodimg{height:135px}.prodinfo{padding:10px}.prodinfo h3{font-size:13px}.price{font-size:16px}}
+
+.hero-showcase{display:grid;grid-template-columns:minmax(150px,1fr) minmax(440px,2.25fr) minmax(150px,1fr);gap:16px;align-items:stretch;margin:22px 0 30px}
+.hero-center{min-width:0;overflow:hidden;border-radius:16px;background:#090d13;box-shadow:0 12px 32px #17202b18}
+.hero-center>img{width:100%;height:250px;max-height:250px;display:block;object-fit:contain;background:#090d13}
+.hero-copy{padding:13px 20px 17px;color:#fff;background:linear-gradient(110deg,#111b2b,#182b43)}
+.hero-copy h1{font-size:clamp(19px,2.2vw,27px);margin:0 0 3px}.hero-copy p{font-size:13px;margin:0 0 9px;color:#dce7f4}
+.hero-side{border-radius:16px;overflow:hidden;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 10px;background:linear-gradient(145deg,#f5f9ff,#e8f1fb);border:1px solid #e1eaf4;text-align:center}
+.hero-side img{width:100%;height:180px;object-fit:contain;mix-blend-mode:multiply}.hero-side span{font-size:13px;font-weight:800;letter-spacing:1.2px;color:#172b45;margin-top:7px}.hero-side small{font-size:11px;color:#68798d}
+.config-grid-photo .config-card{padding:0;overflow:hidden;transition:transform .2s,box-shadow .2s}.config-grid-photo .config-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #15243a14}
+.config-photo{width:100%;height:168px;display:block;object-fit:cover;background:#eef4fb}.config-body{padding:14px 16px 16px}.config-body h3{margin:0 0 5px}.config-body p{min-height:0;margin:0 0 10px}
+@media(max-width:980px){.config-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.hero-showcase{grid-template-columns:1fr 1fr;gap:10px}.hero-center{grid-column:1/-1;grid-row:1}.hero-side{padding:8px}.hero-side img{height:112px}.hero-center>img{height:205px}.config-grid-photo{grid-template-columns:repeat(2,minmax(0,1fr))}.config-photo{height:125px}}
+@media(max-width:430px){.config-grid-photo{grid-template-columns:1fr}.hero-side img{height:100px}}
+
+
+/* Salaman source imagery refresh */
+.hero-showcase{display:grid;grid-template-columns: minmax(150px,1fr) minmax(380px,2.2fr) minmax(150px,1fr);gap:16px;align-items:stretch;margin:22px 0 30px}
+.hero-showcase .hero-side{border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#101722,#263448);border:1px solid #29384a;display:flex;flex-direction:column;justify-content:center;min-height:250px;color:#fff;text-align:center;padding:12px}
+.hero-side img{width:100%;height:180px;object-fit:contain;display:block;mix-blend-mode:normal}
+.hero-side b{font-size:14px;margin-top:6px}.hero-side small{font-size:11px;color:#c8d5e4}
+.hero-showcase .hero{margin:0}
+.config-card{padding:12px;overflow:hidden}
+.config-photo{width:100%;height:145px;object-fit:contain;background:linear-gradient(135deg,#f7f8fa,#fff);border-radius:10px;display:block;margin-bottom:10px}
+.config-card .config-icon{display:none}
+@media(max-width:980px){.config-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.hero-showcase{grid-template-columns:1fr 1fr;gap:10px}.hero-showcase .hero{grid-column:1/-1;grid-row:1}.hero-showcase .hero-side{min-height:140px}.hero-side img{height:90px}.config-grid{grid-template-columns:repeat(2,1fr)}}
+
+
+.product .prodimg img{object-fit:contain;background:#fff}.source-note-salaman{font-size:12px;color:#6a7482;margin:8px 0 18px}
+
+.price-edit{background:#f6f8fb;border:1px solid #dfe5ec;border-radius:8px;padding:9px 11px;color:#17202b;font-weight:700;min-width:130px;text-align:left}
+.price-edit:hover{border-color:#c9152b;background:#fff8f8}
+#adminRows td{vertical-align:middle}
+
+/* Premium hero side product treatment */
+.hero-showcase{grid-template-columns:minmax(210px,1fr) minmax(440px,2.15fr) minmax(210px,1fr);gap:18px;margin:24px 0 32px;align-items:stretch}
+.hero-side{min-height:330px;padding:18px 14px;border:1px solid rgba(218,181,112,.48);background:radial-gradient(ellipse at 50% 38%,#34445a 0%,#182536 52%,#0b111b 100%);box-shadow:0 16px 38px rgba(7,15,28,.18);position:relative}
+.hero-side:before{content:"";position:absolute;inset:8px;border:1px solid rgba(226,193,130,.22);border-radius:12px;pointer-events:none}
+.hero-side img{height:248px;width:100%;object-fit:contain;filter:drop-shadow(0 16px 20px rgba(0,0,0,.34));mix-blend-mode:normal;position:relative;z-index:1}
+.hero-side span{font-size:14px;letter-spacing:1.7px;color:#f4d8a3;margin-top:12px;position:relative;z-index:1}
+.hero-side small{color:#c4ceda;position:relative;z-index:1}
+.hero-center{box-shadow:0 18px 44px rgba(9,16,29,.22);border:1px solid rgba(218,181,112,.35)}
+.hero-center>img{height:310px;max-height:310px}
+.hero-copy{padding:17px 22px 19px}
+@media(max-width:980px){.config-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.hero-showcase{grid-template-columns:1fr 1fr;gap:10px}.hero-showcase .hero-center{grid-column:1/-1;grid-row:1}.hero-side{min-height:190px}.hero-side img{height:125px}.hero-center>img{height:220px}}
+
+/* Luxury product-only hero sides: no cards, no colored backdrop */
+.hero-showcase{grid-template-columns:minmax(190px,1fr) minmax(440px,2.15fr) minmax(190px,1fr);gap:18px;align-items:center}
+.hero-side{min-height:330px;padding:8px 4px 12px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:visible}
+.hero-side:before{display:none!important;content:none!important}
+.hero-side img{height:270px;width:100%;max-width:300px;object-fit:contain;background:transparent!important;mix-blend-mode:multiply;filter:drop-shadow(0 14px 16px rgba(17,28,44,.13));position:relative;z-index:1;transition:transform .35s ease}
+.hero-side:hover img{transform:translateY(-5px) scale(1.035)}
+.hero-side span{font-size:12px;font-weight:800;letter-spacing:2px;color:#a9854e;margin-top:8px;position:relative;z-index:1}
+.hero-side small{font-size:11px;color:#687386;letter-spacing:.35px;margin-top:3px;position:relative;z-index:1}
+.hero-center{align-self:stretch}
+@media(max-width:760px){
+ .hero-showcase{grid-template-columns:1fr 1fr;gap:8px}
+ .hero-showcase .hero-center{grid-column:1/-1;grid-row:1}
+ .hero-side{min-height:160px;padding:2px 2px 8px}
+ .hero-side img{height:125px;max-width:100%}
+ .hero-side span{font-size:10px;letter-spacing:1.2px}
+ .hero-side small{font-size:9px}
+}
+
+/* HERO REWORK: use full-resolution Salaman originals; no card/frame backgrounds */
+.hero-showcase{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr) minmax(0,1fr)!important;gap:18px!important;align-items:center!important;background:linear-gradient(110deg,#fff 0%,#f8f9fb 50%,#fff 100%);border-radius:18px;padding:12px 8px!important;overflow:hidden}
+.hero-showcase .hero-side{min-width:0!important;min-height:340px!important;height:100%!important;padding:4px 0 10px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:visible!important;text-align:center!important}
+.hero-showcase .hero-side:before{display:none!important;content:none!important}
+.hero-showcase .hero-side img{display:block!important;width:100%!important;height:290px!important;max-width:310px!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 15px 18px rgba(16,28,45,.14))!important;mix-blend-mode:multiply!important;transform:none!important}
+.hero-showcase .hero-side-right img{mix-blend-mode:screen!important;filter:drop-shadow(0 15px 18px rgba(16,28,45,.14))!important}
+.hero-showcase .hero-side span{display:block!important;margin-top:8px!important;font-size:13px!important;font-weight:850!important;letter-spacing:2px!important;color:#a27b43!important}
+.hero-showcase .hero-side small{display:block!important;margin-top:3px!important;font-size:11px!important;letter-spacing:.2px!important;color:#697586!important}
+.hero-showcase .hero-center{min-width:0!important;align-self:center!important}
+.hero-showcase .hero-center>img{width:100%!important;height:auto!important;max-height:340px!important;object-fit:contain!important;display:block!important}
+@media(max-width:760px){.hero-showcase{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px 2px!important}.hero-showcase .hero-center{grid-column:1/-1!important;grid-row:1!important}.hero-showcase .hero-side{min-height:170px!important}.hero-showcase .hero-side img{height:135px!important;max-width:100%!important}.hero-showcase .hero-center>img{max-height:235px!important}.hero-showcase .hero-side span{font-size:10px!important}.hero-showcase .hero-side small{font-size:9px!important}}
+
+/* PHU KIEN 665 - premium refinement 30/11/2026 */
+.head{gap:28px;padding:12px 0}.logo{width:154px!important;height:76px!important;max-width:none;object-fit:contain}
+.hero-showcase{position:relative;grid-template-columns:minmax(0,1fr) minmax(420px,2.12fr) minmax(0,1fr)!important;gap:14px!important;padding:20px 16px!important;border:1px solid #e9dfcc;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#f7f3eb 0%,#fff 52%,#f4f5f7 100%);box-shadow:0 18px 48px rgba(22,31,45,.08)}
+.hero-showcase .hero-side{min-height:360px!important;position:relative;isolation:isolate;justify-content:flex-end!important;padding:12px 8px 24px!important}
+.hero-showcase .hero-side:after{content:"";position:absolute;z-index:-1;left:8%;right:8%;bottom:42px;height:190px;border-radius:50%;background:radial-gradient(ellipse,rgba(191,161,111,.17),rgba(191,161,111,0) 72%);filter:blur(8px)}
+.hero-showcase .hero-side img{height:285px!important;max-width:100%!important;object-fit:contain!important;mix-blend-mode:multiply!important;filter:drop-shadow(0 22px 18px rgba(20,29,42,.18))!important;transition:transform .35s ease}
+.hero-showcase .hero-side:hover img{transform:translateY(-7px) scale(1.025)}
+.hero-showcase .hero-side span{font-size:13px!important;letter-spacing:2.4px!important;color:#94703c!important;margin-top:2px!important}
+.hero-showcase .hero-side small{font-size:11px!important;color:#6d7480!important;max-width:190px;line-height:1.5}
+.hero-showcase .hero-center{border:1px solid rgba(184,151,94,.45)!important;border-radius:18px!important;overflow:hidden;box-shadow:0 20px 48px rgba(18,28,42,.16)!important;background:#080d15}
+.hero-showcase .hero-center>img{height:320px!important;max-height:320px!important;object-fit:contain!important}
+.hero-showcase .hero-copy{background:linear-gradient(105deg,#101a29,#1c2b40)!important;padding:18px 22px 20px!important}
+.prodimg{height:220px!important;background:#fff!important;padding:10px!important}.prodimg img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;image-rendering:auto}
+.config-photo{object-fit:contain!important;background:#fff!important}
+@media(max-width:760px){.head{gap:12px}.logo{width:118px!important;height:60px!important}.hero-showcase{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:10px!important}.hero-showcase .hero-center{grid-column:1/-1;grid-row:1}.hero-showcase .hero-side{min-height:190px!important;padding:2px 2px 12px!important}.hero-showcase .hero-side img{height:145px!important}.hero-showcase .hero-center>img{height:220px!important}.hero-showcase .hero-side:after{bottom:28px;height:100px}.prodimg{height:160px!important}}
+
+/* FINAL PREMIUM PASS — clean product-first visual system */
+.logo{width:178px!important;height:78px!important;object-fit:contain!important}
+.hero-showcase{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(440px,2.05fr) minmax(0,1fr)!important;gap:22px!important;align-items:center!important;padding:22px 18px!important;margin:26px 0 36px!important;border:1px solid #e8dfce!important;border-radius:24px!important;background:linear-gradient(115deg,#fff 0%,#fbfaf7 48%,#fff 100%)!important;box-shadow:0 22px 55px rgba(31,35,42,.09)!important;position:relative!important;overflow:hidden!important}
+.hero-showcase:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 17% 48%,rgba(197,164,112,.12),transparent 30%),radial-gradient(ellipse at 83% 48%,rgba(197,164,112,.12),transparent 30%)}
+.hero-showcase .hero-side{position:relative!important;z-index:1!important;min-width:0!important;min-height:350px!important;padding:14px 8px 20px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:visible!important;text-align:center!important;color:#17202b!important}
+.hero-showcase .hero-side:after{content:""!important;position:absolute!important;z-index:-1!important;left:10%!important;right:10%!important;bottom:60px!important;height:120px!important;border-radius:50%!important;background:radial-gradient(ellipse,rgba(171,145,105,.20),rgba(171,145,105,0) 72%)!important;filter:blur(12px)!important}
+.hero-showcase .hero-side img{display:block!important;width:100%!important;height:275px!important;max-width:310px!important;object-fit:contain!important;object-position:center!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;mix-blend-mode:multiply!important;filter:drop-shadow(0 20px 20px rgba(22,29,38,.16))!important;transition:transform .35s ease!important}
+.hero-showcase .hero-side:hover img{transform:translateY(-7px) scale(1.035)!important}
+.hero-showcase .hero-side span{margin-top:9px!important;font-size:13px!important;font-weight:850!important;letter-spacing:2.5px!important;color:#94713e!important}
+.hero-showcase .hero-side small{margin-top:4px!important;max-width:190px!important;font-size:11px!important;line-height:1.5!important;letter-spacing:.25px!important;color:#737b86!important}
+.hero-showcase .hero-center{position:relative!important;z-index:1!important;min-width:0!important;border:1px solid rgba(187,151,91,.48)!important;border-radius:18px!important;overflow:hidden!important;background:#080d15!important;box-shadow:0 22px 52px rgba(17,27,42,.20)!important}
+.hero-showcase .hero-center>img{display:block!important;width:100%!important;height:315px!important;max-height:315px!important;object-fit:contain!important;background:#080d15!important}
+.hero-showcase .hero-copy{padding:15px 22px 19px!important;text-align:center!important;background:linear-gradient(110deg,#101722,#1d2b3d 52%,#101722)!important;border-top:1px solid rgba(194,161,106,.32)!important}
+.hero-showcase .hero-copy h1{font-family:Georgia,serif!important;font-weight:600!important;letter-spacing:.2px!important;color:#f4e7ce!important}
+.hero-showcase .hero-copy p{color:#d4dbe4!important}
+/* Product cutout presentation: remove card/photo panels and blend white source backgrounds into page */
+.prodimg{height:210px!important;padding:10px!important;background:transparent!important;border:0!important;}
+.product{background:#fff!important;border:1px solid #eceff2!important;box-shadow:0 8px 22px rgba(20,30,45,.035)!important}
+.prodimg img{display:block!important;max-width:100%!important;max-height:100%!important;width:auto!important;height:auto!important;object-fit:contain!important;background:transparent!important;mix-blend-mode:multiply!important;filter:drop-shadow(0 8px 8px rgba(20,28,38,.08))!important}
+.ai-rec img{background:transparent!important;mix-blend-mode:multiply!important;border-radius:0!important}
+@media(max-width:760px){.logo{width:132px!important;height:60px!important}.hero-showcase{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:10px!important}.hero-showcase .hero-center{grid-column:1/-1!important;grid-row:1!important}.hero-showcase .hero-side{min-height:185px!important;padding:5px 2px 12px!important}.hero-showcase .hero-side img{height:145px!important;max-width:100%!important}.hero-showcase .hero-center>img{height:220px!important}.hero-showcase .hero-side:after{bottom:36px!important;height:75px!important}.prodimg{height:165px!important}}
+
+</style></head>
+<body>
+<div class="top">PHỤ KIỆN 665 • TƯ VẤN NHANH – ĐẶT HÀNG TIỆN LỢI • HOTLINE 081 709 3333</div>
+<header class="wrap">
+ <div class="head">
+  <img class="logo" src="assets/logo-665.png" alt="Phụ Kiện 665">
+  <div class="search"><input id="search" placeholder="Tìm theo tên sản phẩm, mã SKU..."><button onclick="searchProducts()">Tìm kiếm</button></div>
+  <div class="headlinks"><a onclick="showPage('products')">Sản phẩm</a><a onclick="showPage('ai')">665 AI</a><a onclick="toast('Giỏ hàng demo: '+cart+' sản phẩm')">🛒 Giỏ hàng (<span id="cart">0</span>)</a></div>
+ </div>
+ <nav class="nav"><a onclick="showPage('home')">Trang chủ</a><a onclick="showPage('products')">Tất cả sản phẩm</a><a onclick="filterCat('Củ sạc')">Củ sạc</a><a onclick="filterCat('Cáp sạc')">Cáp sạc</a><a onclick="filterCat('Pin dự phòng')">Pin dự phòng</a><a onclick="filterCat('Tai nghe')">Tai nghe</a><a onclick="filterCat('Kính cường lực')">Kính cường lực</a><a onclick="filterCat('Quạt cầm tay')">Quạt cầm tay</a><a onclick="showPage('salaman')">Salaman</a><a onclick="showPage('accessories')">Phụ kiện công nghệ</a><a onclick="showPage('parts')">Linh kiện iPhone</a><a onclick="showPage('ai')">Trợ lý AI</a></nav>
+</header>
+<main class="wrap">
+<section id="home" class="page active">
+ <div class="vip-gold-hero">
+  <div class="vip-gold-backdrop"></div>
+  <div class="vip-gold-content">
+   <div class="vip-eyebrow">PHỤ KIỆN 665</div>
+   <img class="vip-gold-art" src="assets/salaman-gold-edition.png" alt="Salaman Gold Edition – bộ sưu tập cao cấp">
+   <div class="vip-gold-copy">
+    <span class="vip-gold-line">PHỤ KIỆN 665</span>
+    <h1>Phụ Kiện 665</h1>
+    <p>Kết nối chất lượng, nâng tầm công nghệ.</p>
+    <button class="vip-gold-button" onclick="showPage('products')">KHÁM PHÁ SẢN PHẨM <span>→</span></button>
+   </div>
+   <div class="vip-gold-foot"><span>CURATED TECHNOLOGY</span><span>PREMIUM SERVICE • TRUSTED QUALITY</span><span>665 SIGNATURE</span></div>
+  </div>
+ </div>
+ <section class="section featured-specs">
+  <div class="secthead"><h2>Thông số nổi bật – Pin dự phòng Salaman</h2><span class="muted">Đối chiếu trang sản phẩm chính thức</span></div>
+  <div class="parts-grid">
+   <article class="part-card"><h3>AirFan PRO • SLM-PB10-01</h3><p><b>Dung lượng:</b> 10.000mAh (Lithium Polymer, chuẩn MSDS).<br><b>Sạc nhanh:</b> 22,5W, hỗ trợ PD & QC.<br><b>Sạc không dây:</b> 5W / 7,5W / 10W / 15W.<br><b>Input Type-C & Lightning:</b> tối đa 12V/1,5A.<br><b>Output Type-C & Lightning:</b> tối đa 10V/2,25A.<br><b>Kích thước:</b> 110 × 70 × 23mm; <b>trọng lượng:</b> 210g.<br><b>Điểm nổi bật:</b> quạt tản nhiệt chủ động có thể bật/tắt, MagSafe, dây 2-in-1 Type-C + Lightning, chân kê gập, màn hình LED.</p><a href="https://salaman.vn/products/sac-du-phong-salaman-airfan-pro" target="_blank">Xem toàn bộ hình ảnh & mô tả Salaman ↗</a></article>
+   <article class="part-card"><h3>Lensmate • SLM-PB10-02</h3><p><b>Dung lượng:</b> 10.000mAh (5.000mAh × 2 cell).<br><b>Input Type-C:</b> 5V/3A, 9V/2A, 12V/1,5A.<br><b>Output Type-C:</b> 5V/3A, 9V/2,2A, 12V/1,67A, 10V/2,25A.<br><b>Output dây Lightning:</b> 5V/2,4A, 9V/2,2A.<br><b>Sạc không dây:</b> 5W / 7,5W / 10W / 15W; sạc đồng hồ 3W.<br><b>Chất liệu:</b> ABS + PC + pin Lithium Polymer.<br><b>Kích thước:</b> 90 × 63,3 × 27,5mm; <b>trọng lượng:</b> 206g.<br><b>Điểm nổi bật:</b> MagSafe, dây 2-in-1 Type-C + Lightning, màn hình LED, hỗ trợ PD/PPS/QC 3.0.</p><a href="https://salaman.vn/products/sac-du-phong-salaman-lensmate" target="_blank">Xem toàn bộ hình ảnh & mô tả Salaman ↗</a></article>
+  </div>
+  <p class="source-note">Thông số hai sản phẩm trên được lấy từ trang chi tiết Salaman. Các sản phẩm khác trong danh mục hiện mới có tên, giá và mô tả cấu hình tóm tắt; không tự bổ sung thông số chi tiết khi chưa có trang nguồn xác thực.</p>
+ </section>
+ <section class="section">
+ <div class="secthead"><h2>Danh mục sản phẩm theo cấu hình</h2><span class="muted">Ảnh sản phẩm Salaman theo từng nhóm</span></div>
+ <div class="config-grid config-grid-photo">
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/c__s_c_next_gen_gs_w_991bc40160e647d8aacb0d7c9d946666.jpg" alt="Mẫu củ sạc nhiều cổng"><div class="config-body"><h3>Củ sạc</h3><p>Chọn theo công suất, số cổng và chuẩn sạc.</p><div class="chips"><button onclick="filterCat('Củ sạc')">20W</button><button onclick="filterCat('Củ sạc')">30W</button><button onclick="filterCat('Củ sạc')">35W</button><button onclick="filterCat('Củ sạc')">45W</button><button onclick="filterCat('Củ sạc')">65W</button><button onclick="filterCat('Củ sạc')">100W+</button></div><small>USB-C • USB-A • GaN • PD • PPS • QC</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/c_p_sf_4a2f33b3298047919c251836ea36182e.jpg" alt="Mẫu cáp sạc bện dù"><div class="config-body"><h3>Cáp sạc</h3><p>Chọn đúng đầu cáp, công suất, chất liệu và chiều dài.</p><div class="chips"><button onclick="filterCat('Cáp sạc')">C-C</button><button onclick="filterCat('Cáp sạc')">C-L</button><button onclick="filterCat('Cáp sạc')">A-C</button><button onclick="filterCat('Cáp sạc')">A-L</button><button onclick="filterCat('Cáp sạc')">2 in 1</button></div><small>20W • 27W • 60W • 65W • 100W • silicon • dù</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/lensmate_5_5203d3a75d164535a9d7e345f544d573.jpg" alt="Mẫu pin dự phòng"><div class="config-body"><h3>Pin dự phòng</h3><p>So sánh dung lượng, công suất đầu ra và sạc không dây.</p><div class="chips"><button onclick="filterCat('Pin dự phòng')">5.000mAh</button><button onclick="filterCat('Pin dự phòng')">10.000mAh</button><button onclick="filterCat('Pin dự phòng')">20.000mAh</button></div><small>PD • QC • MagSafe • sạc nhiều thiết bị</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42" alt="Mẫu bộ củ sạc kèm cáp"><div class="config-body"><h3>Bộ sạc</h3><p>Bộ củ sạc kèm cáp, phân loại theo công suất và chuẩn đầu cáp.</p><div class="chips"><button onclick="filterCat('Bộ sạc')">C-C</button><button onclick="filterCat('Bộ sạc')">C-L</button><button onclick="filterCat('Bộ sạc')">20W</button><button onclick="filterCat('Bộ sạc')">65W</button></div><small>Bộ sạc iPhone • iPad • đa thiết bị</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/tai_nghe_airsence_2baade03ea684f86a7c9927bd43e2bf4.jpg" alt="Mẫu tai nghe không dây"><div class="config-body"><h3>Tai nghe</h3><p>Chọn kiểu đeo, kết nối và tính năng âm thanh.</p><div class="chips"><button onclick="filterCat('Tai nghe')">In-ear</button><button onclick="filterCat('Tai nghe')">Open-ear</button><button onclick="filterCat('Tai nghe')">ANC</button><button onclick="filterCat('Tai nghe')">Bluetooth</button></div><small>Mic đàm thoại • chống ồn • thời lượng pin</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/thumnail_bb4bca6b5142473f9500601812764b79.png" alt="Mẫu kính cường lực bảo vệ màn hình"><div class="config-body"><h3>Kính & bảo vệ</h3><p>Chọn đúng đời máy và kiểu bảo vệ.</p><div class="chips"><button onclick="filterCat('Kính cường lực')">Trong suốt</button><button onclick="filterCat('Kính cường lực')">Chống nhìn trộm</button><button onclick="filterCat('Kính cường lực')">Chống chói</button></div><small>Full màn • viền cong • khung tự dán</small></div></article>
+
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/qu_t_d__plus_03_26baf886ab454fc4be8d55dafec237a9.webp" alt="Quạt cầm tay Salaman"><div class="config-body"><h3>Quạt cầm tay</h3><p>Quạt mini, quạt sò lạnh, nhiều cấp độ gió.</p><div class="chips"><button onclick="filterCat('Quạt cầm tay')">Ice Fan</button><button onclick="filterCat('Quạt cầm tay')">Sò lạnh</button></div><small>Salaman Edge • Ice Fan series</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/huthur_tag-02_1fb4834187634fbbbb41fb585e3e58dc.webp" alt="Phụ kiện Salaman"><div class="config-body"><h3>Phụ kiện khác</h3><p>Thẻ định vị, giá đỡ từ tính và phụ kiện tiện ích.</p><div class="chips"><button onclick="filterCat('Phụ kiện khác')">Định vị</button><button onclick="filterCat('Phụ kiện khác')">Giá đỡ</button></div><small>Salaman Edge • Salaman Nano</small></div></article>
+ </div>
+ </section>
+ <section class="section"><div class="secthead"><h2>Sản phẩm nổi bật</h2><a onclick="showPage('products')">Xem tất cả →</a></div><div class="products" id="homeProducts"></div></section>
+ <section class="section"><div class="ai-panel"><div><span class="pill">665 AI SALES</span><h2>Trợ lý bán hàng luôn sẵn sàng</h2><p>Tìm sản phẩm, giải thích thông số, so sánh phụ kiện và hỗ trợ tạo đơn nhanh.</p><button class="primary" onclick="showPage('ai')">Trò chuyện với AI</button></div><div class="ai-box"><b>665 AI Sales</b><div class="bubble">Chào anh/chị! Mình đang tìm phụ kiện nào hôm nay?</div><div class="bubble bot">Em có thể tìm theo mã SKU, công suất, chất liệu hoặc ngân sách.</div></div></div></section>
+</section>
+<section id="products" class="page section"><div class="secthead"><div><h2>Tất cả phụ kiện</h2><div class="muted">32 sản phẩm từ 2 trang Salaman • Giá tham khảo theo danh mục nguồn</div></div><span class="pill">Wholesale & Retail</span></div><div class="toolbar"><input id="filterSearch" placeholder="Tìm sản phẩm / SKU" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">Tất cả danh mục</option><option>Củ sạc</option><option>Bộ sạc</option><option>Cáp sạc</option><option>Pin dự phòng</option><option>Tai nghe</option><option>Kính cường lực</option><option>Tẩu sạc</option><option>Quạt cầm tay</option><option>Phụ kiện khác</option></select><select id="specFilter" onchange="renderProducts()"><option value="">Mọi cấu hình</option><option value="65W">65W</option><option value="60W">60W</option><option value="27W">27W</option><option value="100W">100W</option><option value="10.000mAh">10.000mAh</option><option value="20.000mAh">20.000mAh</option></select><select><option>Sắp xếp: Mặc định</option><option>Giá thấp đến cao</option></select></div><div class="products" id="allProducts"></div></section>
+
+<section id="salaman" class="page section">
+ <div class="secthead"><div><h2>Sản phẩm Salaman</h2><div class="muted">Giá niêm yết tham khảo từ Salaman.vn, cần kiểm tra lại trước khi bán</div></div><span class="pill">NGUỒN SALAMAN.VN</span></div>
+ <div class="notice">Hình ảnh sản phẩm trong bản demo được nhúng từ CDN công khai của Salaman (cdn.hstatic.net), theo yêu cầu sử dụng của Phụ Kiện 665. Nguồn từng ảnh được ghi tại các URL ảnh trong dữ liệu sản phẩm. Giá nguồn Salaman không phải giá bán chính thức của Phụ Kiện 665. Giá có thể thay đổi theo chương trình, tình trạng hàng và thời điểm truy cập. Ảnh sản phẩm chi tiết mở tại trang sản phẩm chính thức.</div>
+ <div class="adminbox"><table><thead><tr><th>Sản phẩm</th><th>Giá tham khảo</th><th>Giá niêm yết cũ</th><th>Nguồn / hình ảnh</th></tr></thead><tbody>
+ <tr><td>Gold Edition GS 65W</td><td>799.000đ</td><td>900.000đ</td><td><a href="https://salaman.vn/products/salaman-gold" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Next Gen GS 65W</td><td>495.000đ</td><td>840.000đ</td><td><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục ↗</a></td></tr>
+ <tr><td>Edge SK 60W</td><td>280.000đ</td><td>460.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ <tr><td>Edge SF/SX 20W/30W</td><td>220.000đ</td><td>320.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ <tr><td>Edge SK 27W/65W</td><td>110.000đ</td><td>180.000đ</td><td><a href="https://salaman.vn/products/cap-sac-nhanh-salaman-edge-sk-27w-65w" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Edge SF 27W/60W bọc dù</td><td>115.000đ</td><td>180.000đ</td><td><a href="https://salaman.vn/products/cap-sac-nhanh-salaman-edge-sf" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Edge SP 2IN1 60W</td><td>280.000đ</td><td>—</td><td><a href="https://salaman.vn/products/cap-sac-nhanh-salaman-edge-sp-2in1-60w" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Edge SR 27W/60W</td><td>220.000đ</td><td>—</td><td><a href="https://salaman.vn/products/cap-sac-nhanh-salaman-edge-sr-27w-60w" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Edge ST 100W</td><td>310.000đ</td><td>—</td><td><a href="https://salaman.vn/products/cap-sac-nhanh-salaman-edge-st-100w" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Edge SV 100W</td><td>195.000đ</td><td>—</td><td><a href="https://salaman.vn/products/cap-cap-sac-nhanh-salaman-edge-sv-100w" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Edge SX 27W/60W silicon</td><td>120.000đ</td><td>180.000đ</td><td><a href="https://salaman.vn/products/cap-sac-nhanh-salaman-edge-sx" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>Nano EA 100W</td><td>180.000đ</td><td>—</td><td><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Xem dòng Nano ↗</a></td></tr>
+ <tr><td>Cáp PD MFI</td><td>150.000đ</td><td>280.000đ</td><td><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Xem dòng Nano ↗</a></td></tr>
+ <tr><td>XSlim</td><td>590.000đ</td><td>840.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ <tr><td>Future</td><td>590.000đ</td><td>785.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ <tr><td>AirFan PRO</td><td>499.000đ</td><td>840.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ <tr><td>Lensmate</td><td>559.000đ</td><td>860.000đ</td><td><a href="https://salaman.vn/products/sac-du-phong-salaman-lensmate" target="_blank">Xem sản phẩm & ảnh ↗</a></td></tr>
+ <tr><td>AirSence Open Ear</td><td>490.000đ</td><td>990.000đ</td><td><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục ↗</a></td></tr>
+ <tr><td>SE01-NC</td><td>395.000đ</td><td>720.000đ</td><td><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục ↗</a></td></tr>
+ <tr><td>Wekim chống nhìn trộm 360°</td><td>130.000đ</td><td>180.000đ</td><td><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục ↗</a></td></tr>
+ <tr><td>Wekim chống chói tăng nét</td><td>150.000đ</td><td>220.000đ</td><td><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục ↗</a></td></tr>
+ <tr><td>Nano Full màn tràn viền 3D</td><td>85.000đ</td><td>150.000đ</td><td><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Xem dòng Nano ↗</a></td></tr>
+ <tr><td>Nano khung tự dán Titan</td><td>75.000đ</td><td>150.000đ</td><td><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Xem dòng Nano ↗</a></td></tr>
+ <tr><td>Edge SF tẩu sạc 55W</td><td>140.000đ</td><td>260.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ <tr><td>Nano EA tẩu sạc 55W</td><td>120.000đ</td><td>230.000đ</td><td><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Xem dòng Nano ↗</a></td></tr>
+ <tr><td>Huthur Tag</td><td>156.000đ</td><td>250.000đ</td><td><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục ↗</a></td></tr>
+ <tr><td>Nano giá đỡ từ tính</td><td>140.000đ</td><td>250.000đ</td><td><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Xem dòng Nano ↗</a></td></tr>
+ <tr><td>Ice Fan Pro02SE</td><td>400.000đ</td><td>750.000đ</td><td><a href="https://salaman.vn/collections/salaman-edge" target="_blank">Xem dòng Edge ↗</a></td></tr>
+ </tbody></table></div>
+ <p class="source-note">Giá được rà soát từ trang chủ, trang danh mục và trang sản phẩm Salaman. Một số sản phẩm đang có nhiều mức giá hiển thị theo từng trang/đợt cập nhật; cần xác nhận lại trực tiếp trước khi nhập dữ liệu chính thức.</p>
+</section>
+<section id="parts" class="page section">
+ <div class="secthead"><div><h2>Linh kiện iPhone</h2><div class="muted">Thông tin cơ bản, chức năng và hình ảnh tham khảo</div></div><span class="pill">DANH MỤC MỞ RỘNG</span></div>
+ <div class="parts-hero"><div><h2>Nhận biết linh kiện iPhone</h2><p class="muted">Các nhóm phổ biến gồm màn hình, pin, camera, cụm chân sạc, loa, micro, cáp flex, bo mạch và Taptic Engine. Mỗi loại cần chọn đúng đời máy, mã linh kiện và phân loại chất lượng.</p><p class="source-note">Hình minh họa tháo rời, không đại diện cho một SKU hoặc cấp chất lượng cụ thể.</p></div><img src="https://www.benleytech.com/wp-content/uploads/iPhone-12-teardown.webp" alt="Sơ đồ tháo rời linh kiện iPhone"></div>
+ <div class="parts-grid">
+  <article class="part-card"><h3>📱 Màn hình</h3><p>Hiển thị hình ảnh và nhận thao tác cảm ứng. Cần đối chiếu model, kích thước, loại tấm nền, độ sáng và chất lượng cảm ứng.</p></article>
+  <article class="part-card"><h3>🔋 Pin</h3><p>Cung cấp năng lượng. Cần đúng model, dung lượng thiết kế, đầu nối và thông tin tình trạng pin sau thay thế.</p></article>
+  <article class="part-card"><h3>📷 Camera trước / sau</h3><p>Cụm camera và cáp kết nối. Cần kiểm tra đúng phiên bản, số mắt camera và tính năng đi kèm.</p></article>
+  <article class="part-card"><h3>🔌 Cụm chân sạc</h3><p>Cổng sạc và truyền dữ liệu; một số cụm còn tích hợp micro, anten hoặc mạch phụ tùy model.</p></article>
+  <article class="part-card"><h3>🔊 Loa trong / loa ngoài</h3><p>Loa trong phục vụ nghe gọi; loa ngoài phát nhạc, chuông và âm thanh. Cần phân biệt đúng vị trí.</p></article>
+  <article class="part-card"><h3>🎙️ Micro / cáp nguồn / âm lượng</h3><p>Cáp flex kết nối nút bấm và micro với bo mạch. Socket và chiều dài cáp thay đổi theo model.</p></article>
+  <article class="part-card"><h3>🧠 Bo mạch chủ</h3><p>Trung tâm xử lý và kết nối các cụm linh kiện; cần kiểm tra đúng mã và tình trạng sửa chữa.</p></article>
+  <article class="part-card"><h3>📳 Taptic Engine / rung</h3><p>Tạo phản hồi rung và xúc giác; cần đúng kích thước, chân tiếp xúc và vị trí lắp.</p></article>
+  <article class="part-card"><h3>🛠️ Kính lưng / khung sườn / ron</h3><p>Nhóm vỏ và vật tư lắp ráp giúp bảo vệ, cố định linh kiện; cần đối chiếu màu và đời máy.</p></article>
+ </div>
+ <div class="parts-hero"><img src="https://s.alicdn.com/@sc04/kf/S7f71c115111042028738af60753109c6W.jpg" alt="Bảng minh họa linh kiện iPhone"><div><h3>Phân biệt linh kiện theo lịch sử sửa chữa</h3><p class="muted">Apple cho biết một số iPhone hiển thị Lịch sử linh kiện và dịch vụ. Trạng thái có thể gồm Chính hãng, Đã qua sử dụng, Không xác định hoặc Chưa xác minh tùy model và trường hợp.</p><a href="https://support.apple.com/vi-vn/102658" target="_blank">Đọc hướng dẫn Apple Support ↗</a></div></div>
+ <div class="notice">Chưa nhập giá linh kiện iPhone vì chưa có bảng giá nhà cung cấp và chưa chốt phân loại chất lượng. Không nên báo giá hoặc cam kết tương thích khi chưa xác minh đời máy.</div>
+ <p class="source-note">Nguồn thông tin: Apple Support. Hình minh họa từ trang tham khảo kỹ thuật và danh mục linh kiện bên ngoài; cần xin phép chủ sở hữu hoặc thay bằng ảnh do 665 tự chụp trước khi phát hành thương mại.</p>
+</section>
+
+<section id="accessories" class="page section">
+ <div class="secthead"><div><h2>Thư viện phụ kiện công nghệ</h2><div class="muted">Mở rộng danh mục tham khảo cho iPhone và thiết bị di động</div></div><span class="pill">NGUỒN ĐÃ ĐỐI CHIẾU</span></div>
+ <div class="notice">Danh mục dưới đây tổng hợp nhóm sản phẩm và thông tin từ Salaman.vn, kết hợp phân loại phụ kiện phổ biến theo Apple và Belkin. Giá Salaman chỉ là giá tham khảo tại thời điểm tra cứu, không phải giá bán chính thức của Phụ Kiện 665.</div>
+ <div class="parts-hero">
+  <div><h2>Phụ kiện sạc và năng lượng</h2><p class="muted">Củ sạc USB-C, sạc GaN, cáp USB-C to Lightning, USB-C to USB-C, pin dự phòng, sạc không dây/MagSafe, đế sạc đa thiết bị và tẩu sạc ô tô.</p><a href="https://salaman.vn/collections/all" target="_blank">Xem danh mục Salaman ↗</a></div>
+  <img src="https://www.apple.com/v/iphone/accessories/a/images/meta/og__e8c2q8g4x2qa.png" alt="Phụ kiện iPhone của Apple">
+ </div>
+ <div class="parts-grid">
+  <article class="part-card"><h3>⚡ Củ sạc USB-C / GaN</h3><p>Chọn công suất theo thiết bị và số cổng. Cần kiểm tra chuẩn PD/PPS/QC, công suất chia sẻ khi sạc nhiều cổng và chứng nhận phù hợp.</p><a href="https://salaman.vn/collections/salaman-next-gen" target="_blank">Salaman Next Gen ↗</a></article>
+  <article class="part-card"><h3>〰️ Cáp sạc USB-C / Lightning</h3><p>Phân biệt đầu nối, công suất truyền tải, khả năng truyền dữ liệu và chứng nhận MFi đối với cáp Lightning tương thích.</p><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Salaman Nano ↗</a></article>
+  <article class="part-card"><h3>🔋 Pin dự phòng</h3><p>So sánh dung lượng, công suất đầu ra, số cổng, sạc không dây và kích thước thực tế. Kiểm tra giới hạn vận chuyển hàng không theo quy định.</p><a href="https://salaman.vn/collections/all" target="_blank">Xem pin dự phòng Salaman ↗</a></article>
+  <article class="part-card"><h3>🧲 MagSafe & sạc không dây</h3><p>Phụ kiện hít từ tính, đế sạc không dây và ví từ tính. Cần phân biệt phụ kiện có chứng nhận tương thích và loại chỉ dùng nam châm định vị.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Danh mục Apple ↗</a></article>
+  <article class="part-card"><h3>🛡️ Ốp lưng & bảo vệ camera</h3><p>Ốp chống sốc, ốp trong, ốp MagSafe, vòng bảo vệ camera. Chọn theo đúng kích thước và cụm camera của từng đời iPhone.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Danh mục Apple ↗</a></article>
+  <article class="part-card"><h3>🪟 Kính cường lực màn hình</h3><p>Kính trong, chống nhìn trộm, chống chói, full màn và loại có khung hỗ trợ dán. Cần ghi rõ đời máy và độ phủ viền.</p><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Kính Salaman ↗</a></article>
+  <article class="part-card"><h3>🎧 Tai nghe & âm thanh</h3><p>Tai nghe Bluetooth, open-ear, tai nghe chống ồn và loa Bluetooth. So sánh kiểu đeo, micro, thời lượng pin và khả năng chống nước.</p><a href="https://salaman.vn/collections/all" target="_blank">Tai nghe Salaman ↗</a></article>
+  <article class="part-card"><h3>🚘 Tẩu sạc & phụ kiện ô tô</h3><p>Tẩu sạc nhiều cổng, sạc không dây trên xe và giá đỡ điện thoại. Kiểm tra điện áp đầu vào, công suất và khả năng cố định.</p><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Tẩu sạc Salaman ↗</a></article>
+  <article class="part-card"><h3>🔌 Hub, adapter & đầu chuyển</h3><p>Đầu chuyển USB-C, hub đa cổng, bộ đọc thẻ và adapter âm thanh. Kiểm tra chuẩn dữ liệu, độ phân giải và công suất pass-through.</p><a href="https://www.belkin.com/shop-by/choose-your-device/" target="_blank">Danh mục Belkin ↗</a></article>
+  <article class="part-card"><h3>📍 Định vị & phụ kiện tiện ích</h3><p>Thiết bị định vị, giá đỡ từ tính, quạt mini và phụ kiện tiện ích. Cần công bố rõ hệ sinh thái tương thích và yêu cầu ứng dụng.</p><a href="https://salaman.vn/collections/all" target="_blank">Phụ kiện Salaman ↗</a></article>
+  <article class="part-card"><h3>⌚ Sạc đa thiết bị / Apple Watch</h3><p>Đế sạc kết hợp điện thoại, tai nghe và đồng hồ. Cần kiểm tra chuẩn sạc, công suất từng vị trí và thiết bị hỗ trợ.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Phụ kiện Apple ↗</a></article>
+  <article class="part-card"><h3>🎮 Phụ kiện sáng tạo & giải trí</h3><p>Tay cầm chơi game, micro, tripod, đèn và phụ kiện quay nội dung. Chọn theo cổng kết nối và ứng dụng hỗ trợ.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Danh mục Apple ↗</a></article>
+ </div>
+ <div class="parts-hero">
+  <img src="https://www.apple.com/v/iphone/accessories/a/images/meta/og__e8c2q8g4x2qa.png" alt="Phụ kiện iPhone">
+  <div><h3>Nguyên tắc chọn phụ kiện tương thích</h3><p class="muted">Chọn theo model iPhone, cổng kết nối, công suất sạc, chuẩn tương thích và nhu cầu sử dụng. Không nên dùng một mô tả tương thích chung cho mọi đời máy.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Tham khảo danh mục phụ kiện Apple ↗</a></div>
+ </div>
+ <p class="source-note">Nguồn: Salaman Việt Nam (danh mục, trang sản phẩm và thông tin công nghệ); Apple Store (nhóm phụ kiện iPhone); Belkin (phân loại phụ kiện theo thiết bị). Hình từ website bên ngoài là ảnh tham khảo; cần xin quyền sử dụng hoặc thay bằng ảnh được cấp phép/ảnh tự chụp trước khi công khai thương mại.</p>
+</section>
+<section id="ai" class="page chatpage">
+ <div class="secthead"><div><h2>665 AI Sales – Trợ lý tư vấn thông minh</h2><div class="muted">Hiểu nhu cầu • Đề xuất đúng cấu hình • So sánh dễ hiểu • Hỗ trợ khách hàng mọi lúc</div></div><span class="pill">SẴN SÀNG 24/7*</span></div>
+ <div class="ai-capabilities"><div>💰<br><b>Tư vấn giá</b><br>Giá tham khảo và giá 665 theo quyền truy cập</div><div>⚖️<br><b>So sánh thông minh</b><br>Thông số, ưu nhược điểm và khác biệt</div><div>🎯<br><b>Đề xuất theo nhu cầu</b><br>Thiết bị, ngân sách, mục đích</div><div>🛍️<br><b>Hỗ trợ mua hàng</b><br>SKU, cấu hình và lựa chọn thay thế</div></div>
+ <div class="chatwindow">
+  <div class="chathead"><div><b>✦ 665 AI Sales</b><div style="font-size:12px;opacity:.8">Trợ lý phụ kiện Phụ Kiện 665</div></div><span class="ai-status">Demo tư vấn</span></div>
+  <div class="chatbody" id="chatbody"><div class="bubble bot">Xin chào! Em là 665 AI Sales. Em sẽ giúp anh/chị chọn đúng phụ kiện theo thiết bị, mục đích và ngân sách. Anh/chị có thể hỏi tự nhiên, ví dụ: “Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn dưới 500 nghìn” hoặc “So sánh 30W với 65W”.</div></div>
+  <div class="suggestions"><button onclick="quickAsk('Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn nhẹ')">Bộ sạc cho iPhone</button><button onclick="quickAsk('So sánh củ sạc 30W và 65W')">So sánh 30W / 65W</button><button onclick="quickAsk('Tôi cần pin dự phòng 10.000mAh để đi du lịch')">Pin dự phòng đi du lịch</button><button onclick="quickAsk('Tôi cần cáp sạc USB-C to Lightning cho iPhone')">Chọn đúng loại cáp</button><button onclick="quickAsk('Tôi là đại lý, muốn hỏi về giá sỉ')">Hỏi giá sỉ</button></div>
+  <div class="chatfoot"><input id="chatinput" placeholder="Nhập thiết bị, nhu cầu, ngân sách hoặc sản phẩm cần so sánh..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Gửi tư vấn</button></div>
+ </div>
+ <div id="aiRecommendations" class="ai-recommendations"></div>
+ <div class="notice">*Mục tiêu vận hành 24/7: bản demo hiện chạy logic tư vấn mẫu ngay trên trình duyệt, chưa kết nối mô hình AI trực tuyến. Để tiếp nhận và trả lời khách thật liên tục cần triển khai máy chủ AI, API, dữ liệu sản phẩm/giá/tồn kho, phân quyền đại lý và cơ chế chuyển tiếp nhân viên.</div>
+</section>
+<section id="admin" class="page section"><div class="secthead"><div><h2>Quản trị sản phẩm & giá</h2><div class="muted">Demo chỉnh giá trực tiếp – dữ liệu chỉ lưu trong phiên trình duyệt</div></div><span class="pill">ADMIN DEMO</span></div><div class="notice">Giá tham khảo Salaman được cập nhật theo dữ liệu trang danh mục tại 30/11/2026. Giá lẻ/giá sỉ 665 có thể sửa trực tiếp bằng một lần nhấp vào ô giá. Bản demo lưu thay đổi trên trình duyệt hiện tại; chưa đồng bộ máy chủ.</div><div class="adminbox"><table><thead><tr><th>Sản phẩm</th><th>Giá tham khảo</th><th>Giá lẻ 665 (demo)</th><th>Giá sỉ 665 (demo)</th><th>Lưu</th></tr></thead><tbody id="adminRows"></tbody></table></div></section>
+</main>
+<footer class="footer"><div class="wrap"><b>PHỤ KIỆN 665</b><p>665 Lê Hồng Phong, P. Vườn Lài, TP.HCM</p><p>Hotline: 081 709 3333 • 0842 035 888</p><small>Website demo nội bộ – chưa phải website thương mại điện tử đang hoạt động.</small><p><a style="color:#fff" href="#" onclick="showPage('admin');return false">Mở khu vực quản trị demo →</a></p></div></footer>
+<div class="toast" id="toast"></div>
+<script>
+const products=[{"name":"Bộ sạc Salaman Gold Edition GS 65W","sku":"SLM-CT-65WGSC","cat":"Bộ sạc","spec":"65W • 2 USB-C + 1 USB-A • PD3.0/QC/PPS","ref":799000,"old":900000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42"},{"name":"Thẻ định vị Salaman Edge Huthur Tag","sku":"SLM-GT-HTAG","cat":"Phụ kiện khác","spec":"Apple Find My • IPX5 • Bluetooth 5.0 • pin CR2032","ref":185000,"old":250000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/huthur_tag-02_1fb4834187634fbbbb41fb585e3e58dc.webp"},{"name":"Quạt đá Salaman Edge Ice Fan Plus 03SE","sku":"SLM-HF-CF03","cat":"Quạt cầm tay","spec":"Sò lạnh • 199 cấp độ gió • màn hình LED • gập 90°","ref":359000,"old":500000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/qu_t_d__plus_03_26baf886ab454fc4be8d55dafec237a9.webp"},{"name":"Tai nghe Salaman Edge AirSence Open Ear","sku":"SLM-TWS-AIRSENCE","cat":"Tai nghe","spec":"Open-ear • Bluetooth • ENC AI • đàm thoại","ref":490000,"old":990000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/tai_nghe_airsence_2baade03ea684f86a7c9927bd43e2bf4.jpg"},{"name":"Quạt cầm tay Salaman Ice Fan Plus 01SE","sku":"SLM-HF-CF01","cat":"Quạt cầm tay","spec":"199 cấp độ gió • tốc độ gió tối đa 11m/s","ref":360000,"old":480000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/cam_9b916d95825344a291d2d9c2616a59c8.jpg"},{"name":"Quạt cầm tay Salaman Ice Fan Pro 02SE","sku":"SLM-HF-CFP02","cat":"Quạt cầm tay","spec":"Sò lạnh • 100 cấp độ gió • vỏ kim loại","ref":499000,"old":750000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/den_b3fb45e628ca4ea1b491b986ea101f59.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SK 27W/65W","sku":"SLM-PSCL-06","cat":"Cáp sạc","spec":"C-L 27W / C-C 65W • cáp sạc nhanh","ref":120000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_b8582111c91d4c1fa6b838deb0f2469c.png"},{"name":"Củ sạc nhanh Salaman Next Gen GS 65W","sku":"SLM-PD65-01","cat":"Củ sạc","spec":"65W • GaNPro • 2 USB-C + 1 USB-A","ref":499000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_6812e724dcf549d78e0f6d39ca575f85.jpg"},{"name":"Củ sạc nhanh Salaman Edge SK 60W","sku":"SLM-PD60-01","cat":"Củ sạc","spec":"60W • GaN • dòng Edge SK","ref":269000,"old":460000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_26dd09004d5f4e15b076bad97aa1ba78.jpg"},{"name":"Kính cường lực Salaman Wekim chống nhìn trộm 360°","sku":"","cat":"Kính cường lực","spec":"Chống nhìn trộm 360° • full màn 3D","ref":140000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_bb4bca6b5142473f9500601812764b79.png"},{"name":"Kính cường lực Salaman Wekim chống chói tăng nét","sku":"","cat":"Kính cường lực","spec":"Chống chói • tăng nét • tràn viền 3D","ref":170000,"old":220000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_d3c4b3ee79d54b0b8fea41ffd614da84.png"},{"name":"Sạc dự phòng Salaman XSlim","sku":"SLM-PB10L-05","cat":"Pin dự phòng","spec":"10.000mAh • 22.5W • tích hợp cáp C-L/C-C","ref":599000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/2d-c_b8c60750dd4341a69acdfc603d43a827.jpg"},{"name":"Sạc dự phòng Salaman Future","sku":"SLM-PB10-06C","cat":"Pin dự phòng","spec":"10.000mAh • 22.5W • tích hợp dây C/L","ref":540000,"old":785000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/33d_ec6c3a8d9d6b46a09af0995bb41093ce.png"},{"name":"Kính cường lực Salaman Nano Full Màn Tràn Viền 3D","sku":"SLMTKTD","cat":"Kính cường lực","spec":"Kính Nano 9H • khay tự dán • iPhone X–17 Pro Max","ref":96000,"old":150000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thum2_483e3025b783468283e0c282954b49fb.jpg"},{"name":"Sạc dự phòng Salaman GoPower 10.000/20.000mAh","sku":"SLM-PB20-04","cat":"Pin dự phòng","spec":"10.000/20.000mAh • sạc nhanh 22.5W","ref":449000,"old":580000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/3d_cd9e7e4b2ae84b33a69ccf391cf05c73.png"},{"name":"Tai nghe Bluetooth Salaman Edge SE01-NC","sku":"SLM-TWS-SE01","cat":"Tai nghe","spec":"Bluetooth 5.4 • ANC/ENC • Bluetooth 5.4 • pin 10 giờ","ref":449000,"old":720000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/tai_ngh__se01_f94ded2c08734d86ba53d544f4335b04.jpg"},{"name":"Sạc dự phòng Salaman AirFan PRO","sku":"SLM-PB10-01","cat":"Pin dự phòng","spec":"10.000mAh • PD 22.5W • MagSafe 15W • tản nhiệt chủ động","ref":499000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/xanh_l__024b9fe1a31d4a0ab699a9c269f280ec.jpg"},{"name":"Kính cường lực Salaman Nano kèm khung tự dán Titan","sku":"SLMKV","cat":"Kính cường lực","spec":"Nano 9H+ • khung tự dán • chống vỡ viền","ref":80000,"old":150000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_d3c4b3ee79d54b0b8fea41ffd614da84.png"},{"name":"Cáp sạc nhanh Salaman Edge ST 100W","sku":"","cat":"Cáp sạc","spec":"100W • USB-C to C / Lightning theo phiên bản","ref":219000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_st_41905fe4c79146b7bbfa94a12542ed2a.jpg"},{"name":"Tẩu sạc nhanh ô tô Salaman Edge SF 55W","sku":"","cat":"Tẩu sạc","spec":"55W • 2 cổng USB + Type-C","ref":150000,"old":260000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/t_u_s_c_d9ba86ddb2c542b1882bc57ae288dbce.jpg"},{"name":"Tẩu sạc nhanh ô tô Salaman Nano EA 55W","sku":"","cat":"Tẩu sạc","spec":"55W • USB + Type-C • tẩu sạc ô tô","ref":120000,"old":230000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/t_u_s_c_d9ba86ddb2c542b1882bc57ae288dbce.jpg"},{"name":"Củ sạc Salaman NextGen GS 30W","sku":"","cat":"Củ sạc","spec":"30W • GaNPro • dòng NextGen GS","ref":250000,"old":360000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c__s_c_next_gen_gs_w_991bc40160e647d8aacb0d7c9d946666.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SR 27W/60W","sku":"","cat":"Cáp sạc","spec":"27W/60W • USB-C to Lightning/USB-C","ref":220000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_nam_ch_m_sr_5fcd904aa65f4f0e8748669ab447c5e5.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SP 2IN1 60W","sku":"","cat":"Cáp sạc","spec":"2IN1 • 60W • đa đầu kết nối","ref":185000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sp_3433c0885a0e4a01913e19805ba6da7c.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SV 100W","sku":"","cat":"Cáp sạc","spec":"100W • USB-C • hỗ trợ sạc nhanh","ref":164000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sv_100w_83df1b58938b42c4803780a0a8087e63.jpg"},{"name":"Cáp sạc nhanh Salaman Nano EA 100W","sku":"","cat":"Cáp sạc","spec":"100W • cáp sạc nhanh dòng Nano EA","ref":180000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_nano_ea_1c47a55024a543c7add1f5048b1a06a4.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SX 27W/60W Silicon","sku":"","cat":"Cáp sạc","spec":"27W/60W • chất liệu silicon","ref":135000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sx_54cbf6e3024340908647669085632d98.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SF 27W/60W bọc dù","sku":"","cat":"Cáp sạc","spec":"27W/60W • bọc dù","ref":110000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sf_4a2f33b3298047919c251836ea36182e.jpg"},{"name":"Giá đỡ từ tính Salaman Nano","sku":"","cat":"Phụ kiện khác","spec":"Giá đỡ điện thoại từ tính • gập gọn","ref":140000,"old":250000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/gi__d__t__t_nh_2ae90961bf8342b5bd9decbda0211c46.jpg"},{"name":"Củ sạc nhanh Salaman Edge SF/SX 20W/30W","sku":"","cat":"Củ sạc","spec":"20W/30W • nhiều màu sắc","ref":205000,"old":320000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c__s_c_sx_sf_19dc9e248c324630ac87037714e7c36a.jpg"},{"name":"Cáp sạc nhanh Salaman chuẩn PD MFI","sku":"","cat":"Cáp sạc","spec":"PD MFi • sạc nhanh cho thiết bị Apple","ref":150000,"old":280000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/pd_mfi_caa2645eaabf45ba9a9ba37e227a9f13.jpg"},{"name":"Sạc dự phòng Salaman Lensmate","sku":"","cat":"Pin dự phòng","spec":"Sạc dự phòng Lensmate • nhiều màu","ref":520000,"old":860000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/lensmate_5_5203d3a75d164535a9d7e345f544d573.jpg"}];loadSavedPrices();let cart=0,activeCat="";
+const money=n=>n?new Intl.NumberFormat('vi-VN').format(n)+'đ':'Chưa thiết lập';
+function card(p){return `<article class="product"><div class="prodimg">${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="placeholder">${p.icon}</span>`}</div><div class="prodinfo"><div class="sku">${p.sku||'SKU đang chờ chuẩn hóa'} • ${p.cat}</div><h3>${p.name}</h3><div class="price">${money(p.price||p.ref)} ${p.price?'<span class="pill">Giá 665</span>':(p.old?'<span class="old">'+money(p.old)+'</span>':'')}</div><div class="spec">${p.spec||"Thông số chi tiết cần xác nhận theo mã sản phẩm"}</div><div class="muted" style="font-size:11px">Giá tham khảo Salaman</div><div class="actions"><button onclick="toast('Mở chi tiết sản phẩm demo')">Chi tiết</button><button class="add" onclick="addCart()">Thêm giỏ</button></div></div></article>`}
+function renderProducts(){let q=(document.getElementById('filterSearch')?.value||'').toLowerCase(),cat=document.getElementById('category')?.value||activeCat,spec=document.getElementById('specFilter')?.value||'';let arr=products.filter(p=>(!cat||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q))&&(!spec||((p.spec||'')+' '+p.name).toLowerCase().includes(spec.toLowerCase())));document.getElementById('allProducts').innerHTML=arr.map(card).join('')}
+function searchProducts(){showPage('products');document.getElementById('filterSearch').value=document.getElementById('search').value;renderProducts()}
+function filterCat(c){activeCat=c;showPage('products');document.getElementById('category').value=c;renderProducts()}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='products')renderProducts();if(id==='admin')renderAdmin();window.scrollTo(0,0)}
+function addCart(){cart++;document.getElementById('cart').textContent=cart;toast('Đã thêm vào giỏ hàng demo')}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
+function renderAdmin(){
+ document.getElementById('adminRows').innerHTML=products.map((p,i)=>`
+ <tr>
+ <td>${p.name}<div class="sku">${p.sku||'Chưa có SKU'}</div></td>
+ <td>${money(p.ref)}</td>
+ <td><button class="price-edit" onclick="editPrice(${i},'price')" title="Nhấp để sửa giá lẻ">${p.price?money(p.price):'<span class="muted">+ Thiết lập giá lẻ</span>'}</button></td>
+ <td><button class="price-edit" onclick="editPrice(${i},'wholesale')" title="Nhấp để sửa giá sỉ">${p.wholesale?money(p.wholesale):'<span class="muted">+ Thiết lập giá sỉ</span>'}</button></td>
+ </tr>`).join('');
+}
+function editPrice(i,field){
+ const p=products[i], current=p[field]||0;
+ const label=field==='price'?'giá lẻ 665':'giá sỉ 665';
+ const raw=prompt('Nhập '+label+' mới (VNĐ):',current?String(current):'');
+ if(raw===null)return;
+ const value=Number(String(raw).replace(/[.,\s]/g,''));
+ if(!Number.isFinite(value)||value<0){toast('Giá không hợp lệ');return}
+ p[field]=Math.round(value);
+ try{localStorage.setItem('pk665_prices',JSON.stringify(products.map(x=>({sku:x.sku,name:x.name,price:x.price,wholesale:x.wholesale}))))}catch(e){}
+ renderAdmin();renderProducts();
+ toast('Đã cập nhật '+label+' cho '+p.name);
+}
+function loadSavedPrices(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('pk665_prices')||'[]');
+  saved.forEach(s=>{const p=products.find(x=>(s.sku&&x.sku===s.sku)||(!s.sku&&x.name===s.name));if(p){p.price=Number(s.price)||0;p.wholesale=Number(s.wholesale)||0}});
+ }catch(e){}
+}
+function quickAsk(t){document.getElementById('chatinput').value=t;sendChat()}
+function addBotMessage(text){const body=document.getElementById('chatbody');body.innerHTML+=`<div class="bubble bot">${text}</div>`;body.scrollTop=body.scrollHeight}
+function showAiProducts(list,title,note){
+ const box=document.getElementById('aiRecommendations');
+ if(!list.length){box.innerHTML='';return}
+ box.innerHTML=`<h3 style="grid-column:1/-1;margin:5px 0">${title}</h3><p class="ai-rec-note" style="grid-column:1/-1">${note}</p>`+list.map(p=>`<article class="ai-rec">${p.image?`<img src="${p.image}" alt="${p.name}">`:`<div class="prodimg">${p.icon||'📦'}</div>`}<div><h4>${p.name}</h4><p>${p.spec||p.cat}</p><div class="rec-price">${money(p.price||p.ref)}</div><p>Giá tham khảo nguồn Salaman; cần xác nhận trước khi bán.</p><button onclick="showPage('products');document.getElementById('filterSearch').value='${p.name.replace(/'/g,"")}';renderProducts()">Xem trong danh mục</button></div></article>`).join('');
+}
+function compareCharger(){
+ const a=products.find(p=>p.name.includes('Edge SK 60W')),b=products.find(p=>p.name.includes('Next Gen GS 65W')),c=products.find(p=>p.name.includes('Gold Edition'));
+ return `<div class="ai-compare"><table><thead><tr><th>Tiêu chí</th><th>Edge SK 60W</th><th>Next Gen GS 65W</th><th>Gold Edition GS 65W</th></tr></thead><tbody>
+ <tr><td>Công suất công bố trong catalog demo</td><td>60W</td><td>65W</td><td>65W</td></tr>
+ <tr><td>Giá tham khảo</td><td>${money(a.ref)}</td><td>${money(b.ref)}</td><td>${money(c.ref)}</td></tr>
+ <tr><td>Thông tin cổng / chuẩn sạc</td><td>Chưa đủ dữ liệu xác minh</td><td>Cần kiểm tra phiên bản</td><td>2 USB-C + 1 USB-A; PD/PPS/QC</td></tr>
+ <tr><td>Gợi ý</td><td>Phù hợp cân nhắc nếu chỉ cần 60W</td><td>Cân nhắc khi cần công suất 65W</td><td>Phù hợp nếu cần nhiều cổng và cấu hình đã công bố</td></tr>
+ </tbody></table></div>`;
+}
+function sendChat(){
+ let inp=document.getElementById('chatinput'),v=inp.value.trim();if(!v)return;
+ let body=document.getElementById('chatbody'),safe=v.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+ body.innerHTML+=`<div class="bubble user">${safe}</div>`;
+ let q=v.toLowerCase(),ans='',recs=[];
+ if(/so sánh|so sanh|khác nhau|khac nhau/.test(q)){
+   if(/30w/.test(q)&&/65w/.test(q)){
+     ans='So sánh nhanh: 30W thường phù hợp nhu cầu sạc điện thoại và phụ kiện; 65W có thêm dư địa cho iPad/laptop tương thích hoặc sạc nhiều thiết bị (tùy số cổng và công suất chia sẻ). Không phải cứ củ công suất cao là điện thoại sẽ sạc nhanh hơn — thiết bị vẫn giới hạn công suất nhận. Bảng dưới đây chỉ dùng dữ liệu hiện có trong catalog demo.';
+     document.getElementById('aiRecommendations').innerHTML=compareCharger();
+   } else {
+     ans='Em có thể so sánh theo giá, công suất, số cổng, chuẩn sạc, chất liệu, dung lượng và tính năng. Anh/chị cho em tên hoặc mã SKU của hai sản phẩm muốn đặt cạnh nhau nhé.';
+     document.getElementById('aiRecommendations').innerHTML='';
+   }
+ } else {
+   document.getElementById('aiRecommendations').innerHTML='';
+   if(/giá|bao nhiêu|ngân sách|budget/.test(q)){
+     ans='Em sẽ phân biệt giá tham khảo từ Salaman và giá bán chính thức của Phụ Kiện 665. Hiện giá trong demo chưa phải bảng giá 665 đã duyệt. Em có thể lọc sản phẩm theo ngân sách; anh/chị đang quan tâm củ sạc, cáp hay pin dự phòng?';
+     if(/sỉ|đại lý/.test(q))ans+=' Giá sỉ chỉ hiển thị sau khi tài khoản đại lý được 665 phê duyệt.';
+   }
+   if(/pin dự phòng|power bank/.test(q)){
+     recs=products.filter(p=>p.cat==='Pin dự phòng');
+     ans='Với pin dự phòng, cần chọn theo dung lượng, công suất đầu ra, kích thước và cách sạc. Nếu ưu tiên gọn nhẹ, thường cân nhắc 10.000mAh; nếu cần nhiều lần sạc, cân nhắc 20.000mAh. Catalog hiện có các mẫu XSlim, Future và GoPower. Thông số từng phiên bản cần được xác minh trước khi chốt.';
+   } else if(/cáp|cap sac/.test(q)){
+     recs=products.filter(p=>p.cat==='Cáp sạc');
+     ans='Để chọn đúng cáp, em cần biết đầu nối: USB-C to USB-C (C-C), USB-C to Lightning (C-L), USB-A to USB-C (A-C) hay USB-A to Lightning (A-L). Sau đó mới xét công suất, chiều dài và chất liệu. Em hiển thị các mẫu cáp đang có trong catalog demo bên dưới.';
+   } else if(/củ sạc|cu sac|bộ sạc|bo sac|sạc|sac/.test(q)){
+     recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc');
+     ans='Em sẽ chọn củ/bộ sạc theo model thiết bị, công suất hỗ trợ, số cổng và chuẩn PD/PPS/QC. Với iPhone có USB-C, nên chọn củ USB-C hỗ trợ PD; công suất phù hợp phụ thuộc đời máy và nhu cầu sạc thêm thiết bị khác. Dưới đây là các lựa chọn hiện có trong catalog demo.';
+   } else if(/tai nghe|airpods/.test(q)){
+     recs=products.filter(p=>p.cat==='Tai nghe');
+     ans='Để chọn tai nghe, cần ưu tiên kiểu đeo, nhu cầu nghe nhạc/gọi điện, chống ồn, thời lượng pin và ngân sách. Open-ear phù hợp người muốn nghe âm thanh môi trường; in-ear thường cách âm thụ động tốt hơn. Đây là các lựa chọn đang có trong catalog demo.';
+   } else if(/kính|chống nhìn trộm|chống chói/.test(q)){
+     recs=products.filter(p=>p.cat==='Kính cường lực');
+     ans='Kính cần đúng đời iPhone và kích thước màn hình. Kính chống nhìn trộm ưu tiên riêng tư; kính chống chói giúp giảm phản xạ; kính trong suốt ưu tiên hiển thị. Hãy xác nhận model máy trước khi đặt.';
+   } else if(/sỉ|đại lý/.test(q)){
+     ans='665 AI có thể giải thích quy trình đăng ký đại lý và tra cứu bảng giá sau khi được duyệt. Trong demo chưa có đăng nhập/xác thực thật, nên em không hiển thị giá sỉ hoặc thông tin nội bộ. Anh/chị vui lòng liên hệ nhân viên 665 để được duyệt tài khoản.';
+   } else if(/iphone|ipad|samsung|macbook/.test(q)||/ngân sách|dưới \d|triệu|nghìn/.test(q)){
+     recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc'||p.cat==='Cáp sạc');
+     ans='Em đã hiểu thiết bị và nhu cầu ở mức ban đầu. Để tránh tư vấn sai chuẩn kết nối, em cần xác nhận model chính xác và ngân sách. Trước mắt, đây là nhóm sản phẩm sạc/cáp trong catalog để anh/chị tham khảo.';
+   } else {
+     ans='Em có thể tư vấn theo mục đích, thiết bị và ngân sách; so sánh sản phẩm; giải thích cấu hình; tìm SKU. Anh/chị cho em biết đang dùng thiết bị gì, muốn mua phụ kiện nào và ngân sách dự kiến nhé.';
+   }
+ }
+ addBotMessage(ans);
+ if(recs.length)showAiProducts(recs,'Sản phẩm phù hợp trong catalog demo','Giá là dữ liệu tham khảo nguồn Salaman, không phải giá bán chính thức của 665. Một số thông số chưa đủ dữ liệu để xác minh.');
+ inp.value='';
+}
+document.getElementById('homeProducts').innerHTML=products.slice(0,4).map(card).join('');
+</script></body></html><style id="665-final-luxury-refresh">
+/* Brand identity: larger header mark + subtle full-site watermark */
+.logo{width:178px!important;height:82px!important;object-fit:contain!important}
+body{position:relative;background:#fff!important}
+body:before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;background-image:url('assets/logo-665.png');background-repeat:no-repeat;background-position:center 54%;background-size:min( min(66vw,680px), 72vh );opacity:.027;filter:grayscale(1)}
+.top,.wrap,.footer{position:relative;z-index:1}
+@media(max-width:760px){.logo{width:142px!important;height:66px!important}body:before{background-size:min(88vw,460px);opacity:.022}}
+/* Rebuilt homepage showcase: editorial luxury, warm ivory, champagne metal */
+.hero-showcase{display:grid!important;grid-template-columns:minmax(205px,.88fr) minmax(450px,1.8fr) minmax(205px,.88fr)!important;gap:22px!important;align-items:stretch!important;margin:30px 0 38px!important;padding:22px!important;border-radius:22px!important;overflow:hidden!important;position:relative!important;background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f7f4ee 58%,#eee9df 100%)!important;border:1px solid #e6dfd2!important;box-shadow:0 22px 55px rgba(56,43,24,.09)!important}
+.hero-showcase:before{content:"665  •  SELECTED TECHNOLOGY";position:absolute;top:13px;left:50%;transform:translateX(-50%);font:600 9px/1 Arial,sans-serif;letter-spacing:4px;color:#ad9367;white-space:nowrap;opacity:.85}
+.hero-showcase .hero-side{position:relative!important;min-width:0!important;min-height:340px!important;padding:26px 12px 20px!important;border:0!important;border-radius:15px!important;background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(245,240,230,.62))!important;box-shadow:inset 0 1px rgba(255,255,255,.95),0 10px 28px rgba(71,57,36,.055)!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;text-align:center!important;overflow:hidden!important}
+.hero-showcase .hero-side:before{content:"";position:absolute;inset:9px;border:1px solid rgba(177,145,91,.28);border-radius:10px;pointer-events:none}
+.hero-showcase .hero-side:after{content:"";position:absolute;bottom:74px;width:72%;height:28px;border-radius:50%;background:rgba(63,48,27,.13);filter:blur(18px);z-index:0}
+.hero-showcase .hero-side img{position:relative!important;z-index:1!important;display:block!important;width:100%!important;max-width:290px!important;height:250px!important;object-fit:contain!important;object-position:center!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;mix-blend-mode:multiply!important;filter:drop-shadow(0 16px 13px rgba(42,34,22,.16))!important;transition:transform .4s ease!important}
+.hero-showcase .hero-side:hover img{transform:translateY(-6px) scale(1.025)!important}
+.hero-showcase .hero-side span{position:relative!important;z-index:2!important;margin-top:15px!important;color:#947344!important;font:700 13px/1.2 Arial,sans-serif!important;letter-spacing:3px!important}
+.hero-showcase .hero-side small{position:relative!important;z-index:2!important;margin-top:7px!important;color:#777064!important;font-size:11px!important;letter-spacing:.4px!important}
+.hero-showcase .hero-center{position:relative!important;z-index:1!important;min-width:0!important;align-self:stretch!important;border:1px solid rgba(174,143,91,.62)!important;border-radius:17px!important;overflow:hidden!important;background:linear-gradient(145deg,#090e16,#1c2634)!important;box-shadow:0 20px 48px rgba(23,28,35,.22),0 0 0 5px rgba(255,255,255,.5)!important}
+.hero-showcase .hero-center>img{display:block!important;width:100%!important;height:310px!important;max-height:310px!important;object-fit:contain!important;object-position:center!important;background:transparent!important}
+.hero-showcase .hero-copy{padding:18px 20px 22px!important;text-align:center!important;background:linear-gradient(110deg,#111923,#202b3a 50%,#111923)!important;border-top:1px solid rgba(201,171,119,.5)!important}
+.hero-showcase .hero-copy .pill{background:rgba(199,164,105,.14)!important;color:#e6c994!important;border:1px solid rgba(213,181,128,.35)!important;letter-spacing:1.5px!important}
+.hero-showcase .hero-copy h1{font-family:Georgia,serif!important;font-size:clamp(20px,2.1vw,29px)!important;font-weight:500!important;letter-spacing:.25px!important;color:#f4e8d2!important}
+.hero-showcase .hero-copy p{color:#d4dbe4!important}
+.hero-showcase .hero-copy .primary{background:linear-gradient(110deg,#b58b50,#e0c28d,#a87c42)!important;color:#171717!important;border:0!important;box-shadow:0 6px 18px rgba(0,0,0,.18)!important}
+@media(max-width:900px){.hero-showcase{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:15px!important}.hero-showcase .hero-center{grid-column:1/-1;grid-row:1}.hero-showcase .hero-side{min-height:230px!important}.hero-showcase .hero-side img{height:165px!important}.hero-showcase .hero-center>img{height:240px!important}}
+@media(max-width:560px){.hero-showcase{margin:18px 0 25px!important;padding:10px!important;gap:8px!important}.hero-showcase .hero-side{min-height:185px!important;padding:14px 5px!important}.hero-showcase .hero-side img{height:125px!important}.hero-showcase .hero-side span{font-size:10px!important;letter-spacing:1.7px!important}.hero-showcase .hero-side small{font-size:9px!important}.hero-showcase .hero-center>img{height:205px!important}.hero-showcase .hero-copy{padding:13px 12px 16px!important}}
+</style>
+
+<style id="pk665-luxury-final">
+/* Unified three-product luxury stage */
+.hero-showcase{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(420px,2.08fr) minmax(0,1fr)!important;
+ gap:0!important; align-items:center!important; position:relative!important;
+ padding:22px 18px!important; overflow:hidden!important; border:1px solid #e8dfcf!important;
+ border-radius:24px!important;
+ background:
+ radial-gradient(ellipse at 50% 48%,rgba(221,199,159,.34) 0%,rgba(248,245,238,.72) 34%,rgba(255,255,255,.96) 75%),
+ linear-gradient(105deg,#fff 0%,#f6f2e9 48%,#fff 100%)!important;
+ box-shadow:0 22px 55px rgba(50,42,29,.09),inset 0 1px 0 #fff!important;
+}
+.hero-showcase:before{
+ content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(183,151,96,.32),transparent);
+ pointer-events:none;
+}
+.hero-showcase .hero-side{
+ min-width:0!important;min-height:350px!important;position:relative!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:column!important;padding:8px 8px 14px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;overflow:visible!important;isolation:isolate!important;
+}
+.hero-showcase .hero-side:before{content:"";position:absolute;z-index:-1;left:8%;right:8%;bottom:52px;height:120px;border-radius:50%;background:radial-gradient(ellipse,rgba(173,143,91,.20),transparent 70%);filter:blur(13px)}
+.hero-showcase .hero-side:after{content:none!important;display:none!important}
+.hero-showcase .hero-side img{
+ width:100%!important;height:270px!important;max-width:300px!important;
+ object-fit:contain!important;object-position:center!important;background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ mix-blend-mode:multiply!important;
+ filter:drop-shadow(0 20px 17px rgba(48,39,25,.18))!important;
+ transition:transform .45s cubic-bezier(.2,.7,.2,1)!important;
+}
+.hero-showcase .hero-side:hover img{transform:translateY(-8px) scale(1.035)!important}
+.hero-showcase .hero-side span{margin-top:8px!important;color:#9b7845!important;font-size:13px!important;font-weight:800!important;letter-spacing:3px!important}
+.hero-showcase .hero-side small{margin-top:5px!important;color:#777064!important;font-size:10px!important;letter-spacing:.45px!important;text-align:center!important}
+.hero-showcase .hero-center{
+ min-width:0!important;position:relative!important;z-index:2!important;
+ overflow:hidden!important;border:1px solid rgba(180,147,91,.34)!important;
+ border-radius:18px!important;background:#0b111a!important;
+ box-shadow:0 20px 48px rgba(19,25,34,.20),0 0 0 5px rgba(255,255,255,.7)!important;
+}
+.hero-showcase .hero-center>img{width:100%!important;height:300px!important;max-height:300px!important;object-fit:contain!important;background:#0b111a!important}
+.hero-showcase .hero-copy{background:linear-gradient(105deg,#101722,#1b2a3c 55%,#101722)!important;border-top:1px solid rgba(211,177,115,.38)!important;text-align:center!important}
+.hero-showcase .hero-copy .pill{background:rgba(198,164,105,.16)!important;color:#e5c995!important;border:1px solid rgba(218,186,133,.25)!important}
+.config-grid-photo{gap:18px!important}
+.config-grid-photo .config-card{background:transparent!important;border:1px solid #eee8dd!important;border-radius:16px!important;box-shadow:0 8px 25px rgba(25,32,42,.045)!important;overflow:hidden!important;padding:14px!important}
+.config-grid-photo .config-photo{
+ display:block!important;width:100%!important;height:155px!important;object-fit:contain!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ mix-blend-mode:multiply!important;filter:drop-shadow(0 10px 10px rgba(20,28,38,.10))!important;
+}
+.prodimg{background:transparent!important;border:0!important}
+.prodimg img{background:transparent!important;mix-blend-mode:multiply!important;filter:drop-shadow(0 8px 8px rgba(20,28,38,.08))!important}
+.product{background:#fff!important}
+.ai-rec img{background:transparent!important;mix-blend-mode:multiply!important}
+@media(max-width:900px){
+ .hero-showcase{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:12px!important}
+ .hero-showcase .hero-center{grid-column:1/-1!important;grid-row:1!important}
+ .hero-showcase .hero-side{min-height:205px!important}
+ .hero-showcase .hero-side img{height:145px!important}
+ .hero-showcase .hero-center>img{height:235px!important}
+}
+@media(max-width:560px){
+ .hero-showcase{padding:9px!important;gap:6px!important}
+ .hero-showcase .hero-side{min-height:175px!important}
+ .hero-showcase .hero-side img{height:125px!important}
+ .hero-showcase .hero-side span{font-size:10px!important;letter-spacing:1.6px!important}
+ .hero-showcase .hero-side small{font-size:9px!important}
+ .hero-showcase .hero-center>img{height:205px!important}
+ .config-grid-photo .config-photo{height:125px!important}
+}
+</style>
+
+<style id="pk665-vip-experience">
+/* Brand watermark across the entire storefront */
+body{position:relative;background:#fff}
+body:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background-image:url("assets/logo-665.png");background-repeat:no-repeat;
+ background-position:center 54%;background-size:min(62vw,760px) auto;
+ opacity:.035;filter:grayscale(1);
+}
+body>*{position:relative;z-index:1}
+header,.top,main,footer{position:relative;z-index:1}
+.logo{width:168px!important;height:76px!important;filter:drop-shadow(0 4px 7px rgba(28,34,45,.12))}
+.vip-gold-hero{
+ position:relative;width:calc(100vw - 16px);left:50%;transform:translateX(-50%);
+ min-height:650px;margin:0 0 44px;overflow:hidden;isolation:isolate;
+ color:#f8edda;background:#080c13;
+ border-top:1px solid rgba(198,165,111,.48);border-bottom:1px solid rgba(198,165,111,.48);
+ box-shadow:0 26px 70px rgba(16,22,32,.22);
+}
+.vip-gold-backdrop{position:absolute;inset:0;z-index:-2;
+ background:
+ radial-gradient(ellipse at 50% 38%,rgba(174,135,72,.30),transparent 43%),
+ radial-gradient(ellipse at 50% 100%,rgba(91,66,34,.28),transparent 52%),
+ linear-gradient(112deg,#080b11 0%,#151b25 27%,#090d14 52%,#151b25 76%,#080b11 100%);
+}
+.vip-gold-hero:before{content:"";position:absolute;inset:18px;z-index:-1;border:1px solid rgba(203,171,116,.28);pointer-events:none}
+.vip-gold-hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.25;pointer-events:none;
+ background:repeating-linear-gradient(115deg,transparent 0 110px,rgba(255,255,255,.025) 111px,transparent 112px 220px)}
+.vip-gold-content{max-width:1440px;min-height:650px;margin:auto;padding:35px clamp(24px,6vw,90px) 22px;display:grid;grid-template-columns:1.02fr .98fr;grid-template-rows:auto 1fr auto;align-items:center;column-gap:3vw;position:relative}
+.vip-eyebrow{grid-column:1/-1;text-align:center;color:#c9aa78;font-size:11px;font-weight:700;letter-spacing:5px;margin:4px 0 15px}
+.vip-gold-art{width:100%;height:475px;object-fit:contain;object-position:center;filter:drop-shadow(0 30px 35px rgba(0,0,0,.55));mix-blend-mode:screen}
+.vip-gold-copy{max-width:560px;padding:22px 0}
+.vip-gold-line{display:inline-block;color:#d7b77f;font-size:12px;letter-spacing:5px;font-weight:800;border-bottom:1px solid rgba(215,183,127,.55);padding-bottom:12px}
+.vip-gold-copy h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(38px,5.2vw,72px);line-height:1.08;letter-spacing:-1.4px;margin:24px 0 18px;color:#f8f0e3}
+.vip-gold-copy p{font-size:16px;line-height:1.8;color:#c4c0b7;max-width:440px;margin:0 0 30px}
+.vip-gold-button{background:linear-gradient(110deg,#b18b52,#ead5a9 48%,#a77d43);color:#17130d;padding:15px 22px;border:1px solid #e7cf9e;border-radius:2px;font-size:11px;font-weight:900;letter-spacing:1.5px;box-shadow:0 9px 25px rgba(182,144,82,.2)}
+.vip-gold-button span{font-size:18px;margin-left:16px}
+.vip-gold-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:15px;border-top:1px solid rgba(204,174,122,.25);padding-top:15px;color:#a99572;font-size:9px;letter-spacing:2px}
+@media(max-width:850px){
+ .vip-gold-hero{width:calc(100vw - 10px);min-height:0}
+ .vip-gold-content{min-height:0;grid-template-columns:1fr;grid-template-rows:auto auto auto auto;padding:26px 24px 18px}
+ .vip-gold-art{height:clamp(250px,58vw,410px);grid-row:2}
+ .vip-gold-copy{text-align:center;margin:auto;padding:4px 0 26px}
+ .vip-gold-copy p{margin-left:auto;margin-right:auto}
+ .vip-gold-foot{font-size:8px;letter-spacing:1px}
+}
+@media(max-width:520px){
+ body:before{background-size:88vw auto;background-position:center 48%;opacity:.025}
+ .logo{width:132px!important;height:62px!important}
+ .vip-gold-content{padding:22px 18px 15px}
+ .vip-eyebrow{font-size:9px;letter-spacing:3px}
+ .vip-gold-art{height:260px}
+ .vip-gold-copy h1{font-size:39px}
+ .vip-gold-copy p{font-size:14px}
+ .vip-gold-foot{flex-wrap:wrap;justify-content:center}
+}
+</style>
+
+<style id="pk665-vip-hero-refine">
+.vip-gold-hero{min-height:720px!important}
+.vip-gold-content{min-height:720px!important;grid-template-columns:1.12fr .88fr!important;column-gap:2vw!important}
+.vip-gold-art{height:590px!important;max-height:calc(100vh - 170px)!important;transform:scale(1.06);filter:drop-shadow(0 34px 42px rgba(0,0,0,.62))!important}
+.vip-gold-copy{max-width:530px!important}
+.vip-gold-copy h1{font-size:clamp(48px,6vw,82px)!important;line-height:1.02!important;margin:20px 0 15px!important}
+.vip-gold-copy p{font-size:18px!important;line-height:1.55!important;color:#dfd4c1!important;max-width:410px!important}
+.vip-gold-line{letter-spacing:4px!important}
+.vip-gold-button{padding:14px 20px!important}
+@media(max-width:850px){
+ .vip-gold-content{min-height:0!important;grid-template-columns:1fr!important}
+ .vip-gold-art{height:clamp(330px,68vw,500px)!important;max-height:none!important;transform:scale(1.04)}
+ .vip-gold-copy h1{font-size:clamp(42px,9vw,64px)!important}
+ .vip-gold-copy p{font-size:16px!important}
+}
+</style>
+
+<style id="pk665-full-home-gold">
+/* Gold Edition artwork becomes the full-width homepage hero */
+.vip-gold-hero{width:100vw!important;left:50%!important;transform:translateX(-50%)!important;min-height:calc(100vh - 90px)!important;margin-top:0!important;margin-bottom:42px!important;border-radius:0!important}
+.vip-gold-content{
+ max-width:none!important;width:100%!important;min-height:calc(100vh - 90px)!important;
+ padding:22px clamp(18px,4vw,64px) 18px!important;
+ grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+ justify-items:center!important;align-content:stretch!important;gap:0!important
+}
+.vip-eyebrow{margin:8px 0 0!important;letter-spacing:6px!important}
+.vip-gold-art{
+ grid-row:2!important;width:min(96vw,1500px)!important;height:calc(100vh - 245px)!important;
+ max-height:none!important;min-height:430px!important;object-fit:contain!important;
+ transform:scale(1.16)!important;filter:drop-shadow(0 38px 48px rgba(0,0,0,.68))!important;
+}
+.vip-gold-copy{
+ grid-row:3!important;max-width:100%!important;width:100%!important;text-align:center!important;
+ padding:2px 0 8px!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;gap:8px!important
+}
+.vip-gold-line{font-size:10px!important;letter-spacing:5px!important;padding-bottom:7px!important}
+.vip-gold-copy h1{font-size:clamp(30px,3.5vw,48px)!important;margin:3px 0!important}
+.vip-gold-copy p{font-size:clamp(13px,1.25vw,17px)!important;margin:0 auto 9px!important;max-width:650px!important}
+.vip-gold-button{padding:12px 22px!important}
+.vip-gold-foot{width:100%!important;margin-top:12px!important}
+@media(max-width:850px){
+ .vip-gold-hero{min-height:calc(100svh - 72px)!important}
+ .vip-gold-content{min-height:calc(100svh - 72px)!important;padding:18px 12px 12px!important}
+ .vip-gold-art{width:100%!important;height:58svh!important;min-height:310px!important;transform:scale(1.12)!important}
+ .vip-gold-copy h1{font-size:32px!important}
+ .vip-gold-foot{gap:6px!important}
+}
+@media(max-width:520px){
+ .vip-gold-art{height:54svh!important;min-height:280px!important;transform:scale(1.08)!important}
+ .vip-gold-copy p{font-size:13px!important}
+ .vip-gold-foot span{font-size:7px!important}
+}
+</style>
+
+<style id="pk665-brand-hero-final">
+.vip-gold-hero{
+ width:100vw!important;max-width:100vw!important;left:50%!important;
+ transform:translateX(-50%)!important;margin-left:0!important;margin-right:0!important;
+ border-left:0!important;border-right:0!important;border-radius:0!important;
+}
+.vip-gold-content{width:100%!important;max-width:none!important;padding-left:0!important;padding-right:0!important}
+.vip-gold-art{width:100vw!important;max-width:100vw!important;transform:scale(1.2)!important}
+.vip-gold-copy{width:100%!important;padding:12px 18px 14px!important}
+.vip-gold-copy p{
+ font-size:clamp(19px,2vw,27px)!important;line-height:1.35!important;
+ font-weight:600!important;letter-spacing:.25px!important;color:#ead8b8!important;
+ max-width:900px!important;margin:5px auto 14px!important;
+}
+.vip-gold-copy h1{margin-bottom:4px!important}
+.vip-gold-line{font-size:12px!important;letter-spacing:5px!important}
+@media(max-width:850px){
+ .vip-gold-art{width:100vw!important;transform:scale(1.12)!important}
+ .vip-gold-copy p{font-size:19px!important;line-height:1.4!important}
+}
+@media(max-width:520px){
+ .vip-gold-copy p{font-size:17px!important}
+}
+</style>
