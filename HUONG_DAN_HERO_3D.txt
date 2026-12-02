@@ -1,0 +1,7 @@
+HERO SECTION – GOLD EDITION 65W 3D
+- Dựng mô hình web 3D có thể kéo/vuốt xoay tự do 360 độ, zoom bằng bánh xe/trackpad.
+- Thân vỏ bo góc, cụm 2 USB-C + 1 USB-A, hai chân cắm AC được tái dựng bằng hình học 3D.
+- Họa tiết mặt trước và mặt sau sử dụng texture được hiệu chỉnh phối cảnh từ ảnh thật do người dùng cung cấp.
+- Có nút reset góc nhìn và bật/tắt tự xoay.
+- Đây là mô hình 3D tái dựng gần đúng, không phải CAD chính xác theo kích thước/đường cong kỹ thuật.
+- Cần Internet để tải Three.js từ CDN jsDelivr.

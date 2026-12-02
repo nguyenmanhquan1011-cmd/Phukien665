@@ -123,7 +123,58 @@
 .ai-rec img{background:transparent!important;mix-blend-mode:multiply!important;border-radius:0!important}
 @media(max-width:760px){.logo{width:132px!important;height:60px!important}.hero-showcase{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:10px!important}.hero-showcase .hero-center{grid-column:1/-1!important;grid-row:1!important}.hero-showcase .hero-side{min-height:185px!important;padding:5px 2px 12px!important}.hero-showcase .hero-side img{height:145px!important;max-width:100%!important}.hero-showcase .hero-center>img{height:220px!important}.hero-showcase .hero-side:after{bottom:36px!important;height:75px!important}.prodimg{height:165px!important}}
 
-</style></head>
+
+.gan3d-object.gan3d-product{width:min(100%,560px);height:auto;aspect-ratio:1.73;display:grid;place-items:center;transform-style:preserve-3d;filter:drop-shadow(0 28px 24px #0009);transition:transform .08s linear}
+.gan3d-product img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 0 22px #d4a95738)}
+.gan3d-stage{min-height:350px}
+.gan3d-caption{bottom:0}
+@media(max-width:700px){.gan3d-product{width:min(100%,440px)}.gan3d-stage{height:280px;min-height:280px}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+<style>
+.gan3d-stage.gan3d-multi{height:390px;min-height:390px;perspective:1100px;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 50% 45%,#55514a 0%,#272a2e 52%,#111821 100%);border:1px solid #b7965e55;border-radius:18px;overflow:hidden}
+.gan3d-stage.gan3d-multi:active{cursor:grabbing}
+.gan3d-multi .gan3d-glow{bottom:78px;width:65%;height:65px;background:#c79b4c55;filter:blur(32px)}
+.gan3d-multi .gan3d-product{width:min(84%,520px);height:300px;aspect-ratio:auto;position:relative;transform-style:preserve-3d;filter:drop-shadow(0 24px 18px #0009);transition:transform .18s ease}
+.gan3d-multi .gold-angle{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:16px;opacity:0;transform:scale(.94) rotateY(-8deg);transition:opacity .22s ease,transform .3s ease;pointer-events:none}
+.gan3d-multi .gold-angle.active{opacity:1;transform:scale(1) rotateY(0)}
+.gan3d-angle-label{position:absolute;bottom:48px;left:0;right:0;text-align:center;color:#f1d8a7;font-size:10px;letter-spacing:2px;font-weight:800}
+.gan3d-controls{position:absolute;bottom:10px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:15px;color:#e8d2a8;font-size:10px;letter-spacing:1.5px}
+.gan3d-controls button{width:28px;height:28px;border-radius:50%;background:#d6b77b;color:#141414;font-size:22px;line-height:1}
+@media(max-width:700px){.gan3d-stage.gan3d-multi{height:320px;min-height:320px}.gan3d-multi .gan3d-product{width:94%;height:245px}.gan3d-angle-label{bottom:43px}.gan3d-controls{font-size:9px;gap:10px}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+</head>
 <body>
 <div class="top">PHỤ KIỆN 665 • TƯ VẤN NHANH – ĐẶT HÀNG TIỆN LỢI • HOTLINE 081 709 3333</div>
 <header class="wrap">
@@ -132,38 +183,41 @@
   <div class="search"><input id="search" placeholder="Tìm theo tên sản phẩm, mã SKU..."><button onclick="searchProducts()">Tìm kiếm</button></div>
   <div class="headlinks"><a onclick="showPage('products')">Sản phẩm</a><a onclick="showPage('ai')">665 AI</a><a onclick="toast('Giỏ hàng demo: '+cart+' sản phẩm')">🛒 Giỏ hàng (<span id="cart">0</span>)</a></div>
  </div>
- <nav class="nav"><a onclick="showPage('home')">Trang chủ</a><a onclick="showPage('products')">Tất cả sản phẩm</a><a onclick="filterCat('Củ sạc')">Củ sạc</a><a onclick="filterCat('Cáp sạc')">Cáp sạc</a><a onclick="filterCat('Pin dự phòng')">Pin dự phòng</a><a onclick="filterCat('Tai nghe')">Tai nghe</a><a onclick="filterCat('Kính cường lực')">Kính cường lực</a><a onclick="filterCat('Quạt cầm tay')">Quạt cầm tay</a><a onclick="showPage('salaman')">Salaman</a><a onclick="showPage('accessories')">Phụ kiện công nghệ</a><a onclick="showPage('parts')">Linh kiện iPhone</a><a onclick="showPage('ai')">Trợ lý AI</a></nav>
+ <nav class="nav"><a onclick="showPage('home')">Trang chủ</a><a onclick="showPage('products')">Tất cả sản phẩm</a><a onclick="filterCat('Củ sạc')">Củ sạc</a><a onclick="filterCat('Cáp sạc')">Cáp sạc</a><a onclick="filterCat('Sạc dự phòng')">Sạc dự phòng</a><a onclick="filterCat('Tai nghe')">Tai nghe</a><a onclick="filterCat('Kính cường lực')">Kính cường lực</a><a onclick="filterCat('Quạt cầm tay')">Quạt cầm tay</a><a onclick="showPage('parts')">Linh kiện iPhone</a><a onclick="showPage('ai')">Trợ lý AI</a></nav>
 </header>
 <main class="wrap">
 <section id="home" class="page active">
  <div class="vip-gold-hero">
   <div class="vip-gold-backdrop"></div>
   <div class="vip-gold-content">
-   <div class="vip-eyebrow">PHỤ KIỆN 665</div>
-   <img class="vip-gold-art" src="assets/salaman-gold-edition.png" alt="Salaman Gold Edition – bộ sưu tập cao cấp">
+   <img class="vip-gold-art" src="assets/salaman-gold-edition.png" alt="Poster Gold Edition – Phụ Kiện 665">
    <div class="vip-gold-copy">
-    <span class="vip-gold-line">PHỤ KIỆN 665</span>
-    <h1>Phụ Kiện 665</h1>
-    <p>Kết nối chất lượng, nâng tầm công nghệ.</p>
-    <button class="vip-gold-button" onclick="showPage('products')">KHÁM PHÁ SẢN PHẨM <span>→</span></button>
+    <p class="vip-gold-slogan">Phụ Kiện 665 - Kết nối chất lượng, nâng tầm công nghệ.</p>
    </div>
-   <div class="vip-gold-foot"><span>CURATED TECHNOLOGY</span><span>PREMIUM SERVICE • TRUSTED QUALITY</span><span>665 SIGNATURE</span></div>
   </div>
  </div>
- <section class="section featured-specs">
-  <div class="secthead"><h2>Thông số nổi bật – Pin dự phòng Salaman</h2><span class="muted">Đối chiếu trang sản phẩm chính thức</span></div>
-  <div class="parts-grid">
-   <article class="part-card"><h3>AirFan PRO • SLM-PB10-01</h3><p><b>Dung lượng:</b> 10.000mAh (Lithium Polymer, chuẩn MSDS).<br><b>Sạc nhanh:</b> 22,5W, hỗ trợ PD & QC.<br><b>Sạc không dây:</b> 5W / 7,5W / 10W / 15W.<br><b>Input Type-C & Lightning:</b> tối đa 12V/1,5A.<br><b>Output Type-C & Lightning:</b> tối đa 10V/2,25A.<br><b>Kích thước:</b> 110 × 70 × 23mm; <b>trọng lượng:</b> 210g.<br><b>Điểm nổi bật:</b> quạt tản nhiệt chủ động có thể bật/tắt, MagSafe, dây 2-in-1 Type-C + Lightning, chân kê gập, màn hình LED.</p><a href="https://salaman.vn/products/sac-du-phong-salaman-airfan-pro" target="_blank">Xem toàn bộ hình ảnh & mô tả Salaman ↗</a></article>
-   <article class="part-card"><h3>Lensmate • SLM-PB10-02</h3><p><b>Dung lượng:</b> 10.000mAh (5.000mAh × 2 cell).<br><b>Input Type-C:</b> 5V/3A, 9V/2A, 12V/1,5A.<br><b>Output Type-C:</b> 5V/3A, 9V/2,2A, 12V/1,67A, 10V/2,25A.<br><b>Output dây Lightning:</b> 5V/2,4A, 9V/2,2A.<br><b>Sạc không dây:</b> 5W / 7,5W / 10W / 15W; sạc đồng hồ 3W.<br><b>Chất liệu:</b> ABS + PC + pin Lithium Polymer.<br><b>Kích thước:</b> 90 × 63,3 × 27,5mm; <b>trọng lượng:</b> 206g.<br><b>Điểm nổi bật:</b> MagSafe, dây 2-in-1 Type-C + Lightning, màn hình LED, hỗ trợ PD/PPS/QC 3.0.</p><a href="https://salaman.vn/products/sac-du-phong-salaman-lensmate" target="_blank">Xem toàn bộ hình ảnh & mô tả Salaman ↗</a></article>
+ <section class="gan3d-section gan3d-live" aria-label="Trải nghiệm mô hình củ sạc Gold Edition 3D">
+  <div class="gan3d-copy"><span class="eyebrow">665 TECH EXPERIENCE</span><h2>Khám phá Gold Edition 65W trong không gian 3D</h2><p>Mô hình 3D tái dựng gần giống củ sạc thật từ 6 ảnh bạn cung cấp. Kéo chuột hoặc vuốt để xoay tự do mọi hướng, cuộn để phóng to/thu nhỏ.</p><ul><li>Hai cổng USB-C và một cổng USB-A ở mặt cổng</li><li>Thân đen nhám với họa tiết hoa sen ánh vàng</li><li>Hai chân cắm AC và các chi tiết nhận diện Gold Edition</li></ul><small>Mô hình 3D dựng gần đúng theo ảnh tham chiếu, không phải bản CAD đo kích thước kỹ thuật. Họa tiết và một số chi tiết nhỏ được tái tạo minh họa.</small></div>
+  <div class="gan3d-stage gan3d-cad-stage" id="gan3dStage">
+   <div class="gan3d-glow"></div><canvas id="gold3dCanvas" aria-label="Mô hình củ sạc Gold Edition 65W có thể xoay tự do 360 độ"></canvas>
+   <div class="gan3d-angle-label">GOLD EDITION • 65W • INTERACTIVE 3D</div>
+   <div class="gan3d-controls"><button type="button" id="goldReset" aria-label="Đặt lại góc nhìn">↺</button><span>KÉO / VUỐT ĐỂ XOAY 360° • CUỘN ĐỂ ZOOM</span><button type="button" id="goldAuto" aria-label="Bật tắt tự xoay">⟳</button></div>
   </div>
-  <p class="source-note">Thông số hai sản phẩm trên được lấy từ trang chi tiết Salaman. Các sản phẩm khác trong danh mục hiện mới có tên, giá và mô tả cấu hình tóm tắt; không tự bổ sung thông số chi tiết khi chưa có trang nguồn xác thực.</p>
+ </section>
+ <section class="section compare-guide">
+  <div class="secthead"><div><h2>Chọn phụ kiện dễ hiểu – đúng nhu cầu</h2><p class="muted">Giải thích bằng ngôn ngữ đơn giản, có cột khuyến nghị để khách dễ quyết định</p></div></div>
+  <div class="guide-grid">
+   <article class="guide-card"><img src="https://cdn.hstatic.net/products/200000954162/thumnail_6812e724dcf549d78e0f6d39ca575f85.jpg" alt="Củ sạc GaN" loading="lazy"><div><span class="pill">CÔNG NGHỆ GAN</span><h3>GaN là gì? Vì sao củ sạc nhỏ gọn?</h3><p>GaN là vật liệu bán dẫn Gallium Nitride, giúp linh kiện công suất hoạt động hiệu quả trong thiết kế phù hợp. Nhờ đó nhà sản xuất có thể làm củ sạc nhỏ gọn hơn so với nhiều thiết kế silicon truyền thống cùng nhóm công suất.</p><p><b>Dễ hiểu:</b> GaN không tự làm máy mát tuyệt đối và củ sạc vẫn có thể ấm khi tải cao.</p><p class="recommend"><b>665 khuyến nghị:</b> Chọn GaN nếu cần củ sạc gọn, công suất cao hoặc thường sạc nhiều thiết bị. Kiểm tra PD/PPS/QC và công suất chia sẻ từng cổng.</p></div></article>
+   <article class="guide-card"><img src="https://cdn.hstatic.net/products/200000954162/cam_35d4484fce664239b28d844073335fae_compact.jpg" alt="Sạc dự phòng" loading="lazy"><div><span class="pill">ĐI MÁY BAY</span><h3>CCC / 3C trên sạc dự phòng</h3><p>CCC thường được gọi là chứng nhận 3C của Trung Quốc. Theo thông tin sản phẩm do 665 cung cấp, mẫu sạc dự phòng có CCC được định hướng sử dụng khi đi máy bay.</p><p><b>Lưu ý quan trọng:</b> Không áp dụng khi mang qua Trung Quốc theo chính sách sản phẩm 665 đã cung cấp. Quy định hãng bay, sân bay và quốc gia có thể thay đổi; cần kiểm tra trước chuyến đi.</p><p class="recommend"><b>665 khuyến nghị:</b> Kiểm tra dấu/chứng từ CCC đúng mẫu pin, dung lượng Wh in trên thân và quy định hãng hàng không. Không suy rộng chứng nhận của một mẫu cho toàn bộ dòng pin.</p></div></article>
+   <article class="guide-card"><img src="https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42" alt="Bộ sạc Gold Edition 65W" loading="lazy"><div><span class="pill">65W • 3 CỔNG</span><h3>Phân biệt 65W thường và Gold Edition</h3><p>Theo cấu hình được cung cấp cho Gold Edition: 65W tối đa, gồm 2 cổng USB-C và 1 cổng USB-A. Hai phiên bản 65W có thể khác nhau ở ngoại hình, hoa văn và họa tiết hoàn thiện.</p><p><b>Gold Edition:</b> phong cách cao cấp, sang trọng, họa tiết hoa sen đen-vàng. <b>Bản 65W thường:</b> thiết kế/hoa văn khác; cần đối chiếu đúng mã sản phẩm để xác nhận chi tiết.</p><p class="recommend"><b>665 khuyến nghị:</b> Chọn Gold Edition nếu ưu tiên diện mạo sang trọng/quà tặng; chọn bản thường nếu thích thiết kế đơn giản hơn. So sánh thêm công suất chia sẻ và chuẩn sạc trước khi mua.</p></div></article>
+  </div>
  </section>
  <section class="section">
  <div class="secthead"><h2>Danh mục sản phẩm theo cấu hình</h2><span class="muted">Ảnh sản phẩm Salaman theo từng nhóm</span></div>
  <div class="config-grid config-grid-photo">
   <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/c__s_c_next_gen_gs_w_991bc40160e647d8aacb0d7c9d946666.jpg" alt="Mẫu củ sạc nhiều cổng"><div class="config-body"><h3>Củ sạc</h3><p>Chọn theo công suất, số cổng và chuẩn sạc.</p><div class="chips"><button onclick="filterCat('Củ sạc')">20W</button><button onclick="filterCat('Củ sạc')">30W</button><button onclick="filterCat('Củ sạc')">35W</button><button onclick="filterCat('Củ sạc')">45W</button><button onclick="filterCat('Củ sạc')">65W</button><button onclick="filterCat('Củ sạc')">100W+</button></div><small>USB-C • USB-A • GaN • PD • PPS • QC</small></div></article>
   <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/c_p_sf_4a2f33b3298047919c251836ea36182e.jpg" alt="Mẫu cáp sạc bện dù"><div class="config-body"><h3>Cáp sạc</h3><p>Chọn đúng đầu cáp, công suất, chất liệu và chiều dài.</p><div class="chips"><button onclick="filterCat('Cáp sạc')">C-C</button><button onclick="filterCat('Cáp sạc')">C-L</button><button onclick="filterCat('Cáp sạc')">A-C</button><button onclick="filterCat('Cáp sạc')">A-L</button><button onclick="filterCat('Cáp sạc')">2 in 1</button></div><small>20W • 27W • 60W • 65W • 100W • silicon • dù</small></div></article>
-  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/lensmate_5_5203d3a75d164535a9d7e345f544d573.jpg" alt="Mẫu pin dự phòng"><div class="config-body"><h3>Pin dự phòng</h3><p>So sánh dung lượng, công suất đầu ra và sạc không dây.</p><div class="chips"><button onclick="filterCat('Pin dự phòng')">5.000mAh</button><button onclick="filterCat('Pin dự phòng')">10.000mAh</button><button onclick="filterCat('Pin dự phòng')">20.000mAh</button></div><small>PD • QC • MagSafe • sạc nhiều thiết bị</small></div></article>
+  <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/lensmate_5_5203d3a75d164535a9d7e345f544d573.jpg" alt="Mẫu pin dự phòng"><div class="config-body"><h3>Sạc dự phòng</h3><p>So sánh dung lượng, công suất đầu ra và sạc không dây.</p><div class="chips"><button onclick="filterCat('Sạc dự phòng')">5.000mAh</button><button onclick="filterCat('Sạc dự phòng')">10.000mAh</button><button onclick="filterCat('Sạc dự phòng')">20.000mAh</button></div><small>PD • QC • MagSafe • sạc nhiều thiết bị</small></div></article>
   <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42" alt="Mẫu bộ củ sạc kèm cáp"><div class="config-body"><h3>Bộ sạc</h3><p>Bộ củ sạc kèm cáp, phân loại theo công suất và chuẩn đầu cáp.</p><div class="chips"><button onclick="filterCat('Bộ sạc')">C-C</button><button onclick="filterCat('Bộ sạc')">C-L</button><button onclick="filterCat('Bộ sạc')">20W</button><button onclick="filterCat('Bộ sạc')">65W</button></div><small>Bộ sạc iPhone • iPad • đa thiết bị</small></div></article>
   <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/tai_nghe_airsence_2baade03ea684f86a7c9927bd43e2bf4.jpg" alt="Mẫu tai nghe không dây"><div class="config-body"><h3>Tai nghe</h3><p>Chọn kiểu đeo, kết nối và tính năng âm thanh.</p><div class="chips"><button onclick="filterCat('Tai nghe')">In-ear</button><button onclick="filterCat('Tai nghe')">Open-ear</button><button onclick="filterCat('Tai nghe')">ANC</button><button onclick="filterCat('Tai nghe')">Bluetooth</button></div><small>Mic đàm thoại • chống ồn • thời lượng pin</small></div></article>
   <article class="config-card"><img class="config-photo" src="https://cdn.hstatic.net/products/200000954162/thumnail_bb4bca6b5142473f9500601812764b79.png" alt="Mẫu kính cường lực bảo vệ màn hình"><div class="config-body"><h3>Kính & bảo vệ</h3><p>Chọn đúng đời máy và kiểu bảo vệ.</p><div class="chips"><button onclick="filterCat('Kính cường lực')">Trong suốt</button><button onclick="filterCat('Kính cường lực')">Chống nhìn trộm</button><button onclick="filterCat('Kính cường lực')">Chống chói</button></div><small>Full màn • viền cong • khung tự dán</small></div></article>
@@ -175,7 +229,13 @@
  <section class="section"><div class="secthead"><h2>Sản phẩm nổi bật</h2><a onclick="showPage('products')">Xem tất cả →</a></div><div class="products" id="homeProducts"></div></section>
  <section class="section"><div class="ai-panel"><div><span class="pill">665 AI SALES</span><h2>Trợ lý bán hàng luôn sẵn sàng</h2><p>Tìm sản phẩm, giải thích thông số, so sánh phụ kiện và hỗ trợ tạo đơn nhanh.</p><button class="primary" onclick="showPage('ai')">Trò chuyện với AI</button></div><div class="ai-box"><b>665 AI Sales</b><div class="bubble">Chào anh/chị! Mình đang tìm phụ kiện nào hôm nay?</div><div class="bubble bot">Em có thể tìm theo mã SKU, công suất, chất liệu hoặc ngân sách.</div></div></div></section>
 </section>
-<section id="products" class="page section"><div class="secthead"><div><h2>Tất cả phụ kiện</h2><div class="muted">32 sản phẩm từ 2 trang Salaman • Giá tham khảo theo danh mục nguồn</div></div><span class="pill">Wholesale & Retail</span></div><div class="toolbar"><input id="filterSearch" placeholder="Tìm sản phẩm / SKU" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">Tất cả danh mục</option><option>Củ sạc</option><option>Bộ sạc</option><option>Cáp sạc</option><option>Pin dự phòng</option><option>Tai nghe</option><option>Kính cường lực</option><option>Tẩu sạc</option><option>Quạt cầm tay</option><option>Phụ kiện khác</option></select><select id="specFilter" onchange="renderProducts()"><option value="">Mọi cấu hình</option><option value="65W">65W</option><option value="60W">60W</option><option value="27W">27W</option><option value="100W">100W</option><option value="10.000mAh">10.000mAh</option><option value="20.000mAh">20.000mAh</option></select><select><option>Sắp xếp: Mặc định</option><option>Giá thấp đến cao</option></select></div><div class="products" id="allProducts"></div></section>
+<section id="products" class="page section"><div class="secthead"><div><h2>Tất cả phụ kiện</h2><div class="muted">32 sản phẩm từ 2 trang Salaman • Giá tham khảo theo danh mục nguồn</div></div><span class="pill">Wholesale & Retail</span></div>
+ <div class="dealer-cta"><div><b>Bạn muốn đăng ký đại lý Phụ Kiện 665?</b><span>Liên hệ hotline để được tư vấn chính sách và quy trình đăng ký.</span></div><div class="dealer-phones"><a href="tel:0842035888">0842 035 888</a><a href="tel:0817093333">081 709 3333</a></div></div>
+ <div class="toolbar"><input id="filterSearch" placeholder="Tìm sản phẩm / SKU" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">Tất cả danh mục</option><option>Củ sạc</option><option>Bộ sạc</option><option>Cáp sạc</option><option>Sạc dự phòng</option><option>Tai nghe</option><option>Kính cường lực</option><option>Tẩu sạc</option><option>Quạt cầm tay</option><option>Phụ kiện khác</option></select><select id="specFilter" onchange="renderProducts()"><option value="">Mọi cấu hình</option><option value="65W">65W</option><option value="60W">60W</option><option value="27W">27W</option><option value="100W">100W</option><option value="10.000mAh">10.000mAh</option><option value="20.000mAh">20.000mAh</option></select><select id="sortPrice" onchange="renderProducts()">
+<option value="default">Sắp xếp: Phân khúc</option>
+<option value="low-high">Giá thấp đến cao</option>
+<option value="tier">Từ phổ thông đến Signature</option>
+</select></div><div class="products" id="allProducts"></div></section>
 
 <section id="salaman" class="page section">
  <div class="secthead"><div><h2>Sản phẩm Salaman</h2><div class="muted">Giá niêm yết tham khảo từ Salaman.vn, cần kiểm tra lại trước khi bán</div></div><span class="pill">NGUỒN SALAMAN.VN</span></div>
@@ -241,7 +301,7 @@
  <div class="parts-grid">
   <article class="part-card"><h3>⚡ Củ sạc USB-C / GaN</h3><p>Chọn công suất theo thiết bị và số cổng. Cần kiểm tra chuẩn PD/PPS/QC, công suất chia sẻ khi sạc nhiều cổng và chứng nhận phù hợp.</p><a href="https://salaman.vn/collections/salaman-next-gen" target="_blank">Salaman Next Gen ↗</a></article>
   <article class="part-card"><h3>〰️ Cáp sạc USB-C / Lightning</h3><p>Phân biệt đầu nối, công suất truyền tải, khả năng truyền dữ liệu và chứng nhận MFi đối với cáp Lightning tương thích.</p><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Salaman Nano ↗</a></article>
-  <article class="part-card"><h3>🔋 Pin dự phòng</h3><p>So sánh dung lượng, công suất đầu ra, số cổng, sạc không dây và kích thước thực tế. Kiểm tra giới hạn vận chuyển hàng không theo quy định.</p><a href="https://salaman.vn/collections/all" target="_blank">Xem pin dự phòng Salaman ↗</a></article>
+  <article class="part-card"><h3>🔋 Sạc dự phòng</h3><p>So sánh dung lượng, công suất đầu ra, số cổng, sạc không dây và kích thước thực tế. Kiểm tra giới hạn vận chuyển hàng không theo quy định.</p><a href="https://salaman.vn/collections/all" target="_blank">Xem pin dự phòng Salaman ↗</a></article>
   <article class="part-card"><h3>🧲 MagSafe & sạc không dây</h3><p>Phụ kiện hít từ tính, đế sạc không dây và ví từ tính. Cần phân biệt phụ kiện có chứng nhận tương thích và loại chỉ dùng nam châm định vị.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Danh mục Apple ↗</a></article>
   <article class="part-card"><h3>🛡️ Ốp lưng & bảo vệ camera</h3><p>Ốp chống sốc, ốp trong, ốp MagSafe, vòng bảo vệ camera. Chọn theo đúng kích thước và cụm camera của từng đời iPhone.</p><a href="https://www.apple.com/shop/iphone/accessories" target="_blank">Danh mục Apple ↗</a></article>
   <article class="part-card"><h3>🪟 Kính cường lực màn hình</h3><p>Kính trong, chống nhìn trộm, chống chói, full màn và loại có khung hỗ trợ dán. Cần ghi rõ đời máy và độ phủ viền.</p><a href="https://salaman.vn/collections/salaman-nano" target="_blank">Kính Salaman ↗</a></article>
@@ -263,8 +323,8 @@
  <div class="ai-capabilities"><div>💰<br><b>Tư vấn giá</b><br>Giá tham khảo và giá 665 theo quyền truy cập</div><div>⚖️<br><b>So sánh thông minh</b><br>Thông số, ưu nhược điểm và khác biệt</div><div>🎯<br><b>Đề xuất theo nhu cầu</b><br>Thiết bị, ngân sách, mục đích</div><div>🛍️<br><b>Hỗ trợ mua hàng</b><br>SKU, cấu hình và lựa chọn thay thế</div></div>
  <div class="chatwindow">
   <div class="chathead"><div><b>✦ 665 AI Sales</b><div style="font-size:12px;opacity:.8">Trợ lý phụ kiện Phụ Kiện 665</div></div><span class="ai-status">Demo tư vấn</span></div>
-  <div class="chatbody" id="chatbody"><div class="bubble bot">Xin chào! Em là 665 AI Sales. Em sẽ giúp anh/chị chọn đúng phụ kiện theo thiết bị, mục đích và ngân sách. Anh/chị có thể hỏi tự nhiên, ví dụ: “Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn dưới 500 nghìn” hoặc “So sánh 30W với 65W”.</div></div>
-  <div class="suggestions"><button onclick="quickAsk('Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn nhẹ')">Bộ sạc cho iPhone</button><button onclick="quickAsk('So sánh củ sạc 30W và 65W')">So sánh 30W / 65W</button><button onclick="quickAsk('Tôi cần pin dự phòng 10.000mAh để đi du lịch')">Pin dự phòng đi du lịch</button><button onclick="quickAsk('Tôi cần cáp sạc USB-C to Lightning cho iPhone')">Chọn đúng loại cáp</button><button onclick="quickAsk('Tôi là đại lý, muốn hỏi về giá sỉ')">Hỏi giá sỉ</button></div>
+  <div class="chatbody" id="chatbody"><div class="bubble bot">Xin chào! Em là 665 AI Sales. Em sẽ giúp anh/chị chọn đúng phụ kiện theo thiết bị, mục đích và ngân sách. Anh/chị có thể hỏi tự nhiên, ví dụ: “Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn dưới 500 nghìn” hoặc “So sánh 30W với 65W”.</div><div id="aiRecommendations" class="ai-recommendations"></div></div>
+  <div class="suggestions"><button onclick="quickAsk('Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn nhẹ')">Bộ sạc cho iPhone</button><button onclick="quickAsk('So sánh củ sạc 30W và 65W')">So sánh 30W / 65W</button><button onclick="quickAsk('Tôi cần pin dự phòng 10.000mAh để đi du lịch')">Sạc dự phòng đi du lịch</button><button onclick="quickAsk('Tôi cần cáp sạc USB-C to Lightning cho iPhone')">Chọn đúng loại cáp</button><button onclick="quickAsk('Tôi là đại lý, muốn hỏi về giá sỉ')">Hỏi giá sỉ</button></div>
   <div class="chatfoot"><input id="chatinput" placeholder="Nhập thiết bị, nhu cầu, ngân sách hoặc sản phẩm cần so sánh..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Gửi tư vấn</button></div>
  </div>
  <div id="aiRecommendations" class="ai-recommendations"></div>
@@ -275,14 +335,39 @@
 <footer class="footer"><div class="wrap"><b>PHỤ KIỆN 665</b><p>665 Lê Hồng Phong, P. Vườn Lài, TP.HCM</p><p>Hotline: 081 709 3333 • 0842 035 888</p><small>Website demo nội bộ – chưa phải website thương mại điện tử đang hoạt động.</small><p><a style="color:#fff" href="#" onclick="showPage('admin');return false">Mở khu vực quản trị demo →</a></p></div></footer>
 <div class="toast" id="toast"></div>
 <script>
-const products=[{"name":"Bộ sạc Salaman Gold Edition GS 65W","sku":"SLM-CT-65WGSC","cat":"Bộ sạc","spec":"65W • 2 USB-C + 1 USB-A • PD3.0/QC/PPS","ref":799000,"old":900000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42"},{"name":"Thẻ định vị Salaman Edge Huthur Tag","sku":"SLM-GT-HTAG","cat":"Phụ kiện khác","spec":"Apple Find My • IPX5 • Bluetooth 5.0 • pin CR2032","ref":185000,"old":250000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/huthur_tag-02_1fb4834187634fbbbb41fb585e3e58dc.webp"},{"name":"Quạt đá Salaman Edge Ice Fan Plus 03SE","sku":"SLM-HF-CF03","cat":"Quạt cầm tay","spec":"Sò lạnh • 199 cấp độ gió • màn hình LED • gập 90°","ref":359000,"old":500000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/qu_t_d__plus_03_26baf886ab454fc4be8d55dafec237a9.webp"},{"name":"Tai nghe Salaman Edge AirSence Open Ear","sku":"SLM-TWS-AIRSENCE","cat":"Tai nghe","spec":"Open-ear • Bluetooth • ENC AI • đàm thoại","ref":490000,"old":990000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/tai_nghe_airsence_2baade03ea684f86a7c9927bd43e2bf4.jpg"},{"name":"Quạt cầm tay Salaman Ice Fan Plus 01SE","sku":"SLM-HF-CF01","cat":"Quạt cầm tay","spec":"199 cấp độ gió • tốc độ gió tối đa 11m/s","ref":360000,"old":480000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/cam_9b916d95825344a291d2d9c2616a59c8.jpg"},{"name":"Quạt cầm tay Salaman Ice Fan Pro 02SE","sku":"SLM-HF-CFP02","cat":"Quạt cầm tay","spec":"Sò lạnh • 100 cấp độ gió • vỏ kim loại","ref":499000,"old":750000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/den_b3fb45e628ca4ea1b491b986ea101f59.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SK 27W/65W","sku":"SLM-PSCL-06","cat":"Cáp sạc","spec":"C-L 27W / C-C 65W • cáp sạc nhanh","ref":120000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_b8582111c91d4c1fa6b838deb0f2469c.png"},{"name":"Củ sạc nhanh Salaman Next Gen GS 65W","sku":"SLM-PD65-01","cat":"Củ sạc","spec":"65W • GaNPro • 2 USB-C + 1 USB-A","ref":499000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_6812e724dcf549d78e0f6d39ca575f85.jpg"},{"name":"Củ sạc nhanh Salaman Edge SK 60W","sku":"SLM-PD60-01","cat":"Củ sạc","spec":"60W • GaN • dòng Edge SK","ref":269000,"old":460000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_26dd09004d5f4e15b076bad97aa1ba78.jpg"},{"name":"Kính cường lực Salaman Wekim chống nhìn trộm 360°","sku":"","cat":"Kính cường lực","spec":"Chống nhìn trộm 360° • full màn 3D","ref":140000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_bb4bca6b5142473f9500601812764b79.png"},{"name":"Kính cường lực Salaman Wekim chống chói tăng nét","sku":"","cat":"Kính cường lực","spec":"Chống chói • tăng nét • tràn viền 3D","ref":170000,"old":220000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_d3c4b3ee79d54b0b8fea41ffd614da84.png"},{"name":"Sạc dự phòng Salaman XSlim","sku":"SLM-PB10L-05","cat":"Pin dự phòng","spec":"10.000mAh • 22.5W • tích hợp cáp C-L/C-C","ref":599000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/2d-c_b8c60750dd4341a69acdfc603d43a827.jpg"},{"name":"Sạc dự phòng Salaman Future","sku":"SLM-PB10-06C","cat":"Pin dự phòng","spec":"10.000mAh • 22.5W • tích hợp dây C/L","ref":540000,"old":785000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/33d_ec6c3a8d9d6b46a09af0995bb41093ce.png"},{"name":"Kính cường lực Salaman Nano Full Màn Tràn Viền 3D","sku":"SLMTKTD","cat":"Kính cường lực","spec":"Kính Nano 9H • khay tự dán • iPhone X–17 Pro Max","ref":96000,"old":150000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thum2_483e3025b783468283e0c282954b49fb.jpg"},{"name":"Sạc dự phòng Salaman GoPower 10.000/20.000mAh","sku":"SLM-PB20-04","cat":"Pin dự phòng","spec":"10.000/20.000mAh • sạc nhanh 22.5W","ref":449000,"old":580000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/3d_cd9e7e4b2ae84b33a69ccf391cf05c73.png"},{"name":"Tai nghe Bluetooth Salaman Edge SE01-NC","sku":"SLM-TWS-SE01","cat":"Tai nghe","spec":"Bluetooth 5.4 • ANC/ENC • Bluetooth 5.4 • pin 10 giờ","ref":449000,"old":720000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/tai_ngh__se01_f94ded2c08734d86ba53d544f4335b04.jpg"},{"name":"Sạc dự phòng Salaman AirFan PRO","sku":"SLM-PB10-01","cat":"Pin dự phòng","spec":"10.000mAh • PD 22.5W • MagSafe 15W • tản nhiệt chủ động","ref":499000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/xanh_l__024b9fe1a31d4a0ab699a9c269f280ec.jpg"},{"name":"Kính cường lực Salaman Nano kèm khung tự dán Titan","sku":"SLMKV","cat":"Kính cường lực","spec":"Nano 9H+ • khung tự dán • chống vỡ viền","ref":80000,"old":150000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_d3c4b3ee79d54b0b8fea41ffd614da84.png"},{"name":"Cáp sạc nhanh Salaman Edge ST 100W","sku":"","cat":"Cáp sạc","spec":"100W • USB-C to C / Lightning theo phiên bản","ref":219000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_st_41905fe4c79146b7bbfa94a12542ed2a.jpg"},{"name":"Tẩu sạc nhanh ô tô Salaman Edge SF 55W","sku":"","cat":"Tẩu sạc","spec":"55W • 2 cổng USB + Type-C","ref":150000,"old":260000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/t_u_s_c_d9ba86ddb2c542b1882bc57ae288dbce.jpg"},{"name":"Tẩu sạc nhanh ô tô Salaman Nano EA 55W","sku":"","cat":"Tẩu sạc","spec":"55W • USB + Type-C • tẩu sạc ô tô","ref":120000,"old":230000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/t_u_s_c_d9ba86ddb2c542b1882bc57ae288dbce.jpg"},{"name":"Củ sạc Salaman NextGen GS 30W","sku":"","cat":"Củ sạc","spec":"30W • GaNPro • dòng NextGen GS","ref":250000,"old":360000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c__s_c_next_gen_gs_w_991bc40160e647d8aacb0d7c9d946666.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SR 27W/60W","sku":"","cat":"Cáp sạc","spec":"27W/60W • USB-C to Lightning/USB-C","ref":220000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_nam_ch_m_sr_5fcd904aa65f4f0e8748669ab447c5e5.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SP 2IN1 60W","sku":"","cat":"Cáp sạc","spec":"2IN1 • 60W • đa đầu kết nối","ref":185000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sp_3433c0885a0e4a01913e19805ba6da7c.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SV 100W","sku":"","cat":"Cáp sạc","spec":"100W • USB-C • hỗ trợ sạc nhanh","ref":164000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sv_100w_83df1b58938b42c4803780a0a8087e63.jpg"},{"name":"Cáp sạc nhanh Salaman Nano EA 100W","sku":"","cat":"Cáp sạc","spec":"100W • cáp sạc nhanh dòng Nano EA","ref":180000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_nano_ea_1c47a55024a543c7add1f5048b1a06a4.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SX 27W/60W Silicon","sku":"","cat":"Cáp sạc","spec":"27W/60W • chất liệu silicon","ref":135000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sx_54cbf6e3024340908647669085632d98.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SF 27W/60W bọc dù","sku":"","cat":"Cáp sạc","spec":"27W/60W • bọc dù","ref":110000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sf_4a2f33b3298047919c251836ea36182e.jpg"},{"name":"Giá đỡ từ tính Salaman Nano","sku":"","cat":"Phụ kiện khác","spec":"Giá đỡ điện thoại từ tính • gập gọn","ref":140000,"old":250000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/gi__d__t__t_nh_2ae90961bf8342b5bd9decbda0211c46.jpg"},{"name":"Củ sạc nhanh Salaman Edge SF/SX 20W/30W","sku":"","cat":"Củ sạc","spec":"20W/30W • nhiều màu sắc","ref":205000,"old":320000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c__s_c_sx_sf_19dc9e248c324630ac87037714e7c36a.jpg"},{"name":"Cáp sạc nhanh Salaman chuẩn PD MFI","sku":"","cat":"Cáp sạc","spec":"PD MFi • sạc nhanh cho thiết bị Apple","ref":150000,"old":280000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/pd_mfi_caa2645eaabf45ba9a9ba37e227a9f13.jpg"},{"name":"Sạc dự phòng Salaman Lensmate","sku":"","cat":"Pin dự phòng","spec":"Sạc dự phòng Lensmate • nhiều màu","ref":520000,"old":860000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/lensmate_5_5203d3a75d164535a9d7e345f544d573.jpg"}];loadSavedPrices();let cart=0,activeCat="";
+const products=[{"name":"Bộ sạc Salaman Gold Edition GS 65W","sku":"SLM-CT-65WGSC","cat":"Bộ sạc","spec":"65W • 2 USB-C + 1 USB-A • PD3.0/QC/PPS","ref":799000,"old":900000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42"},{"name":"Thẻ định vị Salaman Edge Huthur Tag","sku":"SLM-GT-HTAG","cat":"Phụ kiện khác","spec":"Apple Find My • IPX5 • Bluetooth 5.0 • pin CR2032","ref":185000,"old":250000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/huthur_tag-02_1fb4834187634fbbbb41fb585e3e58dc.webp"},{"name":"Quạt đá Salaman Edge Ice Fan Plus 03SE","sku":"SLM-HF-CF03","cat":"Quạt cầm tay","spec":"Sò lạnh • 199 cấp độ gió • màn hình LED • gập 90°","ref":359000,"old":500000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/qu_t_d__plus_03_26baf886ab454fc4be8d55dafec237a9.webp"},{"name":"Tai nghe Salaman Edge AirSence Open Ear","sku":"SLM-TWS-AIRSENCE","cat":"Tai nghe","spec":"Open-ear • Bluetooth • ENC AI • đàm thoại","ref":490000,"old":990000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/tai_nghe_airsence_2baade03ea684f86a7c9927bd43e2bf4.jpg"},{"name":"Quạt cầm tay Salaman Ice Fan Plus 01SE","sku":"SLM-HF-CF01","cat":"Quạt cầm tay","spec":"199 cấp độ gió • tốc độ gió tối đa 11m/s","ref":360000,"old":480000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/cam_9b916d95825344a291d2d9c2616a59c8.jpg"},{"name":"Quạt cầm tay Salaman Ice Fan Pro 02SE","sku":"SLM-HF-CFP02","cat":"Quạt cầm tay","spec":"Sò lạnh • 100 cấp độ gió • vỏ kim loại","ref":499000,"old":750000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/den_b3fb45e628ca4ea1b491b986ea101f59.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SK 27W/65W","sku":"SLM-PSCL-06","cat":"Cáp sạc","spec":"C-L 27W / C-C 65W • cáp sạc nhanh","ref":120000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_b8582111c91d4c1fa6b838deb0f2469c.png"},{"name":"Củ sạc nhanh Salaman Next Gen GS 65W","sku":"SLM-PD65-01","cat":"Củ sạc","spec":"65W • GaNPro • 2 USB-C + 1 USB-A","ref":499000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_6812e724dcf549d78e0f6d39ca575f85.jpg"},{"name":"Củ sạc nhanh Salaman Edge SK 60W","sku":"SLM-PD60-01","cat":"Củ sạc","spec":"60W • GaN • dòng Edge SK","ref":269000,"old":460000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_26dd09004d5f4e15b076bad97aa1ba78.jpg"},{"name":"Kính cường lực Salaman Wekim chống nhìn trộm 360°","sku":"","cat":"Kính cường lực","spec":"Chống nhìn trộm 360° • full màn 3D","ref":140000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_bb4bca6b5142473f9500601812764b79.png"},{"name":"Kính cường lực Salaman Wekim chống chói tăng nét","sku":"","cat":"Kính cường lực","spec":"Chống chói • tăng nét • tràn viền 3D","ref":170000,"old":220000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_d3c4b3ee79d54b0b8fea41ffd614da84.png"},{"name":"Sạc dự phòng Salaman XSlim","sku":"SLM-PB10L-05","cat":"Sạc dự phòng","spec":"10.000mAh • 22.5W • tích hợp cáp C-L/C-C","ref":599000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/2d-c_b8c60750dd4341a69acdfc603d43a827.jpg"},{"name":"Sạc dự phòng Salaman Future","sku":"SLM-PB10-06C","cat":"Sạc dự phòng","spec":"10.000mAh • 22.5W • tích hợp dây C/L","ref":540000,"old":785000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/33d_ec6c3a8d9d6b46a09af0995bb41093ce.png"},{"name":"Kính cường lực Salaman Nano Full Màn Tràn Viền 3D","sku":"SLMTKTD","cat":"Kính cường lực","spec":"Kính Nano 9H • khay tự dán • iPhone X–17 Pro Max","ref":96000,"old":150000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thum2_483e3025b783468283e0c282954b49fb.jpg"},{"name":"Sạc dự phòng Salaman GoPower 10.000/20.000mAh","sku":"SLM-PB20-04","cat":"Sạc dự phòng","spec":"10.000/20.000mAh • sạc nhanh 22.5W","ref":449000,"old":580000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/3d_cd9e7e4b2ae84b33a69ccf391cf05c73.png"},{"name":"Tai nghe Bluetooth Salaman Edge SE01-NC","sku":"SLM-TWS-SE01","cat":"Tai nghe","spec":"Bluetooth 5.4 • ANC/ENC • Bluetooth 5.4 • pin 10 giờ","ref":449000,"old":720000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/tai_ngh__se01_f94ded2c08734d86ba53d544f4335b04.jpg"},{"name":"Sạc dự phòng Salaman AirFan PRO","sku":"SLM-PB10-01","cat":"Sạc dự phòng","spec":"10.000mAh • PD 22.5W • MagSafe 15W • tản nhiệt chủ động","ref":499000,"old":840000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/xanh_l__024b9fe1a31d4a0ab699a9c269f280ec.jpg"},{"name":"Kính cường lực Salaman Nano kèm khung tự dán Titan","sku":"SLMKV","cat":"Kính cường lực","spec":"Nano 9H+ • khung tự dán • chống vỡ viền","ref":80000,"old":150000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/thumnail_d3c4b3ee79d54b0b8fea41ffd614da84.png"},{"name":"Cáp sạc nhanh Salaman Edge ST 100W","sku":"","cat":"Cáp sạc","spec":"100W • USB-C to C / Lightning theo phiên bản","ref":219000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_st_41905fe4c79146b7bbfa94a12542ed2a.jpg"},{"name":"Tẩu sạc nhanh ô tô Salaman Edge SF 55W","sku":"","cat":"Tẩu sạc","spec":"55W • 2 cổng USB + Type-C","ref":150000,"old":260000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/t_u_s_c_d9ba86ddb2c542b1882bc57ae288dbce.jpg"},{"name":"Tẩu sạc nhanh ô tô Salaman Nano EA 55W","sku":"","cat":"Tẩu sạc","spec":"55W • USB + Type-C • tẩu sạc ô tô","ref":120000,"old":230000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/t_u_s_c_d9ba86ddb2c542b1882bc57ae288dbce.jpg"},{"name":"Củ sạc Salaman NextGen GS 30W","sku":"","cat":"Củ sạc","spec":"30W • GaNPro • dòng NextGen GS","ref":250000,"old":360000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c__s_c_next_gen_gs_w_991bc40160e647d8aacb0d7c9d946666.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SR 27W/60W","sku":"","cat":"Cáp sạc","spec":"27W/60W • USB-C to Lightning/USB-C","ref":220000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_nam_ch_m_sr_5fcd904aa65f4f0e8748669ab447c5e5.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SP 2IN1 60W","sku":"","cat":"Cáp sạc","spec":"2IN1 • 60W • đa đầu kết nối","ref":185000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sp_3433c0885a0e4a01913e19805ba6da7c.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SV 100W","sku":"","cat":"Cáp sạc","spec":"100W • USB-C • hỗ trợ sạc nhanh","ref":164000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sv_100w_83df1b58938b42c4803780a0a8087e63.jpg"},{"name":"Cáp sạc nhanh Salaman Nano EA 100W","sku":"","cat":"Cáp sạc","spec":"100W • cáp sạc nhanh dòng Nano EA","ref":180000,"old":0,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_nano_ea_1c47a55024a543c7add1f5048b1a06a4.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SX 27W/60W Silicon","sku":"","cat":"Cáp sạc","spec":"27W/60W • chất liệu silicon","ref":135000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sx_54cbf6e3024340908647669085632d98.jpg"},{"name":"Cáp sạc nhanh Salaman Edge SF 27W/60W bọc dù","sku":"","cat":"Cáp sạc","spec":"27W/60W • bọc dù","ref":110000,"old":180000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c_p_sf_4a2f33b3298047919c251836ea36182e.jpg"},{"name":"Giá đỡ từ tính Salaman Nano","sku":"","cat":"Phụ kiện khác","spec":"Giá đỡ điện thoại từ tính • gập gọn","ref":140000,"old":250000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/gi__d__t__t_nh_2ae90961bf8342b5bd9decbda0211c46.jpg"},{"name":"Củ sạc nhanh Salaman Edge SF/SX 20W/30W","sku":"","cat":"Củ sạc","spec":"20W/30W • nhiều màu sắc","ref":205000,"old":320000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/c__s_c_sx_sf_19dc9e248c324630ac87037714e7c36a.jpg"},{"name":"Cáp sạc nhanh Salaman chuẩn PD MFI","sku":"","cat":"Cáp sạc","spec":"PD MFi • sạc nhanh cho thiết bị Apple","ref":150000,"old":280000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/pd_mfi_caa2645eaabf45ba9a9ba37e227a9f13.jpg"},{"name":"Sạc dự phòng Salaman Lensmate","sku":"","cat":"Sạc dự phòng","spec":"Sạc dự phòng Lensmate • nhiều màu","ref":520000,"old":860000,"price":0,"wholesale":0,"icon":"📦","image":"https://cdn.hstatic.net/products/200000954162/lensmate_5_5203d3a75d164535a9d7e345f544d573.jpg"}];loadSavedPrices();let cart=0,activeCat="";
 const money=n=>n?new Intl.NumberFormat('vi-VN').format(n)+'đ':'Chưa thiết lập';
-function card(p){return `<article class="product"><div class="prodimg">${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="placeholder">${p.icon}</span>`}</div><div class="prodinfo"><div class="sku">${p.sku||'SKU đang chờ chuẩn hóa'} • ${p.cat}</div><h3>${p.name}</h3><div class="price">${money(p.price||p.ref)} ${p.price?'<span class="pill">Giá 665</span>':(p.old?'<span class="old">'+money(p.old)+'</span>':'')}</div><div class="spec">${p.spec||"Thông số chi tiết cần xác nhận theo mã sản phẩm"}</div><div class="muted" style="font-size:11px">Giá tham khảo Salaman</div><div class="actions"><button onclick="toast('Mở chi tiết sản phẩm demo')">Chi tiết</button><button class="add" onclick="addCart()">Thêm giỏ</button></div></div></article>`}
-function renderProducts(){let q=(document.getElementById('filterSearch')?.value||'').toLowerCase(),cat=document.getElementById('category')?.value||activeCat,spec=document.getElementById('specFilter')?.value||'';let arr=products.filter(p=>(!cat||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q))&&(!spec||((p.spec||'')+' '+p.name).toLowerCase().includes(spec.toLowerCase())));document.getElementById('allProducts').innerHTML=arr.map(card).join('')}
+function card(p){return `<article class="product"><div class="prodimg">${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="placeholder">${p.icon}</span>`}</div><div class="prodinfo"><div class="sku">${p.sku||'SKU đang chờ chuẩn hóa'} • ${p.cat}</div><h3>${p.name}</h3><div class="price">${money(p.price||p.ref)} ${p.price?'<span class="pill">Giá 665</span>':(p.old?'<span class="old">'+money(p.old)+'</span>':'')}</div><div class="spec">${p.spec||"Thông số chi tiết cần xác nhận theo mã sản phẩm"}</div>${productColorOptions(p)}<div class="muted" style="font-size:11px">Giá tham khảo Salaman</div><div class="actions"><button onclick="toast('Mở chi tiết sản phẩm demo')">Chi tiết</button><button class="add" onclick="addCart('${p.name.replace(/'/g,"\\'")}')">Thêm giỏ</button></div></div></article>`}
+
+const selectedProductColors={};
+const chargerColors=[{name:'Đen',hex:'#17191d'},{name:'Trắng',hex:'#f2f2ed'},{name:'Xanh',hex:'#2474c9'},{name:'Tím',hex:'#8156b5'}];
+const lensmateColors=[{name:'Trắng',hex:'#f4f2ed'},{name:'Xanh',hex:'#2879c9'},{name:'Tím',hex:'#8a5ab9'},{name:'Cam',hex:'#f28a28'},{name:'Đỏ',hex:'#d52d3b'}];
+function productColorOptions(p){
+ const list=p.cat==='Củ sạc'?chargerColors:(/lensmate/i.test(p.name)?lensmateColors:null);
+ if(!list)return '';
+ const key=p.name.replace(/'/g,"\\'");
+ const selected=selectedProductColors[p.name]||list[0].name;
+ return `<div class="color-picker"><div class="color-picker-title">Chọn màu: <b>${selected}</b></div><div class="color-swatches">${list.map(c=>`<button type="button" class="color-swatch ${selected===c.name?'selected':''}" style="--swatch:${c.hex}" title="${c.name}" aria-label="Chọn màu ${c.name}" aria-pressed="${selected===c.name}" onclick="setProductColor('${key}','${c.name}')"><i></i><span>${c.name}</span></button>`).join('')}</div></div>`;
+}
+function setProductColor(name,color){selectedProductColors[name]=color;renderProducts();}
+
+function renderProducts(){
+ let q=(document.getElementById('filterSearch')?.value||'').toLowerCase(),
+ cat=document.getElementById('category')?.value||activeCat,
+ spec=document.getElementById('specFilter')?.value||'',
+ sort=document.getElementById('sortPrice')?.value||'default';
+ let arr=products.filter(p=>(!cat||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q))&&(!spec||((p.spec||'')+' '+p.name).toLowerCase().includes(spec.toLowerCase())));
+ if(sort==='low-high')arr.sort((a,b)=>(Number(a.ref)||0)-(Number(b.ref)||0));
+ if(sort==='tier')arr.sort((a,b)=>{
+   const sig=p=>/gold edition|signature/i.test(p.name)?1:0;
+   return sig(a)-sig(b)||(Number(a.ref)||0)-(Number(b.ref)||0);
+ });
+ document.getElementById('allProducts').innerHTML=arr.map(card).join('');
+}
 function searchProducts(){showPage('products');document.getElementById('filterSearch').value=document.getElementById('search').value;renderProducts()}
 function filterCat(c){activeCat=c;showPage('products');document.getElementById('category').value=c;renderProducts()}
 function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='products')renderProducts();if(id==='admin')renderAdmin();window.scrollTo(0,0)}
-function addCart(){cart++;document.getElementById('cart').textContent=cart;toast('Đã thêm vào giỏ hàng demo')}
+function addCart(productName=''){cart++;document.getElementById('cart').textContent=cart;const color=productName?selectedProductColors[productName]:'';toast('Đã thêm '+(productName||'sản phẩm')+(color?' màu '+color:'')+' vào giỏ hàng demo')}
 function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
 function renderAdmin(){
  document.getElementById('adminRows').innerHTML=products.map((p,i)=>`
@@ -316,22 +401,29 @@ function addBotMessage(text){const body=document.getElementById('chatbody');body
 function showAiProducts(list,title,note){
  const box=document.getElementById('aiRecommendations');
  if(!list.length){box.innerHTML='';return}
- box.innerHTML=`<h3 style="grid-column:1/-1;margin:5px 0">${title}</h3><p class="ai-rec-note" style="grid-column:1/-1">${note}</p>`+list.map(p=>`<article class="ai-rec">${p.image?`<img src="${p.image}" alt="${p.name}">`:`<div class="prodimg">${p.icon||'📦'}</div>`}<div><h4>${p.name}</h4><p>${p.spec||p.cat}</p><div class="rec-price">${money(p.price||p.ref)}</div><p>Giá tham khảo nguồn Salaman; cần xác nhận trước khi bán.</p><button onclick="showPage('products');document.getElementById('filterSearch').value='${p.name.replace(/'/g,"")}';renderProducts()">Xem trong danh mục</button></div></article>`).join('');
+ const q=(document.getElementById('chatinput')?.value||'').trim();
+ const device=(q.match(/(?:iphone|ipad|samsung|galaxy|xiaomi|redmi|oppo|vivo|macbook|airpods)[^,;.!?]*/i)||[])[0];
+ const heading=device?`Hình ảnh sản phẩm phù hợp với ${device}`:title;
+ box.innerHTML=`<h3 style="grid-column:1/-1;margin:5px 0">${heading}</h3><p class="ai-rec-note" style="grid-column:1/-1">${note} Hình ảnh bên dưới là sản phẩm gợi ý theo nhóm nhu cầu; vui lòng xác nhận model và chuẩn kết nối trước khi chọn mua.</p>`+list.map(p=>`<article class="ai-rec">${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy">`:`<div class="prodimg">${p.icon||'📦'}</div>`}<div><h4>${p.name}</h4><p>${p.spec||p.cat}</p><div class="rec-price">${money(p.price||p.ref)}</div><p>Giá tham khảo nguồn Salaman; cần xác nhận trước khi bán.</p><button onclick="showPage('products');document.getElementById('filterSearch').value='${p.name.replace(/'/g,"")}';renderProducts()">Xem trong danh mục</button></div></article>`).join('');
+ document.getElementById('chatbody').appendChild(box);
+ document.getElementById('chatbody').scrollTop=document.getElementById('chatbody').scrollHeight;
 }
 function compareCharger(){
  const a=products.find(p=>p.name.includes('Edge SK 60W')),b=products.find(p=>p.name.includes('Next Gen GS 65W')),c=products.find(p=>p.name.includes('Gold Edition'));
- return `<div class="ai-compare"><table><thead><tr><th>Tiêu chí</th><th>Edge SK 60W</th><th>Next Gen GS 65W</th><th>Gold Edition GS 65W</th></tr></thead><tbody>
- <tr><td>Công suất công bố trong catalog demo</td><td>60W</td><td>65W</td><td>65W</td></tr>
- <tr><td>Giá tham khảo</td><td>${money(a.ref)}</td><td>${money(b.ref)}</td><td>${money(c.ref)}</td></tr>
- <tr><td>Thông tin cổng / chuẩn sạc</td><td>Chưa đủ dữ liệu xác minh</td><td>Cần kiểm tra phiên bản</td><td>2 USB-C + 1 USB-A; PD/PPS/QC</td></tr>
- <tr><td>Gợi ý</td><td>Phù hợp cân nhắc nếu chỉ cần 60W</td><td>Cân nhắc khi cần công suất 65W</td><td>Phù hợp nếu cần nhiều cổng và cấu hình đã công bố</td></tr>
- </tbody></table></div>`;
+ return `<div class="ai-compare"><table><thead><tr><th>Tiêu chí dễ hiểu</th><th>Edge SK 60W</th><th>Next Gen GS 65W</th><th>Gold Edition GS 65W</th><th>665 khuyến nghị</th></tr></thead><tbody>
+ <tr><td><b>Công suất tối đa</b><br><small>Mức công suất tối đa củ có thể cấp, thiết bị phải hỗ trợ mới tận dụng được</small></td><td>60W</td><td>65W</td><td>65W</td><td>Nếu chỉ sạc điện thoại, 60W có thể đã đủ. Chọn 65W nếu cần dư công suất cho thiết bị tương thích.</td></tr>
+ <tr><td><b>Cổng kết nối</b><br><small>Đầu cắm để kết nối dây</small></td><td>Chưa đủ dữ liệu xác minh</td><td>Catalog ghi 2 USB-C + 1 USB-A; cần xác nhận bản cụ thể</td><td>2 USB-C + 1 USB-A</td><td>Cần nhiều cổng thì ưu tiên mẫu xác nhận đủ 3 cổng. USB-C là cổng phổ biến cho thiết bị đời mới.</td></tr>
+ <tr><td><b>Chuẩn sạc</b><br><small>Giao thức giúp thiết bị và củ sạc thương lượng công suất</small></td><td>Chưa đủ dữ liệu xác minh</td><td>PD/PPS/QC cần đối chiếu SKU</td><td>PD/PPS/QC theo cấu hình cung cấp</td><td>iPhone/iPad USB-C thường cần PD; một số Android cần PPS hoặc chuẩn riêng để đạt tốc độ tối ưu.</td></tr>
+ <tr><td><b>GaN là gì?</b></td><td>Catalog ghi GaN</td><td>GaNPro</td><td>GaNPro</td><td>GaN có thể giúp thiết kế gọn và hiệu suất cao; không có nghĩa thiết bị không bao giờ nóng.</td></tr>
+ <tr><td><b>Thiết kế</b></td><td>Dòng Edge SK</td><td>Dòng Next Gen GS</td><td>Phiên bản đen-vàng, họa tiết hoa sen</td><td>Ưu tiên sang trọng/quà tặng: Gold Edition. Ưu tiên kiểu dáng thường: cân nhắc bản thường sau khi đối chiếu ảnh/mã.</td></tr>
+ <tr><td><b>Giá tham khảo nguồn</b></td><td>${money(a.ref)}</td><td>${money(b.ref)}</td><td>${money(c.ref)}</td><td>Đây là giá tham khảo Salaman trong demo, không phải giá bán đã duyệt của 665.</td></tr>
+ </tbody></table><p class="ai-rec-note">Thông tin chưa có tài liệu xác nhận được ghi rõ là “chưa đủ dữ liệu”; không nên tự suy đoán cổng, vật liệu vỏ hoặc công suất chia sẻ.</p></div>`;
 }
 function sendChat(){
  let inp=document.getElementById('chatinput'),v=inp.value.trim();if(!v)return;
  let body=document.getElementById('chatbody'),safe=v.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
  body.innerHTML+=`<div class="bubble user">${safe}</div>`;
- let q=v.toLowerCase(),ans='',recs=[];
+ let q=v.toLowerCase(),ans='',recs=[];document.getElementById('aiRecommendations').innerHTML='';
  if(/so sánh|so sanh|khác nhau|khac nhau/.test(q)){
    if(/30w/.test(q)&&/65w/.test(q)){
      ans='So sánh nhanh: 30W thường phù hợp nhu cầu sạc điện thoại và phụ kiện; 65W có thêm dư địa cho iPad/laptop tương thích hoặc sạc nhiều thiết bị (tùy số cổng và công suất chia sẻ). Không phải cứ củ công suất cao là điện thoại sẽ sạc nhanh hơn — thiết bị vẫn giới hạn công suất nhận. Bảng dưới đây chỉ dùng dữ liệu hiện có trong catalog demo.';
@@ -347,14 +439,18 @@ function sendChat(){
      if(/sỉ|đại lý/.test(q))ans+=' Giá sỉ chỉ hiển thị sau khi tài khoản đại lý được 665 phê duyệt.';
    }
    if(/pin dự phòng|power bank/.test(q)){
-     recs=products.filter(p=>p.cat==='Pin dự phòng');
-     ans='Với pin dự phòng, cần chọn theo dung lượng, công suất đầu ra, kích thước và cách sạc. Nếu ưu tiên gọn nhẹ, thường cân nhắc 10.000mAh; nếu cần nhiều lần sạc, cân nhắc 20.000mAh. Catalog hiện có các mẫu XSlim, Future và GoPower. Thông số từng phiên bản cần được xác minh trước khi chốt.';
+     recs=products.filter(p=>p.cat==='Sạc dự phòng');
+     if(/máy bay|may bay|hàng không|hang khong|đi bay|di bay|trung quốc|trung quoc|china/.test(q)){
+       ans='Theo thông tin sản phẩm do Phụ Kiện 665 cung cấp, pin dự phòng có tiêu chuẩn/chứng nhận CCC để mang lên máy bay. Tuy nhiên, sản phẩm không thể mang sang Trung Quốc. Anh/chị nên kiểm tra thêm quy định hiện hành của hãng hàng không và điểm đến trước chuyến đi.';
+     } else {
+       ans='Với pin dự phòng, cần chọn theo dung lượng, công suất đầu ra, kích thước và cách sạc. Nếu ưu tiên gọn nhẹ, thường cân nhắc 10.000mAh; nếu cần nhiều lần sạc, cân nhắc 20.000mAh. Catalog hiện có các mẫu XSlim, Future và GoPower. Thông số từng phiên bản cần được xác minh trước khi chốt.';
+     }
    } else if(/cáp|cap sac/.test(q)){
      recs=products.filter(p=>p.cat==='Cáp sạc');
      ans='Để chọn đúng cáp, em cần biết đầu nối: USB-C to USB-C (C-C), USB-C to Lightning (C-L), USB-A to USB-C (A-C) hay USB-A to Lightning (A-L). Sau đó mới xét công suất, chiều dài và chất liệu. Em hiển thị các mẫu cáp đang có trong catalog demo bên dưới.';
    } else if(/củ sạc|cu sac|bộ sạc|bo sac|sạc|sac/.test(q)){
      recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc');
-     ans='Em sẽ chọn củ/bộ sạc theo model thiết bị, công suất hỗ trợ, số cổng và chuẩn PD/PPS/QC. Với iPhone có USB-C, nên chọn củ USB-C hỗ trợ PD; công suất phù hợp phụ thuộc đời máy và nhu cầu sạc thêm thiết bị khác. Dưới đây là các lựa chọn hiện có trong catalog demo.';
+     ans='Em sẽ chọn củ/bộ sạc theo model thiết bị, công suất hỗ trợ, số cổng và chuẩn PD/PPS/QC. GaN là vật liệu bán dẫn giúp nhà sản xuất thiết kế củ sạc nhỏ gọn và hiệu suất cao; củ sạc vẫn có thể ấm khi hoạt động, không thể cam kết “không nóng”. Với mẫu 65W Gold Edition theo cấu hình 665 cung cấp: có 3 cổng gồm 2 USB-C + 1 USB-A, phong cách đen-vàng cao cấp; bản 65W thường khác về hoa văn/hoạ tiết và cần đối chiếu đúng SKU. Dưới đây là các lựa chọn hiện có trong catalog demo.';
    } else if(/tai nghe|airpods/.test(q)){
      recs=products.filter(p=>p.cat==='Tai nghe');
      ans='Để chọn tai nghe, cần ưu tiên kiểu đeo, nhu cầu nghe nhạc/gọi điện, chống ồn, thời lượng pin và ngân sách. Open-ear phù hợp người muốn nghe âm thanh môi trường; in-ear thường cách âm thụ động tốt hơn. Đây là các lựa chọn đang có trong catalog demo.';
@@ -362,7 +458,7 @@ function sendChat(){
      recs=products.filter(p=>p.cat==='Kính cường lực');
      ans='Kính cần đúng đời iPhone và kích thước màn hình. Kính chống nhìn trộm ưu tiên riêng tư; kính chống chói giúp giảm phản xạ; kính trong suốt ưu tiên hiển thị. Hãy xác nhận model máy trước khi đặt.';
    } else if(/sỉ|đại lý/.test(q)){
-     ans='665 AI có thể giải thích quy trình đăng ký đại lý và tra cứu bảng giá sau khi được duyệt. Trong demo chưa có đăng nhập/xác thực thật, nên em không hiển thị giá sỉ hoặc thông tin nội bộ. Anh/chị vui lòng liên hệ nhân viên 665 để được duyệt tài khoản.';
+     ans='665 AI có thể giải thích quy trình đăng ký đại lý và tra cứu bảng giá sau khi được duyệt. Trong demo chưa có đăng nhập/xác thực thật, nên em không hiển thị giá sỉ hoặc thông tin nội bộ. Anh/chị vui lòng liên hệ hotline đăng ký đại lý: 0842 035 888 hoặc 081 709 3333 để được tư vấn và hướng dẫn xét duyệt.';
    } else if(/iphone|ipad|samsung|macbook/.test(q)||/ngân sách|dưới \d|triệu|nghìn/.test(q)){
      recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc'||p.cat==='Cáp sạc');
      ans='Em đã hiểu thiết bị và nhu cầu ở mức ban đầu. Để tránh tư vấn sai chuẩn kết nối, em cần xác nhận model chính xác và ngân sách. Trước mắt, đây là nhóm sản phẩm sạc/cáp trong catalog để anh/chị tham khảo.';
@@ -371,11 +467,114 @@ function sendChat(){
    }
  }
  addBotMessage(ans);
+ body.appendChild(document.getElementById('aiRecommendations'));
  if(recs.length)showAiProducts(recs,'Sản phẩm phù hợp trong catalog demo','Giá là dữ liệu tham khảo nguồn Salaman, không phải giá bán chính thức của 665. Một số thông số chưa đủ dữ liệu để xác minh.');
  inp.value='';
 }
 document.getElementById('homeProducts').innerHTML=products.slice(0,4).map(card).join('');
-</script></body></html><style id="665-final-luxury-refresh">
+</script>
+<style id="pk665-compare-3d-blog">
+.gan3d-section{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:28px 0 38px;padding:30px;border-radius:22px;background:linear-gradient(120deg,#101a28,#17283d);color:#fff;overflow:hidden}.gan3d-copy .eyebrow{color:#d7b77d;letter-spacing:3px;font-size:11px;font-weight:800}.gan3d-copy h2{font:500 clamp(26px,3vw,38px) Georgia,serif;margin:9px 0}.gan3d-copy p,.gan3d-copy li{color:#dbe2ea}.gan3d-copy ul{padding-left:20px;line-height:1.9}.gan3d-copy small{display:block;color:#c6ced8;line-height:1.6}.gan3d-stage{height:340px;position:relative;display:grid;place-items:center;perspective:900px;touch-action:pan-y;cursor:grab}.gan3d-glow{position:absolute;width:300px;height:110px;bottom:48px;border-radius:50%;background:#c69d5a66;filter:blur(35px)}.gan3d-object{width:190px;height:230px;position:relative;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-28deg);transition:transform .08s linear}.gan3d-front{position:absolute;inset:0;background:linear-gradient(145deg,#252a31,#05070a 70%);border:2px solid #c7a76c;border-radius:25px;box-shadow:inset 0 0 24px #fff2,0 22px 38px #0008;transform:translateZ(24px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e7c98e}.gan3d-front b{font:700 42px Georgia}.gan3d-front span{font-size:12px;letter-spacing:3px}.gan3d-front i{font:italic 32px Georgia;margin:12px}.gan3d-front em{font:normal 8px Arial;color:#dce2e8}.gan3d-side{position:absolute;right:-48px;top:10px;width:48px;height:210px;background:linear-gradient(90deg,#9d793e,#2b2115);transform:rotateY(90deg);transform-origin:left;border:1px solid #d9bd83;border-radius:0 14px 14px 0}.gan3d-top{position:absolute;top:-48px;left:10px;width:188px;height:48px;background:linear-gradient(120deg,#d5b779,#40301b);transform:rotateX(90deg);transform-origin:bottom;border:1px solid #e5cc98;border-radius:15px 15px 0 0}.gan3d-prongs{position:absolute;bottom:-27px;left:45px;width:22px;height:28px;border-left:5px solid #d8dce0;border-right:5px solid #d8dce0;transform:translateZ(-3px)}.gan3d-caption{position:absolute;bottom:5px;color:#d8c29a;font-size:10px;letter-spacing:3px}.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.guide-card{border:1px solid #e5e8ed;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #1522380a}.guide-card>img{width:100%;height:190px;object-fit:contain;background:#f8f8f6;padding:12px}.guide-card>div{padding:16px}.guide-card h3{font-size:18px;margin:9px 0}.guide-card p{font-size:13px;line-height:1.65;color:#536071}.guide-card .recommend{background:#f7f2e8;padding:11px;border-left:3px solid #b18a50;border-radius:7px;color:#4c4030}.ai-compare table{min-width:980px}.ai-compare td:first-child{min-width:160px}.ai-compare td:last-child{min-width:240px;background:#fbf8f1}.ai-compare th:last-child{background:#e9dfcc}@media(max-width:760px){.gan3d-section{grid-template-columns:1fr;padding:22px 16px;gap:10px}.gan3d-stage{height:300px}.guide-grid{grid-template-columns:1fr}.guide-card>img{height:170px}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+<script>
+(()=>{const stage=document.getElementById('gan3dStage'),obj=document.getElementById('gan3dObject');if(!stage||!obj)return;const frames=[...obj.querySelectorAll('.gold-angle')],labels=['MẶT TRƯỚC • GOLD EDITION','MẶT SAU • HỌA TIẾT HOA SEN','MẶT CỔNG • 2 USB-C + 1 USB-A','GÓC CẠNH BÊN','MẶT HỌA TIẾT','THÔNG TIN CHÂN CẮM'];let idx=0,down=false,lastX=0,rx=-5,ry=-8;const label=document.getElementById('goldAngleLabel');function show(n){idx=(n+frames.length)%frames.length;frames.forEach((f,i)=>f.classList.toggle('active',i===idx));if(label)label.textContent=labels[idx];obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`}function step(d){show(idx+d)}stage.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;stage.setPointerCapture(e.pointerId)});stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX;if(Math.abs(dx)>24){step(dx<0?1:-1);lastX=e.clientX}rx=Math.max(-12,Math.min(12,rx+(e.movementY||0)*-.08));ry=Math.max(-14,Math.min(14,ry+(e.movementX||0)*.08));obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`});['pointerup','pointercancel','lostpointercapture'].forEach(n=>stage.addEventListener(n,()=>down=false));document.getElementById('goldPrev')?.addEventListener('click',()=>step(-1));document.getElementById('goldNext')?.addEventListener('click',()=>step(1));show(0)})();
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+const canvas=document.getElementById('gold3dCanvas');
+if(canvas){
+ const stage=document.getElementById('gan3dStage');
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.25;
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(34,1,.1,100); camera.position.set(3.6,2.45,5.5);
+ scene.add(new THREE.HemisphereLight(0xffe7bd,0x24202a,2.1));
+ const key=new THREE.DirectionalLight(0xffd48a,3.1);key.position.set(3,5,4);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x5577ff,1.5);rim.position.set(-4,2,-3);scene.add(rim);
+ const fill=new THREE.PointLight(0xc18b37,1.5,12);fill.position.set(-2,-1,3);scene.add(fill);
+ const charger=new THREE.Group();scene.add(charger);
+ const black=new THREE.MeshStandardMaterial({color:0x111114,roughness:.34,metalness:.34});
+ const body=new THREE.Mesh(new RoundedBoxGeometry(2.55,1.32,1.12,8,.19),black);charger.add(body);
+ // Gold side trim
+ const trimMat=new THREE.MeshStandardMaterial({color:0xb88a38,metalness:.82,roughness:.25});
+ for(const z of [-.565,.565]){
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(2.18,.018,.012),trimMat);edge.position.set(0,-.48,z);charger.add(edge);
+ }
+ // Gold lotus ornaments as decorative SVG decals on both broad faces
+
+ // Photo-derived surface textures: perspective-corrected from the user's real front/back product photos.
+ const frontTex=new THREE.TextureLoader().load('assets/gold-edition-face-texture.jpg');
+ frontTex.colorSpace=THREE.SRGBColorSpace; frontTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ const backTex=new THREE.TextureLoader().load('assets/gold-edition-back-texture.jpg');
+ backTex.colorSpace=THREE.SRGBColorSpace; backTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ const frontMat=new THREE.MeshBasicMaterial({map:frontTex,side:THREE.DoubleSide});
+ const backMat=new THREE.MeshBasicMaterial({map:backTex,side:THREE.DoubleSide});
+ const frontDecal=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.22),frontMat);
+ frontDecal.position.set(0,0,.568); charger.add(frontDecal);
+ const backDecal=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.22),backMat);
+ backDecal.position.set(0,0,-.568); backDecal.rotation.y=Math.PI; charger.add(backDecal);
+ // Slight seam around the shell emphasizes the real rounded casing.
+ const seamMat=new THREE.MeshStandardMaterial({color:0x5d4827,metalness:.55,roughness:.42});
+ for(const x of [-1.12,1.12]){
+  const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,1.12,.012),seamMat);
+  seam.position.set(x,0,.575); charger.add(seam);
+ }
+ // Port panel on right end: two USB-C and one USB-A with orange inserts
+ const panel=new THREE.Mesh(new RoundedBoxGeometry(.025,.9,.72,4,.07),new THREE.MeshStandardMaterial({color:0x24252a,metalness:.6,roughness:.3}));
+ panel.position.set(1.285,0,0);charger.add(panel);
+ function port(y,w,h){
+  const shell=new THREE.Mesh(new RoundedBoxGeometry(.035,h,w,4,.025),new THREE.MeshStandardMaterial({color:0x050506,metalness:.55,roughness:.3}));
+  shell.rotation.y=Math.PI/2;shell.position.set(1.31,y,0);charger.add(shell);
+  const inner=new THREE.Mesh(new RoundedBoxGeometry(.012,h*.52,w*.68,3,.012),new THREE.MeshStandardMaterial({color:0xd46b24,metalness:.62,roughness:.24}));
+  inner.rotation.y=Math.PI/2;inner.position.set(1.333,y,0);charger.add(inner);
+ }
+ port(.24,.28,.12);port(-.02,.28,.12);port(-.34,.42,.17);
+ // Two flat AC blades at left end
+ const pinMat=new THREE.MeshStandardMaterial({color:0xd7c8a3,metalness:.8,roughness:.24});
+ for(const y of [-.25,.25]){
+  const pin=new THREE.Mesh(new RoundedBoxGeometry(.52,.16,.055,3,.025),pinMat);pin.position.set(-1.48,y,0);charger.add(pin);
+ }
+ // slight gold floral border rings and back details
+ const rearLabel=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),new THREE.MeshBasicMaterial({map:labelTexture(),transparent:true,side:THREE.DoubleSide,opacity:.5}));
+ rearLabel.position.set(0,0,-.574);rearLabel.rotation.y=Math.PI;charger.add(rearLabel);
+ // grounding stage
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(2.8,64),new THREE.MeshBasicMaterial({color:0x15110b,transparent:true,opacity:.55}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-1.12;scene.add(floor);
+ let dragging=false,px=0,py=0,auto=true,zoom=5.9;
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(stage);resize();
+ canvas.addEventListener('pointerdown',e=>{dragging=true;auto=false;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;charger.rotation.y+=dx*.009;charger.rotation.x+=dy*.009;charger.rotation.x=Math.max(-Math.PI*.48,Math.min(Math.PI*.48,charger.rotation.x));px=e.clientX;py=e.clientY;});
+ canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(3.5,Math.min(9,zoom+e.deltaY*.004));},{passive:false});
+ document.getElementById('goldReset').onclick=()=>{charger.rotation.set(.12,-.45,0);zoom=5.9;auto=false;};
+ document.getElementById('goldAuto').onclick=()=>auto=!auto;
+ charger.rotation.set(.12,-.45,0);
+ function animate(){requestAnimationFrame(animate);if(auto&&!dragging)charger.rotation.y+=.0025;const dir=new THREE.Vector3(Math.sin(charger.rotation.y)*zoom,2.1+Math.sin(charger.rotation.x)*1.1,Math.cos(charger.rotation.y)*zoom);camera.position.copy(dir);camera.lookAt(0,0,0);renderer.render(scene,camera);}
+ animate();
+}
+</script>
+
+</body></html><style id="665-final-luxury-refresh">
 /* Brand identity: larger header mark + subtle full-site watermark */
 .logo{width:178px!important;height:82px!important;object-fit:contain!important}
 body{position:relative;background:#fff!important}
@@ -401,6 +600,22 @@ body:before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;back
 .hero-showcase .hero-copy .primary{background:linear-gradient(110deg,#b58b50,#e0c28d,#a87c42)!important;color:#171717!important;border:0!important;box-shadow:0 6px 18px rgba(0,0,0,.18)!important}
 @media(max-width:900px){.hero-showcase{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:15px!important}.hero-showcase .hero-center{grid-column:1/-1;grid-row:1}.hero-showcase .hero-side{min-height:230px!important}.hero-showcase .hero-side img{height:165px!important}.hero-showcase .hero-center>img{height:240px!important}}
 @media(max-width:560px){.hero-showcase{margin:18px 0 25px!important;padding:10px!important;gap:8px!important}.hero-showcase .hero-side{min-height:185px!important;padding:14px 5px!important}.hero-showcase .hero-side img{height:125px!important}.hero-showcase .hero-side span{font-size:10px!important;letter-spacing:1.7px!important}.hero-showcase .hero-side small{font-size:9px!important}.hero-showcase .hero-center>img{height:205px!important}.hero-showcase .hero-copy{padding:13px 12px 16px!important}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
 </style>
 
 <style id="pk665-luxury-final">
@@ -477,6 +692,22 @@ body:before{content:"";position:fixed;z-index:0;pointer-events:none;inset:0;back
  .hero-showcase .hero-center>img{height:205px!important}
  .config-grid-photo .config-photo{height:125px!important}
 }
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
 </style>
 
 <style id="pk665-vip-experience">
@@ -535,6 +766,22 @@ header,.top,main,footer{position:relative;z-index:1}
  .vip-gold-copy p{font-size:14px}
  .vip-gold-foot{flex-wrap:wrap;justify-content:center}
 }
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
 </style>
 
 <style id="pk665-vip-hero-refine">
@@ -552,6 +799,22 @@ header,.top,main,footer{position:relative;z-index:1}
  .vip-gold-copy h1{font-size:clamp(42px,9vw,64px)!important}
  .vip-gold-copy p{font-size:16px!important}
 }
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
 </style>
 
 <style id="pk665-full-home-gold">
@@ -591,6 +854,22 @@ header,.top,main,footer{position:relative;z-index:1}
  .vip-gold-copy p{font-size:13px!important}
  .vip-gold-foot span{font-size:7px!important}
 }
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
 </style>
 
 <style id="pk665-brand-hero-final">
@@ -616,4 +895,148 @@ header,.top,main,footer{position:relative;z-index:1}
 @media(max-width:520px){
  .vip-gold-copy p{font-size:17px!important}
 }
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+
+<style id="pk665-dealer-sort">
+.dealer-cta{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:16px 0 18px;padding:16px 20px;border:1px solid #e8dcc6;border-radius:14px;background:linear-gradient(105deg,#fffdf8,#f5efe3);box-shadow:0 8px 24px rgba(60,45,20,.05)}
+.dealer-cta>div:first-child{display:flex;flex-direction:column;gap:4px}
+.dealer-cta b{color:#6f5128;font-size:15px}
+.dealer-cta span{font-size:12px;color:#766f63}
+.dealer-phones{display:flex;gap:10px;flex-wrap:wrap}
+.dealer-phones a{padding:10px 14px;border-radius:8px;background:#171c25;color:#e9d4ac;text-decoration:none;font-weight:800;font-size:13px;white-space:nowrap}
+#sortPrice{border:1px solid #ddd3c2;border-radius:8px;padding:10px;background:#fff;color:#514531}
+@media(max-width:650px){.dealer-cta{align-items:flex-start;flex-direction:column}.dealer-phones{width:100%}.dealer-phones a{flex:1;text-align:center}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+
+<style id="pk665-ai-product-visuals">
+#aiRecommendations{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:18px}
+#aiRecommendations .ai-rec{display:grid;grid-template-columns:118px 1fr;gap:13px;align-items:center;background:#fff;border:1px solid #e9e2d6;border-radius:14px;padding:12px;box-shadow:0 8px 22px rgba(30,35,45,.055)}
+#aiRecommendations .ai-rec img{width:118px;height:130px;object-fit:contain;background:transparent;mix-blend-mode:multiply;filter:drop-shadow(0 8px 8px rgba(20,25,35,.09))}
+#aiRecommendations .ai-rec h4{margin:0 0 6px;font-size:14px}
+#aiRecommendations .ai-rec p{font-size:11px;line-height:1.5;margin:5px 0;color:#69645c}
+#aiRecommendations .ai-rec button{font-size:11px;padding:8px 11px}
+@media(max-width:520px){#aiRecommendations .ai-rec{grid-template-columns:95px 1fr}#aiRecommendations .ai-rec img{width:95px;height:110px}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+
+<style id="pk665-centered-gold-poster-final">
+/* Poster Gold Edition nằm chính giữa trong khung hero trang chủ */
+#home .vip-gold-hero{
+ width:100%!important;max-width:1240px!important;min-height:0!important;height:auto!important;
+ margin:24px auto 38px!important;left:auto!important;transform:none!important;
+ border-radius:18px!important;overflow:hidden!important;background:#080b10!important;
+ box-shadow:0 18px 48px rgba(10,18,30,.18)!important;
+}
+#home .vip-gold-backdrop{display:none!important}
+#home .vip-gold-content{
+ width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:0!important;padding:14px!important;margin:0 auto!important;
+}
+#home .vip-eyebrow,#home .vip-gold-copy,#home .vip-gold-foot{display:none!important}
+#home .vip-gold-art{
+ display:block!important;grid-row:auto!important;width:100%!important;max-width:100%!important;
+ height:auto!important;max-height:560px!important;min-height:0!important;
+ object-fit:contain!important;object-position:center!important;transform:none!important;
+ margin:0 auto!important;filter:none!important;mix-blend-mode:normal!important;
+}
+@media(max-width:760px){
+ #home .vip-gold-hero{width:100%!important;margin:14px auto 26px!important;border-radius:12px!important}
+ #home .vip-gold-content{padding:7px!important}
+ #home .vip-gold-art{height:auto!important;max-height:none!important;width:100%!important}
+}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+</style>
+
+<style id="665-review-layout-v1">
+/* REVIEW: giữ nguyên file poster, chỉ căn giữa trong khung hero hiện có */
+.vip-gold-hero{width:100%!important;left:auto!important;transform:none!important;min-height:0!important;margin:24px 0 38px!important;padding:clamp(14px,2.2vw,28px)!important;border:1px solid rgba(198,165,111,.48)!important;border-radius:20px!important;box-sizing:border-box!important}
+.vip-gold-content{width:100%!important;max-width:1180px!important;min-height:0!important;margin:0 auto!important;padding:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important}
+.vip-eyebrow,.vip-gold-foot{display:none!important}
+.vip-gold-art{display:block!important;width:100%!important;max-width:1100px!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important;filter:none!important;mix-blend-mode:normal!important}
+.vip-gold-copy{width:100%!important;max-width:none!important;margin:0!important;padding:18px 12px 4px!important;text-align:center!important}
+.vip-gold-slogan{margin:0!important;max-width:none!important;color:#f0dfbf!important;font-size:clamp(15px,1.7vw,21px)!important;line-height:1.5!important;font-weight:650!important;letter-spacing:.25px!important}
+#aiRecommendations{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 0 4px;margin:12px 0 0;width:100%;border-top:1px solid #e5eaf0}
+#aiRecommendations>h3,#aiRecommendations>.ai-rec-note{grid-column:1/-1!important}
+#aiRecommendations .ai-rec{grid-template-columns:100px minmax(0,1fr);align-items:center}
+#aiRecommendations .ai-rec img{width:100px;height:100px}
+@media(max-width:700px){.vip-gold-hero{margin:16px 0 26px!important;padding:8px!important;border-radius:12px!important}.vip-gold-copy{padding:12px 8px 3px!important}#aiRecommendations{grid-template-columns:1fr}#aiRecommendations .ai-rec{grid-template-columns:84px minmax(0,1fr)}#aiRecommendations .ai-rec img{width:84px;height:84px}}
+
+.gan3d-cad-stage{position:relative;min-height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29231a 0%,#111 52%,#08090c 100%);border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:none;cursor:grab}
+.gan3d-cad-stage:active{cursor:grabbing}.gan3d-cad-stage canvas{display:block;width:100%;height:430px;position:relative;z-index:1;outline:none}
+.gan3d-cad-stage .gan3d-glow{position:absolute;width:65%;height:45%;left:18%;top:30%;background:radial-gradient(ellipse,rgba(211,161,68,.22),transparent 70%);filter:blur(18px);pointer-events:none}
+.gan3d-cad-stage .gan3d-angle-label{position:absolute;top:16px;left:0;right:0;text-align:center;color:#e6c77f;font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none}
+.gan3d-cad-stage .gan3d-controls{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:rgba(0,0,0,.62);border:1px solid rgba(220,180,95,.3);border-radius:30px;padding:6px 10px;color:#e9d6a7;font-size:10px;letter-spacing:1px}
+.gan3d-cad-stage .gan3d-controls button{width:30px;height:30px;border-radius:50%;border:1px solid #9d7a3b;background:#1c1913;color:#f4d58c;font-size:18px;cursor:pointer}
+@media(max-width:760px){.gan3d-cad-stage{min-height:340px}.gan3d-cad-stage canvas{height:340px}.gan3d-cad-stage .gan3d-controls{gap:6px;font-size:8px;letter-spacing:.5px}}
+
+.color-picker{margin:12px 0 8px;padding:10px 0 2px;border-top:1px solid #edf0f3}
+.color-picker-title{font-size:12px;color:#596273;margin-bottom:8px}
+.color-picker-title b{color:#17202b}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
+.color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
 </style>
