@@ -1,0 +1,31 @@
+665 AI SALES – PHẠM VI DEMO VÀ GIAI ĐOẠN KẾ TIẾP
+
+Bản demo này thể hiện:
+- Hỏi đáp theo nhóm sản phẩm: củ sạc, bộ sạc, cáp, pin dự phòng, tai nghe, kính.
+- Gợi ý sản phẩm dựa trên danh mục demo hiện có.
+- So sánh minh họa củ sạc 30W và 65W theo dữ liệu hiện có.
+- Phân biệt giá tham khảo Salaman và giá bán chính thức 665.
+- Không hiển thị giá sỉ nếu chưa có đăng nhập và phê duyệt đại lý.
+
+Giới hạn:
+- Đây là logic tư vấn mẫu chạy trong trình duyệt, không phải mô hình AI trực tuyến.
+- Không có dữ liệu tồn kho, giá bán cập nhật theo thời gian thực, tài khoản, đơn hàng hay kết nối nhân viên.
+- Thông số còn thiếu được đánh dấu cần xác minh; không được suy đoán.
+
+Để vận hành AI thật 24/7:
+1. Backend + API mô hình AI, vận hành liên tục.
+2. Catalog chuẩn hóa: SKU, model tương thích, cấu hình, hình ảnh, giá, chính sách.
+3. Công cụ truy vấn dữ liệu chính thức của 665, không tự bịa giá/tồn kho.
+4. Phân quyền khách lẻ/đại lý; chỉ đại lý được duyệt mới xem giá sỉ.
+5. Ghi nhận lịch sử hội thoại, giới hạn dữ liệu cá nhân, giám sát lỗi.
+6. Chuyển tiếp nhân viên khi cần báo giá đặc biệt, khiếu nại hoặc câu hỏi ngoài dữ liệu.
+7. Kiểm thử nội dung và bảo mật trước khi công khai.
+
+
+CẬP NHẬT QUẢN TRỊ GIÁ:
+Mở "Quản trị sản phẩm & giá" ở cuối trang. Nhấp trực tiếp vào ô "Thiết lập giá lẻ" hoặc "Thiết lập giá sỉ", nhập giá mới và xác nhận. Giá cập nhật trên danh sách demo và lưu trên trình duyệt hiện tại. Chưa đồng bộ nhiều thiết bị/máy chủ.
+
+
+CATALOG SALAMAN:
+Demo đã nhập 32 sản phẩm được liệt kê ở hai trang collection/all (trang 1 và trang 2) tại thời điểm 30/11/2026. Giá tham khảo theo giá đang hiển thị trên Salaman. Một số SKU/ảnh riêng cần được đối chiếu thêm nếu trang nguồn không thể hiện rõ.
+\nQUY TAC TU VAN PIN DU PHONG VA MAY BAY:\nKhi khach hoi pin du phong co duoc mang len may bay khong: theo thong tin Phu Kien 665 cung cap, pin co tieu chuan/chung nhan CCC de mang len may bay, nhung khong the mang sang Trung Quoc. Khuyen khach kiem tra them quy dinh hien hanh cua hang hang khong va diem den.\n\nCAP NHAT AI VA DANH MUC:\n- AI hien anh san pham tu catalog theo dong san pham va neu nhan dien duoc ten dong may khach nhap se dua vao tieu de goi y. Anh la anh san pham goi y, khong khang dinh tuong thich tuyet doi; can xac nhan model/chuan ket noi truoc khi chot.\n- Bo muc menu Salaman va Phu kien cong nghe.\n- Doi nhan Pin du phong thanh Sac du phong trong giao dien va bo loc.\n- Poster trang chu dung nhan dien PHU KIEN 665.\n

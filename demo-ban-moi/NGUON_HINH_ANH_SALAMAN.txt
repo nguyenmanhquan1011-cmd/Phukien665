@@ -1,0 +1,90 @@
+NGUỒN DỮ LIỆU DEMO SALAMAN
+Nguồn chính: https://salaman.vn/collections/all
+Trang sản phẩm đã đối chiếu:
+- https://salaman.vn/products/salaman-gold
+- https://salaman.vn/products/cu-sac-nhanh-salaman-next-gen-gs-65w-ganpro
+- https://salaman.vn/products/cu-sac-nhanh-salaman-edge-sk-60w-gan
+- https://salaman.vn/products/cap-sac-nhanh-salaman-edge-sk-27w-65w
+- https://salaman.vn/products/sac-du-phong-salaman-xslim
+- https://salaman.vn/products/sac-du-phong-salaman-future
+- https://salaman.vn/products/sac-du-phong-salaman-gopower-10000mah-20000mah
+- https://salaman.vn/products/tai-nghe-bluetooth-salaman-edge-airlumen-se01-chong-on-anc-enc-xuyen-am-bluetooth-5-4-pin-10h-sac-type-c
+- https://salaman.vn/products/kinh-cuong-luc-salaman-wekim-chong-nhin-trom-360
+
+Ảnh: sử dụng URL ảnh gốc/CDN hiển thị công khai từ các trang sản phẩm Salaman, không chỉnh sửa nội dung hình ảnh.
+Giá: giá niêm yết/giá khuyến mãi quan sát được trên trang collection tại thời điểm 30/11/2026; có thể thay đổi. Một số trang chi tiết có giá khác trang collection (ví dụ cáp Edge SK 27W/65W); demo ưu tiên giá hiển thị tại collection để làm nguồn nhất quán.
+Lưu ý: đây là website demo tham khảo, không phải đại lý/website chính thức Salaman. Giá Salaman chỉ là giá tham khảo, không phải giá bán chính thức Phụ Kiện 665. Trước khi công khai website cần xác nhận quyền sử dụng hình ảnh và dữ liệu thương mại với chủ sở hữu.
+
+
+CAP NHAT GIA THAM KHAO 30/11/2026
+Dữ liệu giá được đối chiếu lại từ các trang Salaman đang được lập chỉ mục:
+- Củ sạc: Next Gen GS 65W 495.000đ; Edge SK 60W 280.000đ; NextGen GS 30W 230.000đ; Edge SF/SX 20W/30W 220.000đ.
+  Nguồn: https://salaman.vn/collections/types?q=C%E1%BB%A7+s%E1%BA%A1c
+- Cáp sạc: Edge SK 27W/65W 110.000đ; Edge ST 100W 310.000đ; Edge SR 27W/60W 220.000đ; Edge SP 2IN1 60W 280.000đ; Edge SV 100W 195.000đ; Nano EA 100W 180.000đ; Edge SX 27W/60W 120.000đ; Edge SF 27W/60W 115.000đ; Nano PD MFI 150.000đ.
+  Nguồn: https://salaman.vn/collections/types?q=C%C3%A1p+s%E1%BA%A1c
+- Pin dự phòng: XSlim 590.000đ; Future 590.000đ; GoPower 450.000đ; AirFan PRO 499.000đ; Lensmate 559.000đ.
+  Nguồn: https://salaman.vn/collections/types?q=Pin+%D1%95%E1%BA%A1c+d%E1%BB%B1+ph%C3%B2ng
+- Bộ sạc Gold Edition GS 65W: 750.000đ.
+  Nguồn: https://salaman.vn/collections/types?q=B%E1%BB%99+s%E1%BA%A1c
+- GoPower trang chi tiết xác nhận giá 450.000đ, giá gốc 580.000đ và SKU SLM-PB20-04.
+  Nguồn: https://salaman.vn/products/sac-du-phong-salaman-gopower-10000mah-20000mah
+
+Tính năng sửa giá trong demo:
+- Nhấp trực tiếp vào ô giá lẻ hoặc giá sỉ tại trang Quản trị sản phẩm & giá.
+- Nhập giá mới và xác nhận; danh sách sản phẩm sẽ cập nhật theo giá mới.
+- Giá được lưu trong localStorage của trình duyệt trên thiết bị hiện tại. Xóa dữ liệu trình duyệt hoặc đổi thiết bị sẽ không đồng bộ.
+- Đây chưa phải cơ chế quản trị đa người dùng/server; bản website thật cần lưu giá trong cơ sở dữ liệu và phân quyền.
+
+
+CAP NHAT DANH MUC DAY DU 2 TRANG – 30/11/2026
+Nguồn:
+- Trang 1: https://salaman.vn/collections/all
+- Trang 2: https://salaman.vn/collections/all?page=2
+
+Demo đã đưa vào 32 sản phẩm đang được liệt kê ở hai trang danh mục tại thời điểm truy cập:
+1. Gold Edition GS 65W
+2. Huthur Tag
+3. Ice Fan Plus 03SE
+4. AirSence Open Ear
+5. Ice Fan Plus 01SE
+6. Ice Fan Pro02SE
+7. Cáp Edge SK 27W/65W
+8. Củ sạc Next Gen GS 65W
+9. Củ sạc Edge SK 60W
+10. Kính Wekim chống nhìn trộm
+11. Kính Wekim chống chói
+12. Sạc dự phòng XSlim
+13. Sạc dự phòng Future
+14. Kính Nano Full Màn 3D
+15. Sạc dự phòng GoPower
+16. Tai nghe Edge SE01-NC
+17. Sạc dự phòng AirFan PRO
+18. Kính Nano kèm khung tự dán Titan
+19. Cáp Edge ST 100W
+20. Tẩu sạc Edge SF 55W
+21. Tẩu sạc Nano EA 55W
+22. Củ sạc NextGen GS 30W
+23. Cáp Edge SR 27W/60W
+24. Cáp Edge SP 2IN1 60W
+25. Cáp Edge SV 100W
+26. Cáp Nano EA 100W
+27. Cáp Edge SX 27W/60W silicon
+28. Cáp Edge SF 27W/60W bọc dù
+29. Giá đỡ từ tính Nano
+30. Củ sạc Edge SF/SX 20W/30W
+31. Cáp chuẩn PD MFI
+32. Sạc dự phòng Lensmate
+
+Giá hiện tại/giá gốc được lấy theo những gì trang danh mục hiển thị. Với sản phẩm không có giá gốc gạch ngang thì để trống giá gốc. SKU chỉ điền khi trang sản phẩm/danh mục cung cấp rõ; nếu không có thì để trống. Một số ảnh được dùng URL ảnh sản phẩm riêng từ CDN Salaman; các mục chưa lấy được URL riêng trong phiên tra cứu dùng ảnh cùng nhóm sản phẩm từ CDN làm hình minh họa và cần rà soát lại trước khi phát hành.
+
+
+HÌNH ẢNH BỔ SUNG ĐỐI CHIẾU TRANG CHI TIẾT:
+- SE01-NC: https://cdn.hstatic.net/products/200000954162/tai_ngh__se01_f94ded2c08734d86ba53d544f4335b04_compact.jpg
+- AirFan PRO: https://cdn.hstatic.net/products/200000954162/xanh_l__024b9fe1a31d4a0ab699a9c269f280ec_compact.jpg
+- Edge ST 100W: https://cdn.hstatic.net/products/200000954162/c_p_st_41905fe4c79146b7bbfa94a12542ed2a_compact.jpg
+- Edge SR 27W/60W: https://cdn.hstatic.net/products/200000954162/c_p_nam_ch_m_sr_5fcd904aa65f4f0e8748669ab447c5e5_compact.jpg
+- Edge SP 2IN1: https://cdn.hstatic.net/products/200000954162/c_p_sp_3433c0885a0e4a01913e19805ba6da7c_compact.jpg
+- Edge SV 100W: https://cdn.hstatic.net/products/200000954162/c_p_sv_100w_83df1b58938b42c4803780a0a8087e63_compact.jpg
+- Nano EA 100W: https://cdn.hstatic.net/products/200000954162/c_p_nano_ea_1c47a55024a543c7add1f5048b1a06a4_compact.jpg
+- Edge SX silicon: https://cdn.hstatic.net/products/200000954162/c_p_sx_54cbf6e3024340908647669085632d98_compact.jpg
+- Edge SF bọc dù: https://cdn.hstatic.net/products/200000954162/c_p_sf_4a2f33b3298047919c251836ea36182e_compact.jpg

@@ -1,0 +1,54 @@
+CẬP NHẬT HERO – 30/11/2026
+- Hình sản phẩm bên trái: Sạc dự phòng Salaman AirFan PRO.
+- Hình sản phẩm bên phải: Sạc dự phòng Salaman Lensmate.
+- Giữ nguyên poster Gold Edition ở chính giữa.
+- Hai khung/nền trang trí hai bên được bỏ; ảnh hiển thị theo kiểu sản phẩm nổi trên nền trang trắng, dùng blend và bóng đổ nhẹ.
+- Ảnh sản phẩm lấy từ CDN công khai của Salaman:
+  + AirFan PRO: https://cdn.hstatic.net/products/200000954162/xanh_l__024b9fe1a31d4a0ab699a9c269f280ec_compact.jpg
+  + Lensmate: https://cdn.hstatic.net/products/200000954162/lensmate_6dc7bfb9e968421586e9319095468f1f_compact.jpg
+Lưu ý: hiệu ứng nền trong suốt ở hero được xử lý bằng CSS hòa nền ảnh sáng vào nền trang; chưa phải tách alpha/pixel thành PNG trong suốt thực sự.
+
+\nCAP NHAT 30/11/2026:
+- Danh muc cau hinh su dung hinh anh san pham Salaman tu CDN Salaman, khong dung anh hang khac.
+- Khu poster trang chu duoc dong bo thanh mot san khau luxury lien mach: AirFan PRO - Gold Edition - Lensmate.
+- Hinh san pham duoc hien thi tren nen trong suot cua the va hoa nen bang CSS (mix-blend-mode, object-fit, drop-shadow).
+- Luu y: CSS khong tao alpha transparency that cho anh nguon. Anh co nen phuc tap van co the hien nen goc; muon tach nen pixel chinh xac can xu ly tung anh goc thanh PNG/WebP alpha.
+
+CAP NHAT VIP EXPERIENCE:
+- Bo hai pin du phong hai ben poster trang chu; hero Gold Edition duoc mo rong thanh khu trinh dien full-bleed.
+- Logo Phu Kien 665 duoc tang kich thuoc va lam watermark mo tren toan website.
+- Hero mang phong cach dark luxury, champagne gold, serif typography va CTA rieng.
+
+CAP NHAT HERO 30/11/2026:
+- Tang kich thuoc hinh Gold Edition trong poster trang chu.
+- Rut gon noi dung va dat slogan chinh xac: Phu Kien 665 - Ket noi chat luong, nang tam cong nghe.
+
+CAP NHAT FULL HERO:
+- Gold Edition duoc mo rong thanh hero full-width gan tron man hinh trang chu.
+- Hinh san pham tang kich thuoc, can giua; slogan va CTA duoc rut gon va dat phia duoi.
+
+CAP NHAT BRAND HERO:
+- Doi dong nhan dien tren poster thanh PHU KIEN 665, khong con chu SALAMAN.
+- Poster tran full chieu ngang viewport.
+- Slogan duoi poster duoc tang co chu va do noi bat.
+
+CAP NHAT DAI LY & SAP XEP:
+- Bo sung CTA dang ky dai ly va hai hotline 0842 035 888, 081 709 3333 (click-to-call).
+- Bo sung sap xep gia tang dan va phan khuc pho thong den Signature; Gold Edition/Signature duoc uu tien cuoi danh sach o che do phan khuc.
+
+Hero GaN 3D: dùng ảnh củ sạc Salaman Gold Edition 65W được tách từ ảnh tham chiếu người dùng cung cấp; tương tác kéo/rê chuột tạo hiệu ứng xoay phối cảnh 2.5D, không phải mô hình mesh 3D thực.
+
+- Khôi phục poster Gold Edition bằng đúng ảnh gốc người dùng gửi; không tạo lại, không chỉnh sửa nội dung ảnh. Giữ slogan website ở bên dưới poster.
+
+
+CẬP NHẬT GOLD EDITION 3D: dùng 6 ảnh chụp thực tế do người dùng cung cấp, trình xem chuyển góc theo thao tác kéo/vuốt và nút điều hướng. Đây là viewer nhiều góc từ ảnh thật, không phải mô hình CAD/mesh 3D hoàn chỉnh.
+
+- Đã bỏ khối 'Thông số nổi bật – Sạc dự phòng Salaman' gồm hai thẻ AirFan PRO và Lensmate theo yêu cầu.
+
+- Poster trang chủ: thay wordmark SALAMAN bằng PHỤ KIỆN 665; giữ nguyên phần còn lại của poster và các nội dung website.
+
+- Nâng cấp Hero Gold Edition: texture mặt trước/mặt sau được lấy từ ảnh thật người dùng gửi, hiệu chỉnh phối cảnh rồi ánh xạ lên thân mô hình 3D xoay tự do.
+
+- Bài viết CCC/3C: thay ảnh đại diện bằng phiên bản sạc dự phòng Salaman Lensmate màu cam (ảnh màu cam từ trang sản phẩm Salaman).
+
+- Thêm lựa chọn màu cho sản phẩm: củ sạc có Đen/Trắng/Xanh/Tím; sạc dự phòng Lensmate có Trắng/Xanh/Tím/Cam/Đỏ. Màu được chọn hiển thị trên thẻ sản phẩm và được đưa vào thông báo khi thêm giỏ demo. Ảnh sản phẩm chưa tự đổi theo màu vì chưa có đủ ảnh riêng từng màu.
