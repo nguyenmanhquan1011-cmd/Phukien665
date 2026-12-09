@@ -231,7 +231,7 @@
  <section class="section"><div class="ai-panel"><div><span class="pill">665 AI SALES</span><h2>Trợ lý bán hàng luôn sẵn sàng</h2><p>Tìm sản phẩm, giải thích thông số, so sánh phụ kiện và hỗ trợ tạo đơn nhanh.</p><button class="primary" onclick="showPage('ai')">Trò chuyện với AI</button></div><div class="ai-box"><b>665 AI Sales</b><div class="bubble">Chào anh/chị! Mình đang tìm phụ kiện nào hôm nay?</div><div class="bubble bot">Em có thể tìm theo mã SKU, công suất, chất liệu hoặc ngân sách.</div></div></div></section>
 </section>
 <section id="products" class="page section"><div class="secthead"><div><h2>Tất cả phụ kiện</h2><div class="muted">52 sản phẩm • 32 mẫu trên catalog Salaman + 20 mẫu bổ sung chưa niêm yết giá</div></div><span class="pill">Wholesale & Retail</span></div>
- <div class="dealer-cta"><div><b>Bạn muốn đăng ký đại lý Phụ Kiện 665?</b><span>Liên hệ hotline để được tư vấn chính sách và quy trình đăng ký.</span></div><div class="dealer-phones"><a href="tel:0842035888">0842 035 888</a><a href="tel:0817093333">081 709 3333</a></div></div>
+ <div class="dealer-cta"><div><b>Bạn muốn đăng ký đại lý Phụ Kiện 665?</b><span>Liên hệ hotline để được tư vấn chính sách và quy trình đăng ký.</span></div><div class="dealer-phones"><a href="tel:0817093333">081 709 3333</a><a href="tel:0842035888">0842 035 888</a></div></div>
  <div class="toolbar"><input id="filterSearch" placeholder="Tìm sản phẩm / SKU" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">Tất cả danh mục</option><option>Củ sạc</option><option>Bộ sạc</option><option>Bộ sạc GaN</option><option>Cáp sạc</option><option>Sạc dự phòng</option><option>Tai nghe</option><option>Kính cường lực</option><option>Tẩu sạc</option><option>Quạt cầm tay</option><option>Phụ kiện khác</option></select><select id="specFilter" onchange="renderProducts()"><option value="">Mọi cấu hình</option><option value="65W">65W</option><option value="60W">60W</option><option value="27W">27W</option><option value="100W">100W</option><option value="10.000mAh">10.000mAh</option><option value="20.000mAh">20.000mAh</option></select><select id="sortPrice" onchange="renderProducts()">
 <option value="default">Sắp xếp: Phân khúc</option>
 <option value="low-high">Giá thấp đến cao</option>
@@ -325,11 +325,11 @@
  <div class="chatwindow">
   <div class="chathead"><div><b>✦ 665 AI Sales</b><div style="font-size:12px;opacity:.8">Trợ lý phụ kiện Phụ Kiện 665</div></div><span class="ai-status">Demo tư vấn</span></div>
   <div class="chatbody" id="chatbody"><div class="bubble bot">Xin chào! Em là 665 AI Sales. Em sẽ giúp anh/chị chọn đúng phụ kiện theo thiết bị, mục đích và ngân sách. Anh/chị có thể hỏi tự nhiên, ví dụ: “Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn dưới 500 nghìn” hoặc “So sánh 30W với 65W”.</div><div id="aiRecommendations" class="ai-recommendations"></div></div>
-  <div class="suggestions"><button onclick="quickAsk('Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn nhẹ')">Bộ sạc cho iPhone</button><button onclick="quickAsk('So sánh củ sạc 30W và 65W')">So sánh 30W / 65W</button><button onclick="quickAsk('Tôi cần pin dự phòng 10.000mAh để đi du lịch')">Sạc dự phòng đi du lịch</button><button onclick="quickAsk('Tôi cần cáp sạc USB-C to Lightning cho iPhone')">Chọn đúng loại cáp</button><button onclick="quickAsk('Tôi là đại lý, muốn hỏi về giá sỉ')">Hỏi giá sỉ</button></div>
+  <div class="suggestions"><button onclick="quickAsk('So sánh sạc GaN và sạc thường')">GaN hay sạc thường?</button><button onclick="quickAsk('So sánh củ sạc 30W và 65W')">So sánh 30W / 65W</button><button onclick="quickAsk('Sạc dự phòng có sạc không dây 15W và Type-C 22,5W không?')">Pin 15W / 22,5W</button><button onclick="quickAsk('Quạt sò lạnh có mát hơn quạt thường không?')">Quạt sò lạnh</button><button onclick="quickAsk('Sạc dự phòng mang lên máy bay và qua Trung Quốc được không?')">Pin khi đi máy bay</button><button onclick="quickAsk('Tôi muốn đăng ký làm đại lý')">Đăng ký đại lý</button></div>
   <div class="chatfoot"><input id="chatinput" placeholder="Nhập thiết bị, nhu cầu, ngân sách hoặc sản phẩm cần so sánh..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Gửi tư vấn</button></div>
  </div>
  <div id="aiRecommendations" class="ai-recommendations"></div>
- <div class="notice">*Mục tiêu vận hành 24/7: bản demo hiện chạy logic tư vấn mẫu ngay trên trình duyệt, chưa kết nối mô hình AI trực tuyến. Để tiếp nhận và trả lời khách thật liên tục cần triển khai máy chủ AI, API, dữ liệu sản phẩm/giá/tồn kho, phân quyền đại lý và cơ chế chuyển tiếp nhân viên.</div>
+ <div class="notice">*Bản demo hiện trả lời theo kịch bản ngay trên trình duyệt; chưa kết nối mô hình AI trực tuyến, chưa lưu hội thoại tập trung và chưa tự gửi báo cáo. Muốn tiếp nhận khách thật 24/7 và nhận bản tổng hợp lúc 10:00 cần kết nối máy chủ AI, kho lưu hội thoại và kênh báo cáo.</div>
 </section>
 <section id="admin" class="page section"><div class="secthead"><div><h2>Quản trị sản phẩm & giá</h2><div class="muted">Demo chỉnh giá trực tiếp – dữ liệu chỉ lưu trong phiên trình duyệt</div></div><span class="pill">ADMIN DEMO</span></div><div class="notice">Danh mục Salaman đã được đối chiếu ngày 08/12/2026; sản phẩm không có giá công khai được ghi là “Liên hệ”.  Giá lẻ/giá sỉ 665 có thể sửa trực tiếp bằng một lần nhấp vào ô giá. Bản demo lưu thay đổi trên trình duyệt hiện tại; chưa đồng bộ máy chủ.</div><div class="adminbox"><table><thead><tr><th>Sản phẩm</th><th>Giá tham khảo</th><th>Giá lẻ 665 (demo)</th><th>Giá sỉ 665 (demo)</th><th>Lưu</th></tr></thead><tbody id="adminRows"></tbody></table></div></section>
 </main>
@@ -429,53 +429,56 @@ function compareCharger(){
 function sendChat(){
  let inp=document.getElementById('chatinput'),v=inp.value.trim();if(!v)return;
  let body=document.getElementById('chatbody'),safe=v.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
- body.innerHTML+=`<div class="bubble user">${safe}</div>`;
- let q=v.toLowerCase(),ans='',recs=[];document.getElementById('aiRecommendations').innerHTML='';
- if(/so sánh|so sanh|khác nhau|khac nhau/.test(q)){
-   if(/30w/.test(q)&&/65w/.test(q)){
-     ans='So sánh nhanh: 30W thường phù hợp nhu cầu sạc điện thoại và phụ kiện; 65W có thêm dư địa cho iPad/laptop tương thích hoặc sạc nhiều thiết bị (tùy số cổng và công suất chia sẻ). Không phải cứ củ công suất cao là điện thoại sẽ sạc nhanh hơn — thiết bị vẫn giới hạn công suất nhận. Bảng dưới đây chỉ dùng dữ liệu hiện có trong catalog demo.';
+ body.innerHTML+='<div class="bubble user">'+safe+'</div>';
+ let q=v.toLowerCase(),ans='',recs=[];
+ document.getElementById('aiRecommendations').innerHTML='';
+ if(/đại lý|đại lí|sỉ|nhập hàng|làm đại lý/.test(q)){
+   ans='Anh/chị muốn đăng ký làm đại lý Phụ Kiện 665? Vui lòng liên hệ trực tiếp: <a href="tel:0817093333">081 709 3333</a> hoặc <a href="tel:0842035888">0842 035 888</a>. Nhân viên sẽ hướng dẫn chính sách và hồ sơ đăng ký. Trợ lý demo chưa tiếp nhận hồ sơ hoặc xác nhận giá sỉ.';
+ } else if(/quạt|sò lạnh|sò|độ mát|mát hơn/.test(q)){
+   recs=products.filter(p=>p.cat==='Quạt cầm tay');
+   ans='Quạt có sò lạnh tạo bề mặt làm mát tiếp xúc nên có thể cho cảm giác mát hơn quạt thường khi áp gần da. Quạt thường chủ yếu tạo luồng gió. Hiệu quả cảm nhận còn tùy môi trường và cách dùng; quạt cầm tay không làm mát cả căn phòng. Trong catalog, các mẫu ghi rõ sò lạnh gồm Ice Fan Plus 03SE và Ice Fan Pro 02SE.';
+ } else if(/pin dự phòng|sạc dự phòng|power bank/.test(q)){
+   recs=products.filter(p=>p.cat==='Sạc dự phòng');
+   if(/máy bay|may bay|hàng không|hang khong|đi bay|di bay|trung quốc|trung quoc|china|15w|15 w|22,5|22.5|không dây|khong day|type.?c/.test(q)){
+     if(/15w|15 w|22,5|22.5|không dây|khong day/.test(q)){
+       recs=products.filter(p=>/AirFan PRO/i.test(p.name));
+       ans='Theo thông tin Phụ Kiện 665 cung cấp cho mẫu Salaman AirFan PRO: sạc không dây MagSafe tối đa 15W và sạc có dây qua Type-C tối đa 22,5W. Tốc độ thực tế còn phụ thuộc điện thoại, giao thức và cáp tương thích; nếu cần, anh/chị gửi model điện thoại để kiểm tra thêm.';
+     } else {
+       ans='Về đi máy bay, cần kiểm tra dung lượng Wh, quy định hãng bay và tình trạng sản phẩm; nhiều hãng yêu cầu pin dự phòng để trong hành lý xách tay. Khi đi hoặc quá cảnh tại Trung Quốc, không nên mặc định sản phẩm được chấp nhận: các chuyến bay nội địa Trung Quốc có yêu cầu CCC rõ ràng và hạn chế mẫu bị thu hồi. Catalog demo chưa lưu hồ sơ CCC/thu hồi cho từng mẫu, nên hiện chưa thể xác nhận mẫu nào đủ điều kiện qua Trung Quốc. Vui lòng kiểm tra với hãng bay và cơ quan sân bay trước chuyến đi.';
+     }
+   } else {
+     ans='Để chọn pin dự phòng, hãy cho em biết dung lượng mong muốn, điện thoại đang dùng và cần sạc không dây hay có dây. Catalog có các mẫu 10.000mAh và 20.000mAh; thông số từng mẫu cần được đối chiếu đúng phiên bản trước khi mua.';
+   }
+ } else if(/so sánh|so sanh|khác nhau|khac nhau/.test(q)){
+   if(/gan|ga[n]?|thường|thuong|bộ sạc|bo sac|củ sạc|cu sac/.test(q)){
+     ans='Củ sạc là adapter; “bộ sạc” có thể gồm củ và cáp, nhưng cần kiểm tra thành phần hộp của đúng SKU. GaN là công nghệ bán dẫn dùng trong thiết kế một số củ sạc, không phải chuẩn sạc hay bảo đảm sạc nhanh hơn với mọi máy. GaN thường cho phép thiết kế gọn và hiệu quả hơn; củ sạc vẫn có thể ấm khi dùng. Hãy so theo công suất, cổng, PD/PPS/QC, thiết bị tương thích và phụ kiện kèm hộp. Em có thể so sánh hai mã sản phẩm cụ thể nếu anh/chị gửi tên/SKU.';
+     recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc'||p.cat==='Bộ sạc GaN');
+   } else if(/30w/.test(q)&&/65w/.test(q)){
+     ans='So sánh nhanh: 30W thường phù hợp điện thoại và phụ kiện; 65W có thêm dư địa cho iPad hoặc laptop tương thích. Thiết bị chỉ nhận công suất mà máy hỗ trợ; nhiều cổng có thể chia sẻ công suất. Bảng dưới đây dùng thông tin catalog demo, không thay cho kiểm tra đúng SKU.';
      document.getElementById('aiRecommendations').innerHTML=compareCharger();
    } else {
-     ans='Em có thể so sánh theo giá, công suất, số cổng, chuẩn sạc, chất liệu, dung lượng và tính năng. Anh/chị cho em tên hoặc mã SKU của hai sản phẩm muốn đặt cạnh nhau nhé.';
-     document.getElementById('aiRecommendations').innerHTML='';
+     ans='Em so sánh được giá đã duyệt, thông số, cổng, công suất, chuẩn sạc, tính năng và bảo hành nếu có dữ liệu. Em không tự kết luận sản phẩm nào “chất lượng hơn” khi chưa có bằng chứng kiểm định hoặc thông tin bảo hành. Anh/chị gửi tên hoặc SKU của hai mẫu muốn so sánh nhé.';
    }
+ } else if(/giá|bao nhiêu|ngân sách|budget|dưới \d|tầm tiền|tầm giá/.test(q)){
+   ans='Em cần biết loại phụ kiện, model thiết bị và mức ngân sách tối đa. Hiện demo chưa đồng bộ bảng giá bán chính thức đã duyệt của Phụ Kiện 665; giá tham khảo Salaman không phải giá bán 665, nên em chưa thể xác nhận mẫu nào chắc chắn nằm trong ngân sách. Anh/chị muốn tìm củ sạc, bộ sạc, pin dự phòng hay quạt?';
+ } else if(/củ sạc|cu sac|bộ sạc|bo sac|gan|ga[n]?|sạc|sac/.test(q)){
+   recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc'||p.cat==='Bộ sạc GaN');
+   ans='Em sẽ chọn theo model thiết bị, công suất nhận, số cổng và chuẩn PD/PPS/QC. Củ sạc thường là adapter; bộ sạc có thể kèm dây tùy SKU. GaN là công nghệ trong thiết kế củ sạc, có thể giúp sản phẩm gọn và hiệu quả hơn nhưng không bảo đảm không nóng hay sạc nhanh hơn với mọi thiết bị. Em hiển thị các lựa chọn trong catalog; vui lòng xác nhận đúng phiên bản và phụ kiện đi kèm.';
+ } else if(/cáp|cap sac/.test(q)){
+   recs=products.filter(p=>p.cat==='Cáp sạc');
+   ans='Để chọn đúng cáp, em cần biết đầu nối: USB-C to USB-C (C-C), USB-C to Lightning (C-L), USB-A to USB-C (A-C) hay USB-A to Lightning (A-L). Sau đó mới xét công suất, chiều dài và chất liệu. Em hiển thị các mẫu cáp trong catalog demo bên dưới.';
+ } else if(/tai nghe|airpods/.test(q)){
+   recs=products.filter(p=>p.cat==='Tai nghe');
+   ans='Để chọn tai nghe, cần ưu tiên kiểu đeo, nhu cầu nghe nhạc/gọi điện, chống ồn, thời lượng pin và ngân sách. Hãy gửi model thiết bị và nhu cầu chính để em lọc đúng mẫu.';
+ } else if(/kính|chống nhìn trộm|chống chói/.test(q)){
+   recs=products.filter(p=>p.cat==='Kính cường lực');
+   ans='Kính cần đúng đời máy và kích thước màn hình. Kính chống nhìn trộm ưu tiên riêng tư; kính chống chói giúp giảm phản xạ. Anh/chị cho em model điện thoại trước khi chọn.';
  } else {
-   document.getElementById('aiRecommendations').innerHTML='';
-   if(/giá|bao nhiêu|ngân sách|budget/.test(q)){
-     ans='Em sẽ phân biệt giá tham khảo từ Salaman và giá bán chính thức của Phụ Kiện 665. Hiện giá trong demo chưa phải bảng giá 665 đã duyệt. Em có thể lọc sản phẩm theo ngân sách; anh/chị đang quan tâm củ sạc, cáp hay pin dự phòng?';
-     if(/sỉ|đại lý/.test(q))ans+=' Giá sỉ chỉ hiển thị sau khi tài khoản đại lý được 665 phê duyệt.';
-   }
-   if(/pin dự phòng|power bank/.test(q)){
-     recs=products.filter(p=>p.cat==='Sạc dự phòng');
-     if(/máy bay|may bay|hàng không|hang khong|đi bay|di bay|trung quốc|trung quoc|china/.test(q)){
-       ans='Theo thông tin sản phẩm do Phụ Kiện 665 cung cấp, pin dự phòng có tiêu chuẩn/chứng nhận CCC để mang lên máy bay. Tuy nhiên, sản phẩm không thể mang sang Trung Quốc. Anh/chị nên kiểm tra thêm quy định hiện hành của hãng hàng không và điểm đến trước chuyến đi.';
-     } else {
-       ans='Với pin dự phòng, cần chọn theo dung lượng, công suất đầu ra, kích thước và cách sạc. Nếu ưu tiên gọn nhẹ, thường cân nhắc 10.000mAh; nếu cần nhiều lần sạc, cân nhắc 20.000mAh. Catalog hiện có các mẫu XSlim, Future và GoPower. Thông số từng phiên bản cần được xác minh trước khi chốt.';
-     }
-   } else if(/cáp|cap sac/.test(q)){
-     recs=products.filter(p=>p.cat==='Cáp sạc');
-     ans='Để chọn đúng cáp, em cần biết đầu nối: USB-C to USB-C (C-C), USB-C to Lightning (C-L), USB-A to USB-C (A-C) hay USB-A to Lightning (A-L). Sau đó mới xét công suất, chiều dài và chất liệu. Em hiển thị các mẫu cáp đang có trong catalog demo bên dưới.';
-   } else if(/củ sạc|cu sac|bộ sạc|bo sac|sạc|sac/.test(q)){
-     recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc'||p.cat==='Bộ sạc GaN');
-     ans='Em sẽ chọn củ/bộ sạc theo model thiết bị, công suất hỗ trợ, số cổng và chuẩn PD/PPS/QC. GaN là vật liệu bán dẫn giúp nhà sản xuất thiết kế củ sạc nhỏ gọn và hiệu suất cao; củ sạc vẫn có thể ấm khi hoạt động, không thể cam kết “không nóng”. Với mẫu 65W Gold Edition theo cấu hình 665 cung cấp: có 3 cổng gồm 2 USB-C + 1 USB-A, phong cách đen-vàng cao cấp; bản 65W thường khác về hoa văn/hoạ tiết và cần đối chiếu đúng SKU. Dưới đây là các lựa chọn hiện có trong catalog demo.';
-   } else if(/tai nghe|airpods/.test(q)){
-     recs=products.filter(p=>p.cat==='Tai nghe');
-     ans='Để chọn tai nghe, cần ưu tiên kiểu đeo, nhu cầu nghe nhạc/gọi điện, chống ồn, thời lượng pin và ngân sách. Open-ear phù hợp người muốn nghe âm thanh môi trường; in-ear thường cách âm thụ động tốt hơn. Đây là các lựa chọn đang có trong catalog demo.';
-   } else if(/kính|chống nhìn trộm|chống chói/.test(q)){
-     recs=products.filter(p=>p.cat==='Kính cường lực');
-     ans='Kính cần đúng đời iPhone và kích thước màn hình. Kính chống nhìn trộm ưu tiên riêng tư; kính chống chói giúp giảm phản xạ; kính trong suốt ưu tiên hiển thị. Hãy xác nhận model máy trước khi đặt.';
-   } else if(/sỉ|đại lý/.test(q)){
-     ans='665 AI có thể giải thích quy trình đăng ký đại lý và tra cứu bảng giá sau khi được duyệt. Trong demo chưa có đăng nhập/xác thực thật, nên em không hiển thị giá sỉ hoặc thông tin nội bộ. Anh/chị vui lòng liên hệ hotline đăng ký đại lý: 0842 035 888 hoặc 081 709 3333 để được tư vấn và hướng dẫn xét duyệt.';
-   } else if(/iphone|ipad|samsung|macbook/.test(q)||/ngân sách|dưới \d|triệu|nghìn/.test(q)){
-     recs=products.filter(p=>p.cat==='Củ sạc'||p.cat==='Bộ sạc'||p.cat==='Cáp sạc');
-     ans='Em đã hiểu thiết bị và nhu cầu ở mức ban đầu. Để tránh tư vấn sai chuẩn kết nối, em cần xác nhận model chính xác và ngân sách. Trước mắt, đây là nhóm sản phẩm sạc/cáp trong catalog để anh/chị tham khảo.';
-   } else {
-     ans='Em có thể tư vấn theo mục đích, thiết bị và ngân sách; so sánh sản phẩm; giải thích cấu hình; tìm SKU. Anh/chị cho em biết đang dùng thiết bị gì, muốn mua phụ kiện nào và ngân sách dự kiến nhé.';
-   }
+   ans='Em có thể tư vấn theo thiết bị, mục đích và ngân sách; giải thích GaN, so sánh sản phẩm, tư vấn pin dự phòng và quạt sò lạnh. Anh/chị cho em biết đang dùng thiết bị gì, muốn mua phụ kiện nào và ngân sách dự kiến nhé.';
  }
  addBotMessage(ans);
  body.appendChild(document.getElementById('aiRecommendations'));
- if(recs.length)showAiProducts(recs,'Sản phẩm phù hợp trong catalog demo','Giá là dữ liệu tham khảo nguồn Salaman, không phải giá bán chính thức của 665. Một số thông số chưa đủ dữ liệu để xác minh.');
+ if(recs.length)showAiProducts(recs,'Sản phẩm phù hợp trong catalog demo','Giá Salaman chỉ là tham khảo, không phải giá bán chính thức của 665. Thông số còn thiếu cần được xác minh trước khi chốt.');
  inp.value='';
 }
 document.getElementById('homeProducts').innerHTML=products.slice(0,4).map(card).join('');
