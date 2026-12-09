@@ -196,28 +196,12 @@
    </div>
   </div>
  </div>
-  <section class="gan3d-section gan3d-live" aria-label="Phối cảnh 3D và sáu ảnh thật củ sạc Gold Edition 65W">
-   <div class="gan3d-copy"><span class="eyebrow">GOLD EDITION • 65W</span><h2>Khám phá Gold Edition 65W trong không gian 3D</h2><p>Phối cảnh nền đen ánh vàng sang trọng, dựng theo ảnh sản phẩm anh cung cấp. Sáu ảnh chụp thật bên dưới giúp đối chiếu các mặt của củ sạc.</p><ul><li>Thân đen nhám với họa tiết hoa sen màu vàng</li><li>Hai cổng USB-C và một cổng USB-A</li><li>Ảnh thật mặt thông số, chân cắm và các cạnh sản phẩm</li></ul><small>Phối cảnh 3D dùng để trưng bày; sáu ảnh bên dưới là ảnh chụp trực tiếp sản phẩm.</small></div>
+  <section class="gan3d-section gan3d-live" aria-label="Trình diễn 3D củ sạc Gold Edition 65W">
+   <div class="gan3d-copy"><span class="eyebrow">GOLD EDITION • 65W</span><h2>Khám phá Gold Edition 65W trong không gian 3D</h2><p>Trình diễn sản phẩm trên nền đen ánh vàng sang trọng, với chuyển động nổi và nghiêng nhẹ tạo chiều sâu.</p><ul><li>Thân đen nhám với họa tiết hoa sen màu vàng</li><li>Hai cổng USB-C và một cổng USB-A</li><li>Công suất tối đa 65W</li></ul><small>Phối cảnh chuyển động được dựng theo ảnh sản phẩm anh cung cấp.</small></div>
    <div class="gold3d-presentation">
     <div class="gold3d-render">
-     <img src="assets/gold65-luxury-3d.jpg" alt="Phối cảnh 3D củ sạc Salaman Gold Edition 65W trên nền đen với ánh vàng" draggable="false" fetchpriority="high">
-     <div class="gold3d-render-caption"><span>PHỐI CẢNH 3D</span><strong>SALAMAN GOLD EDITION • 65W</strong></div>
-    </div>
-    <div class="gold-gallery-heading"><span>ẢNH SẢN PHẨM THỰC TẾ</span><strong>Chọn một trong 6 góc để xem chi tiết</strong></div>
-    <div class="gold-photo-gallery">
-     <div class="gan3d-stage gan3d-cad-stage gold-photo-stage" id="goldPhotoViewer" tabindex="0" role="group" aria-roledescription="trình xem ảnh sản phẩm nhiều góc">
-      <img class="gold-real-image" id="goldRealPhoto" src="assets/gold-real-01.jpg" alt="Ảnh chụp thật Gold Edition 65W, góc 1" draggable="false" fetchpriority="high">
-      <div class="gan3d-angle-label" id="goldPhotoCounter" aria-live="polite">ẢNH THẬT • GÓC 1 / 6</div>
-      <div class="gan3d-controls"><button type="button" id="goldPhotoPrev" aria-label="Xem góc ảnh trước">‹</button><span>CHỌN ẢNH HOẶC VUỐT ĐỂ ĐỔI GÓC</span><button type="button" id="goldPhotoNext" aria-label="Xem góc ảnh tiếp theo">›</button></div>
-     </div>
-     <div class="gold-photo-thumbs" role="group" aria-label="Chọn góc ảnh sản phẩm">
-      <button class="gold-photo-thumb active" type="button" data-index="0" aria-label="Xem góc chụp 1" aria-pressed="true"><img src="assets/gold-real-01.jpg" alt="" loading="lazy"></button>
-      <button class="gold-photo-thumb" type="button" data-index="1" aria-label="Xem góc chụp 2" aria-pressed="false"><img src="assets/gold-real-02.jpg" alt="" loading="lazy"></button>
-      <button class="gold-photo-thumb" type="button" data-index="2" aria-label="Xem góc chụp 3" aria-pressed="false"><img src="assets/gold-real-03.jpg" alt="" loading="lazy"></button>
-      <button class="gold-photo-thumb" type="button" data-index="3" aria-label="Xem góc chụp 4" aria-pressed="false"><img src="assets/gold-real-04.jpg" alt="" loading="lazy"></button>
-      <button class="gold-photo-thumb" type="button" data-index="4" aria-label="Xem góc chụp 5" aria-pressed="false"><img src="assets/gold-real-05.jpg" alt="" loading="lazy"></button>
-      <button class="gold-photo-thumb" type="button" data-index="5" aria-label="Xem góc chụp 6" aria-pressed="false"><img src="assets/gold-real-06.jpg" alt="" loading="lazy"></button>
-     </div>
+     <img src="assets/gold65-luxury-3d.jpg" alt="Trình diễn phối cảnh 3D chuyển động của củ sạc Salaman Gold Edition 65W trên nền đen ánh vàng" draggable="false" fetchpriority="high">
+     <div class="gold3d-render-caption"><span>TRÌNH DIỄN 3D ĐỘNG</span><strong>SALAMAN GOLD EDITION • 65W</strong></div>
     </div>
    </div>
   </section>
@@ -1133,4 +1117,13 @@ header,.top,main,footer{position:relative;z-index:1}
 .gold-gallery-heading strong{font-size:14px}
 .gold3d-presentation .gold-photo-stage{height:350px;min-height:300px}
 @media(max-width:760px){.gold3d-render{min-height:190px}.gold3d-render-caption{padding:8px 10px}.gold3d-render-caption span{font-size:9px}.gold3d-render-caption strong{font-size:9px}.gold3d-presentation .gold-photo-stage{height:320px;min-height:280px}.gold-gallery-heading strong{font-size:12px}}
+
+/* Automatic 3D-style product motion; the six-photo gallery is intentionally hidden. */
+.gold3d-render{isolation:isolate;perspective:1300px;transform-style:preserve-3d}
+.gold3d-render>img{position:relative;z-index:1;transform-origin:center;transform-style:preserve-3d;will-change:transform;animation:gold65FloatTilt 6.4s ease-in-out infinite}
+.gold3d-render:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 37%,rgba(255,225,166,.12) 49%,transparent 61%);background-size:240% 100%;animation:gold65LightSweep 8s ease-in-out infinite;mix-blend-mode:screen}
+.gold3d-render-caption{z-index:3}
+@keyframes gold65FloatTilt{0%,100%{transform:perspective(1300px) translate3d(0,3px,0) rotateX(.2deg) rotateY(-1.2deg) scale(1)}50%{transform:perspective(1300px) translate3d(0,-6px,8px) rotateX(1.1deg) rotateY(1.4deg) scale(1.015)}}
+@keyframes gold65LightSweep{0%,68%,100%{background-position:150% 0;opacity:0}76%{opacity:.55}92%{background-position:-40% 0;opacity:.2}}
+@media(prefers-reduced-motion:reduce){.gold3d-render>img,.gold3d-render:after{animation:none!important}}
 </style>
