@@ -134,7 +134,13 @@ module.exports = async function handler(req, res) {
     const errorCode = error && typeof error.code === "string" ? error.code.slice(0, 80) : "";
     const causeName = error && error.cause && typeof error.cause.name === "string" ? error.cause.name.slice(0, 80) : "";
     const causeCode = error && error.cause && typeof error.cause.code === "string" ? error.cause.code.slice(0, 80) : "";
-    console.error("OpenAI chat request could not be completed", { errorName, errorCode, causeName, causeCode });
+    let safeMessage = error && typeof error.message === "string" ? error.message : "";
+    if (apiKey) safeMessage = safeMessage.split(apiKey).join("[redacted]");
+    safeMessage = safeMessage
+      .replace(/sk-(?:proj-)?[A-Za-z0-9_-]+/gi, "[redacted]")
+      .replace(/Bearer\\s+\\S+/gi, "Bearer [redacted]")
+      .slice(0, 180);
+    console.error("OpenAI chat request could not be completed", { errorName, errorCode, causeName, causeCode, safeMessage });
     return reply(res, 502, { code: "OPENAI_UNAVAILABLE", error: "ChatGPT đang bận. Anh/chị thử lại sau nhé." });
   }
 };
