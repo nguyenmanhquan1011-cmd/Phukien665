@@ -196,14 +196,24 @@
    </div>
   </div>
  </div>
- <section class="gan3d-section gan3d-live" aria-label="Trải nghiệm mô hình củ sạc Gold Edition 3D">
-  <div class="gan3d-copy"><span class="eyebrow">665 TECH EXPERIENCE</span><h2>Khám phá Gold Edition 65W trong không gian 3D</h2><p>Mô hình 3D tái dựng gần giống củ sạc thật từ 6 ảnh bạn cung cấp. Kéo chuột hoặc vuốt để xoay tự do mọi hướng, cuộn để phóng to/thu nhỏ.</p><ul><li>Hai cổng USB-C và một cổng USB-A ở mặt cổng</li><li>Thân đen nhám với họa tiết hoa sen ánh vàng</li><li>Hai chân cắm AC và các chi tiết nhận diện Gold Edition</li></ul><small>Mô hình 3D dựng gần đúng theo ảnh tham chiếu, không phải bản CAD đo kích thước kỹ thuật. Họa tiết và một số chi tiết nhỏ được tái tạo minh họa.</small></div>
-  <div class="gan3d-stage gan3d-cad-stage" id="gan3dStage">
-   <div class="gan3d-glow"></div><canvas id="gold3dCanvas" aria-label="Mô hình củ sạc Gold Edition 65W có thể xoay tự do 360 độ"></canvas>
-   <div class="gan3d-angle-label">GOLD EDITION • 65W • INTERACTIVE 3D</div>
-   <div class="gan3d-controls"><button type="button" id="goldReset" aria-label="Đặt lại góc nhìn">↺</button><span>KÉO / VUỐT ĐỂ XOAY 360° • CUỘN ĐỂ ZOOM</span><button type="button" id="goldAuto" aria-label="Bật tắt tự xoay">⟳</button></div>
-  </div>
- </section>
+  <section class="gan3d-section gan3d-live" aria-label="Sáu góc ảnh thật củ sạc Gold Edition 65W">
+   <div class="gan3d-copy"><span class="eyebrow">ẢNH SẢN PHẨM THỰC TẾ</span><h2>Khám phá Gold Edition 65W qua 6 góc chụp thật</h2><p>Đây là ảnh chụp trực tiếp sản phẩm. Bấm mũi tên, chọn ảnh nhỏ hoặc vuốt để xem các mặt khác.</p><ul><li>Thân đen nhám với họa tiết hoa sen màu vàng</li><li>Hai cổng USB-C và một cổng USB-A</li><li>Ảnh thật mặt thông số, chân cắm và các cạnh sản phẩm</li></ul><small>Ảnh do anh cung cấp; đây là bộ xem ảnh nhiều góc, không phải mô hình 3D tái dựng.</small></div>
+   <div class="gold-photo-gallery">
+    <div class="gan3d-stage gan3d-cad-stage gold-photo-stage" id="goldPhotoViewer" tabindex="0" role="group" aria-roledescription="trình xem ảnh sản phẩm nhiều góc">
+     <img class="gold-real-image" id="goldRealPhoto" src="assets/gold-real-01.jpg" alt="Ảnh chụp thật Gold Edition 65W, góc 1" draggable="false" fetchpriority="high">
+     <div class="gan3d-angle-label" id="goldPhotoCounter" aria-live="polite">ẢNH THẬT • GÓC 1 / 6</div>
+     <div class="gan3d-controls"><button type="button" id="goldPhotoPrev" aria-label="Xem góc ảnh trước">‹</button><span>CHỌN ẢNH HOẶC VUỐT ĐỂ ĐỔI GÓC</span><button type="button" id="goldPhotoNext" aria-label="Xem góc ảnh tiếp theo">›</button></div>
+    </div>
+    <div class="gold-photo-thumbs" role="group" aria-label="Chọn góc ảnh sản phẩm">
+     <button class="gold-photo-thumb active" type="button" data-index="0" aria-label="Xem góc chụp 1" aria-pressed="true"><img src="assets/gold-real-01.jpg" alt="" loading="lazy"></button>
+     <button class="gold-photo-thumb" type="button" data-index="1" aria-label="Xem góc chụp 2" aria-pressed="false"><img src="assets/gold-real-02.jpg" alt="" loading="lazy"></button>
+     <button class="gold-photo-thumb" type="button" data-index="2" aria-label="Xem góc chụp 3" aria-pressed="false"><img src="assets/gold-real-03.jpg" alt="" loading="lazy"></button>
+     <button class="gold-photo-thumb" type="button" data-index="3" aria-label="Xem góc chụp 4" aria-pressed="false"><img src="assets/gold-real-04.jpg" alt="" loading="lazy"></button>
+     <button class="gold-photo-thumb" type="button" data-index="4" aria-label="Xem góc chụp 5" aria-pressed="false"><img src="assets/gold-real-05.jpg" alt="" loading="lazy"></button>
+     <button class="gold-photo-thumb" type="button" data-index="5" aria-label="Xem góc chụp 6" aria-pressed="false"><img src="assets/gold-real-06.jpg" alt="" loading="lazy"></button>
+    </div>
+   </div>
+  </section>
  <section class="section compare-guide">
   <div class="secthead"><div><h2>Chọn phụ kiện dễ hiểu – đúng nhu cầu</h2><p class="muted">Giải thích bằng ngôn ngữ đơn giản, có cột khuyến nghị để khách dễ quyết định</p></div></div>
   <div class="guide-grid">
@@ -575,84 +585,50 @@ document.getElementById('homeProducts').innerHTML=products.slice(0,4).map(card).
 (()=>{const stage=document.getElementById('gan3dStage'),obj=document.getElementById('gan3dObject');if(!stage||!obj)return;const frames=[...obj.querySelectorAll('.gold-angle')],labels=['MẶT TRƯỚC • GOLD EDITION','MẶT SAU • HỌA TIẾT HOA SEN','MẶT CỔNG • 2 USB-C + 1 USB-A','GÓC CẠNH BÊN','MẶT HỌA TIẾT','THÔNG TIN CHÂN CẮM'];let idx=0,down=false,lastX=0,rx=-5,ry=-8;const label=document.getElementById('goldAngleLabel');function show(n){idx=(n+frames.length)%frames.length;frames.forEach((f,i)=>f.classList.toggle('active',i===idx));if(label)label.textContent=labels[idx];obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`}function step(d){show(idx+d)}stage.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;stage.setPointerCapture(e.pointerId)});stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX;if(Math.abs(dx)>24){step(dx<0?1:-1);lastX=e.clientX}rx=Math.max(-12,Math.min(12,rx+(e.movementY||0)*-.08));ry=Math.max(-14,Math.min(14,ry+(e.movementX||0)*.08));obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`});['pointerup','pointercancel','lostpointercapture'].forEach(n=>stage.addEventListener(n,()=>down=false));document.getElementById('goldPrev')?.addEventListener('click',()=>step(-1));document.getElementById('goldNext')?.addEventListener('click',()=>step(1));show(0)})();
 </script>
 
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
-import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-const canvas=document.getElementById('gold3dCanvas');
-if(canvas){
- const stage=document.getElementById('gan3dStage');
- const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.25;
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(34,1,.1,100); camera.position.set(3.6,2.45,5.5);
- scene.add(new THREE.HemisphereLight(0xffe7bd,0x24202a,2.1));
- const key=new THREE.DirectionalLight(0xffd48a,3.1);key.position.set(3,5,4);scene.add(key);
- const rim=new THREE.DirectionalLight(0x5577ff,1.5);rim.position.set(-4,2,-3);scene.add(rim);
- const fill=new THREE.PointLight(0xc18b37,1.5,12);fill.position.set(-2,-1,3);scene.add(fill);
- const charger=new THREE.Group();scene.add(charger);
- const black=new THREE.MeshStandardMaterial({color:0x111114,roughness:.34,metalness:.34});
- const body=new THREE.Mesh(new RoundedBoxGeometry(2.55,1.32,1.12,8,.19),black);charger.add(body);
- // Gold side trim
- const trimMat=new THREE.MeshStandardMaterial({color:0xb88a38,metalness:.82,roughness:.25});
- for(const z of [-.565,.565]){
-  const edge=new THREE.Mesh(new THREE.BoxGeometry(2.18,.018,.012),trimMat);edge.position.set(0,-.48,z);charger.add(edge);
+<script>
+(()=> {
+ const stage=document.getElementById('goldPhotoViewer');
+ const image=document.getElementById('goldRealPhoto');
+ const counter=document.getElementById('goldPhotoCounter');
+ const thumbs=[...document.querySelectorAll('.gold-photo-thumb')];
+ if(!stage||!image||!counter||thumbs.length!==6)return;
+ const angles=[
+  {src:'assets/gold-real-01.jpg',alt:'Ảnh chụp thật Gold Edition 65W, góc 1'},
+  {src:'assets/gold-real-02.jpg',alt:'Ảnh chụp thật Gold Edition 65W, góc 2'},
+  {src:'assets/gold-real-03.jpg',alt:'Ảnh chụp thật Gold Edition 65W, góc 3'},
+  {src:'assets/gold-real-04.jpg',alt:'Ảnh chụp thật Gold Edition 65W, góc 4'},
+  {src:'assets/gold-real-05.jpg',alt:'Ảnh chụp thật Gold Edition 65W, góc 5'},
+  {src:'assets/gold-real-06.jpg',alt:'Ảnh chụp thật Gold Edition 65W, góc 6'}
+ ];
+ let index=0,startX=null;
+ function show(next){
+  index=(next+angles.length)%angles.length;
+  image.src=angles[index].src;
+  image.alt=angles[index].alt;
+  counter.textContent='ẢNH THẬT • GÓC '+(index+1)+' / '+angles.length;
+  thumbs.forEach((button,i)=>{
+   const active=i===index;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
  }
- // Gold lotus ornaments as decorative SVG decals on both broad faces
-
- // Photo-derived surface textures: perspective-corrected from the user's real front/back product photos.
- const frontTex=new THREE.TextureLoader().load('assets/gold-edition-face-texture.jpg');
- frontTex.colorSpace=THREE.SRGBColorSpace; frontTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
- const backTex=new THREE.TextureLoader().load('assets/gold-edition-back-texture.jpg');
- backTex.colorSpace=THREE.SRGBColorSpace; backTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
- const frontMat=new THREE.MeshBasicMaterial({map:frontTex,side:THREE.DoubleSide});
- const backMat=new THREE.MeshBasicMaterial({map:backTex,side:THREE.DoubleSide});
- const frontDecal=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.22),frontMat);
- frontDecal.position.set(0,0,.568); charger.add(frontDecal);
- const backDecal=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.22),backMat);
- backDecal.position.set(0,0,-.568); backDecal.rotation.y=Math.PI; charger.add(backDecal);
- // Slight seam around the shell emphasizes the real rounded casing.
- const seamMat=new THREE.MeshStandardMaterial({color:0x5d4827,metalness:.55,roughness:.42});
- for(const x of [-1.12,1.12]){
-  const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,1.12,.012),seamMat);
-  seam.position.set(x,0,.575); charger.add(seam);
- }
- // Port panel on right end: two USB-C and one USB-A with orange inserts
- const panel=new THREE.Mesh(new RoundedBoxGeometry(.025,.9,.72,4,.07),new THREE.MeshStandardMaterial({color:0x24252a,metalness:.6,roughness:.3}));
- panel.position.set(1.285,0,0);charger.add(panel);
- function port(y,w,h){
-  const shell=new THREE.Mesh(new RoundedBoxGeometry(.035,h,w,4,.025),new THREE.MeshStandardMaterial({color:0x050506,metalness:.55,roughness:.3}));
-  shell.rotation.y=Math.PI/2;shell.position.set(1.31,y,0);charger.add(shell);
-  const inner=new THREE.Mesh(new RoundedBoxGeometry(.012,h*.52,w*.68,3,.012),new THREE.MeshStandardMaterial({color:0xd46b24,metalness:.62,roughness:.24}));
-  inner.rotation.y=Math.PI/2;inner.position.set(1.333,y,0);charger.add(inner);
- }
- port(.24,.28,.12);port(-.02,.28,.12);port(-.34,.42,.17);
- // Two flat AC blades at left end
- const pinMat=new THREE.MeshStandardMaterial({color:0xd7c8a3,metalness:.8,roughness:.24});
- for(const y of [-.25,.25]){
-  const pin=new THREE.Mesh(new RoundedBoxGeometry(.52,.16,.055,3,.025),pinMat);pin.position.set(-1.48,y,0);charger.add(pin);
- }
- // slight gold floral border rings and back details
-  // The rear product texture already displays the charger label.
- // grounding stage
- const floor=new THREE.Mesh(new THREE.CircleGeometry(2.8,64),new THREE.MeshBasicMaterial({color:0x15110b,transparent:true,opacity:.55}));
- floor.rotation.x=-Math.PI/2;floor.position.y=-1.12;scene.add(floor);
- let dragging=false,px=0,py=0,auto=true,zoom=5.9;
- function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
- new ResizeObserver(resize).observe(stage);resize();
- canvas.addEventListener('pointerdown',e=>{dragging=true;auto=false;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;charger.rotation.y+=dx*.009;charger.rotation.x+=dy*.009;charger.rotation.x=Math.max(-Math.PI*.48,Math.min(Math.PI*.48,charger.rotation.x));px=e.clientX;py=e.clientY;});
- canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(3.5,Math.min(9,zoom+e.deltaY*.004));},{passive:false});
- document.getElementById('goldReset').onclick=()=>{charger.rotation.set(.12,-.45,0);zoom=5.9;auto=false;};
- document.getElementById('goldAuto').onclick=()=>auto=!auto;
- charger.rotation.set(.12,-.45,0);
- function animate(){requestAnimationFrame(animate);if(auto&&!dragging)charger.rotation.y+=.0025;const dir=new THREE.Vector3(Math.sin(charger.rotation.y)*zoom,2.1+Math.sin(charger.rotation.x)*1.1,Math.cos(charger.rotation.y)*zoom);camera.position.copy(dir);camera.lookAt(0,0,0);renderer.render(scene,camera);}
- animate();
-}
+ document.getElementById('goldPhotoPrev').addEventListener('click',()=>show(index-1));
+ document.getElementById('goldPhotoNext').addEventListener('click',()=>show(index+1));
+ thumbs.forEach((button,i)=>button.addEventListener('click',()=>show(i)));
+ stage.addEventListener('pointerdown',event=>{if(!event.target.closest('button'))startX=event.clientX;});
+ stage.addEventListener('pointerup',event=>{
+  if(startX===null)return;
+  const distance=event.clientX-startX;
+  if(Math.abs(distance)>35)show(index+(distance<0?1:-1));
+  startX=null;
+ });
+ stage.addEventListener('pointercancel',()=>{startX=null;});
+ stage.addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft'){event.preventDefault();show(index-1);}
+  if(event.key==='ArrowRight'){event.preventDefault();show(index+1);}
+ });
+ show(0);
+})();
 </script>
 
 </body></html><style id="665-final-luxury-refresh">
@@ -1120,4 +1096,20 @@ header,.top,main,footer{position:relative;z-index:1}
 .color-swatch{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #dfe3e8;border-radius:20px;background:#fff;color:#374151;font-size:11px;transition:.15s}
 .color-swatch i{width:16px;height:16px;border-radius:50%;display:block;background:var(--swatch);border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .color-swatch.selected{border-color:#b58b45;box-shadow:0 0 0 2px rgba(181,139,69,.16);background:#fffaf0;color:#6b4c17;font-weight:700}
+
+/* Real product photo viewer: retain the exact uploaded photography. */
+.gold-photo-gallery{display:grid;gap:9px;min-width:0}
+.gold-photo-stage{position:relative;height:430px;min-height:340px;overflow:hidden;background:#d5d4cf;border:1px solid rgba(201,160,75,.38);border-radius:18px;touch-action:pan-y;cursor:grab}
+.gold-photo-stage:active{cursor:grabbing}
+.gold-photo-stage .gold-real-image{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 56%;user-select:none;-webkit-user-drag:none}
+.gold-photo-stage .gan3d-glow{display:none}
+.gold-photo-stage .gan3d-angle-label{top:12px;left:50%;right:auto;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%);padding:8px 12px;border:1px solid rgba(220,180,95,.32);border-radius:20px;background:rgba(0,0,0,.62);color:#f2dba7;letter-spacing:1px}
+.gold-photo-stage .gan3d-controls{z-index:3;gap:10px;bottom:12px}
+.gold-photo-stage .gan3d-controls span{font-size:9px;letter-spacing:.45px}
+.gold-photo-stage .gan3d-controls button{font-size:22px;line-height:1}
+.gold-photo-thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gold-photo-thumb{height:68px;padding:0;overflow:hidden;border:2px solid transparent;border-radius:9px;background:#e8e7e2;cursor:pointer}
+.gold-photo-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 56%;user-select:none;-webkit-user-drag:none}
+.gold-photo-thumb.active{border-color:#c59b55;box-shadow:0 0 0 1px #c59b55}
+@media(max-width:760px){.gold-photo-stage{height:340px;min-height:340px}.gold-photo-thumbs{gap:4px}.gold-photo-thumb{height:52px}.gold-photo-stage .gan3d-controls{gap:6px}.gold-photo-stage .gan3d-controls span{font-size:8px;letter-spacing:.2px}}
 </style>
