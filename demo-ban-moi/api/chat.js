@@ -130,7 +130,11 @@ module.exports = async function handler(req, res) {
     }
     return reply(res, 200, { answer: answer });
   } catch (error) {
-    console.error("OpenAI chat request could not be completed");
+    const errorName = error && typeof error.name === "string" ? error.name.slice(0, 80) : "Error";
+    const errorCode = error && typeof error.code === "string" ? error.code.slice(0, 80) : "";
+    const causeName = error && error.cause && typeof error.cause.name === "string" ? error.cause.name.slice(0, 80) : "";
+    const causeCode = error && error.cause && typeof error.cause.code === "string" ? error.cause.code.slice(0, 80) : "";
+    console.error("OpenAI chat request could not be completed", { errorName, errorCode, causeName, causeCode });
     return reply(res, 502, { code: "OPENAI_UNAVAILABLE", error: "ChatGPT đang bận. Anh/chị thử lại sau nhé." });
   }
 };
