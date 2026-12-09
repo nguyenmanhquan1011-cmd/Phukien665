@@ -206,7 +206,7 @@
    </div>
   </section>
   <section class="section compare-guide">
-  <div class="secthead"><div><h2>Chọn phụ kiện dễ hiểu – đúng nhu cầu</h2><p class="muted">Giải thích bằng ngôn ngữ đơn giản, có cột khuyến nghị để khách dễ quyết định</p></div></div>
+  <div class="secthead"><div><span class="guide-eyebrow">665 BUYING GUIDE • 03 CHỦ ĐỀ</span><h2>Chọn phụ kiện dễ hiểu – đúng nhu cầu</h2><p class="muted">Ba hướng dẫn ngắn gọn giúp anh chọn đúng công nghệ, thông số và nhu cầu sử dụng.</p></div></div>
   <div class="guide-grid">
    <article class="guide-card"><img src="https://cdn.hstatic.net/products/200000954162/thumnail_6812e724dcf549d78e0f6d39ca575f85.jpg" alt="Củ sạc GaN" loading="lazy"><div><span class="pill">CÔNG NGHỆ GAN</span><h3>GaN là gì? Vì sao củ sạc nhỏ gọn?</h3><p>GaN là vật liệu bán dẫn Gallium Nitride, giúp linh kiện công suất hoạt động hiệu quả trong thiết kế phù hợp. Nhờ đó nhà sản xuất có thể làm củ sạc nhỏ gọn hơn so với nhiều thiết kế silicon truyền thống cùng nhóm công suất.</p><p><b>Dễ hiểu:</b> GaN không tự làm máy mát tuyệt đối và củ sạc vẫn có thể ấm khi tải cao.</p><p class="recommend"><b>665 khuyến nghị:</b> Chọn GaN nếu cần củ sạc gọn, công suất cao hoặc thường sạc nhiều thiết bị. Kiểm tra PD/PPS/QC và công suất chia sẻ từng cổng.</p></div></article>
    <article class="guide-card"><img src="https://cdn.hstatic.net/products/200000954162/cam_35d4484fce664239b28d844073335fae_compact.jpg" alt="Sạc dự phòng" loading="lazy"><div><span class="pill">ĐI MÁY BAY</span><h3>CCC / 3C trên sạc dự phòng</h3><p>CCC thường được gọi là chứng nhận 3C của Trung Quốc. Theo thông tin sản phẩm do 665 cung cấp, mẫu sạc dự phòng có CCC được định hướng sử dụng khi đi máy bay.</p><p><b>Lưu ý quan trọng:</b> Không áp dụng khi mang qua Trung Quốc theo chính sách sản phẩm 665 đã cung cấp. Quy định hãng bay, sân bay và quốc gia có thể thay đổi; cần kiểm tra trước chuyến đi.</p><p class="recommend"><b>665 khuyến nghị:</b> Kiểm tra dấu/chứng từ CCC đúng mẫu pin, dung lượng Wh in trên thân và quy định hãng hàng không. Không suy rộng chứng nhận của một mẫu cho toàn bộ dòng pin.</p></div></article>
@@ -1126,4 +1126,29 @@ header,.top,main,footer{position:relative;z-index:1}
 @keyframes gold65FloatTilt{0%,100%{transform:perspective(1300px) translate3d(0,3px,0) rotateX(.2deg) rotateY(-1.2deg) scale(1)}50%{transform:perspective(1300px) translate3d(0,-6px,8px) rotateX(1.1deg) rotateY(1.4deg) scale(1.015)}}
 @keyframes gold65LightSweep{0%,68%,100%{background-position:150% 0;opacity:0}76%{opacity:.55}92%{background-position:-40% 0;opacity:.2}}
 @media(prefers-reduced-motion:reduce){.gold3d-render>img,.gold3d-render:after{animation:none!important}}
+
+/* Premium refresh for the three product guidance cards. */
+.compare-guide{position:relative;isolation:isolate;padding:30px 26px!important;border:1px solid rgba(212,177,105,.4);border-radius:24px;background:radial-gradient(ellipse at 7% 0%,rgba(185,143,63,.18),transparent 34%),radial-gradient(ellipse at 100% 100%,rgba(151,110,42,.12),transparent 36%),linear-gradient(135deg,#0b0f15 0%,#171b22 52%,#0c1016 100%);box-shadow:0 24px 58px rgba(6,9,14,.18);color:#f7f2e7}
+.compare-guide:before{content:"";position:absolute;inset:9px;border:1px solid rgba(221,190,126,.14);border-radius:17px;pointer-events:none;z-index:-1}
+.compare-guide .secthead{margin:0 0 22px;align-items:flex-start}
+.compare-guide .secthead>div{max-width:720px}
+.compare-guide .guide-eyebrow{display:block;margin:0 0 7px;color:#e5c984;font-size:10px;font-weight:850;letter-spacing:2px}
+.compare-guide .secthead h2{color:#fff8e9;font-size:clamp(22px,3vw,30px);line-height:1.2;letter-spacing:-.35px}
+.compare-guide .secthead p{margin:8px 0 0;color:#c0b9a9;font-size:13px;line-height:1.6}
+.compare-guide .guide-grid{position:relative;z-index:1;gap:14px;align-items:stretch}
+.compare-guide .guide-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(208,174,104,.34);border-radius:17px;background:linear-gradient(180deg,#1a1f27 0%,#11161d 100%);box-shadow:0 14px 30px rgba(0,0,0,.24);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.compare-guide .guide-card:hover{transform:translateY(-4px);border-color:rgba(232,197,122,.72);box-shadow:0 20px 38px rgba(0,0,0,.35),0 0 28px rgba(195,152,70,.09)}
+.compare-guide .guide-card:after{content:"0" counter(guide-step);counter-increment:guide-step;position:absolute;top:12px;right:13px;z-index:2;padding:5px 8px;border:1px solid rgba(228,195,125,.38);border-radius:20px;background:rgba(8,11,15,.72);color:#efd492;font-size:9px;font-weight:850;letter-spacing:1px}
+.compare-guide .guide-grid{counter-reset:guide-step}
+.compare-guide .guide-card>img{display:block;width:100%;height:166px;flex:0 0 166px;padding:15px;object-fit:contain;background:radial-gradient(ellipse at 50% 48%,#33302a 0%,#1b1d20 54%,#11151b 100%);border-bottom:1px solid rgba(216,181,109,.25)}
+.compare-guide .guide-card>div{display:flex;flex:1;flex-direction:column;padding:17px 17px 18px}
+.compare-guide .guide-card .pill{align-self:flex-start;background:rgba(214,177,102,.12);border:1px solid rgba(220,185,113,.42);border-radius:20px;padding:5px 10px;color:#f0d99f;font-size:9px;letter-spacing:1px}
+.compare-guide .guide-card h3{min-height:48px;margin:10px 0 8px;color:#fff9ec;font-size:17px;line-height:1.35}
+.compare-guide .guide-card p{margin:0 0 10px;color:#c6c9ce;font-size:12px;line-height:1.7}
+.compare-guide .guide-card p b{color:#f1d99e}
+.compare-guide .guide-card .recommend{margin-top:auto;margin-bottom:0;padding:12px 12px 12px 13px;border:1px solid rgba(213,177,102,.23);border-left:3px solid #d2ad64;border-radius:9px;background:linear-gradient(120deg,rgba(193,152,70,.16),rgba(71,58,35,.16));color:#e9dfc9}
+.compare-guide .guide-card .recommend b{color:#f3d38b}
+@media(max-width:900px){.compare-guide{padding:25px 20px!important}.compare-guide .guide-grid{gap:12px}.compare-guide .guide-card>img{height:148px;flex-basis:148px}.compare-guide .guide-card>div{padding:15px}.compare-guide .guide-card h3{font-size:16px}}
+@media(max-width:760px){.compare-guide{padding:24px 15px!important;border-radius:20px}.compare-guide:before{inset:7px;border-radius:14px}.compare-guide .secthead{margin-bottom:17px}.compare-guide .guide-grid{grid-template-columns:1fr;gap:12px}.compare-guide .guide-card{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:stretch;border-radius:15px}.compare-guide .guide-card>img{width:118px;height:100%;min-height:150px;max-height:none;flex:initial;padding:9px;border-right:1px solid rgba(216,181,109,.25);border-bottom:0}.compare-guide .guide-card>div{padding:14px 13px}.compare-guide .guide-card h3{min-height:0;margin:8px 0;font-size:15px}.compare-guide .guide-card p{font-size:11px;line-height:1.6;margin-bottom:8px}.compare-guide .guide-card .recommend{padding:10px;margin-top:2px}.compare-guide .guide-card:after{top:8px;right:8px;padding:4px 6px;font-size:8px}.compare-guide .guide-card .pill{font-size:8px;padding:4px 7px}}
+@media(max-width:420px){.compare-guide .guide-card{grid-template-columns:96px minmax(0,1fr)}.compare-guide .guide-card>img{width:96px;min-height:160px;padding:6px}.compare-guide .guide-card>div{padding:13px 11px}.compare-guide .guide-card h3{font-size:14px}.compare-guide .guide-card p{font-size:10.5px}}
 </style>
