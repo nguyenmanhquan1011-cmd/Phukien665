@@ -636,8 +636,7 @@ if(canvas){
   const pin=new THREE.Mesh(new RoundedBoxGeometry(.52,.16,.055,3,.025),pinMat);pin.position.set(-1.48,y,0);charger.add(pin);
  }
  // slight gold floral border rings and back details
- const rearLabel=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),new THREE.MeshBasicMaterial({map:labelTexture(),transparent:true,side:THREE.DoubleSide,opacity:.5}));
- rearLabel.position.set(0,0,-.574);rearLabel.rotation.y=Math.PI;charger.add(rearLabel);
+  // The rear product texture already displays the charger label.
  // grounding stage
  const floor=new THREE.Mesh(new THREE.CircleGeometry(2.8,64),new THREE.MeshBasicMaterial({color:0x15110b,transparent:true,opacity:.55}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-1.12;scene.add(floor);
