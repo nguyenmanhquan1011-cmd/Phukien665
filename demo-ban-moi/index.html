@@ -323,13 +323,13 @@
  <div class="secthead"><div><h2>665 AI Sales – Trợ lý tư vấn thông minh</h2><div class="muted">Hiểu nhu cầu • Đề xuất đúng cấu hình • So sánh dễ hiểu • Hỗ trợ khách hàng mọi lúc</div></div><span class="pill">SẴN SÀNG 24/7*</span></div>
  <div class="ai-capabilities"><div>💰<br><b>Tư vấn giá</b><br>Giá tham khảo và giá 665 theo quyền truy cập</div><div>⚖️<br><b>So sánh thông minh</b><br>Thông số, ưu nhược điểm và khác biệt</div><div>🎯<br><b>Đề xuất theo nhu cầu</b><br>Thiết bị, ngân sách, mục đích</div><div>🛍️<br><b>Hỗ trợ mua hàng</b><br>SKU, cấu hình và lựa chọn thay thế</div></div>
  <div class="chatwindow">
-  <div class="chathead"><div><b>✦ 665 AI Sales</b><div style="font-size:12px;opacity:.8">Trợ lý phụ kiện Phụ Kiện 665</div></div><span class="ai-status">Demo tư vấn</span></div>
+  <div class="chathead"><div><b>✦ 665 AI Sales</b><div style="font-size:12px;opacity:.8">Trợ lý phụ kiện Phụ Kiện 665</div></div><span class="ai-status ai-status-off">Đang kiểm tra kết nối</span></div>
   <div class="chatbody" id="chatbody"><div class="bubble bot">Xin chào! Em là 665 AI Sales. Em sẽ giúp anh/chị chọn đúng phụ kiện theo thiết bị, mục đích và ngân sách. Anh/chị có thể hỏi tự nhiên, ví dụ: “Tôi dùng iPhone 16 Pro Max, cần bộ sạc gọn dưới 500 nghìn” hoặc “So sánh 30W với 65W”.</div><div id="aiRecommendations" class="ai-recommendations"></div></div>
   <div class="suggestions"><button onclick="quickAsk('So sánh sạc GaN và sạc thường')">GaN hay sạc thường?</button><button onclick="quickAsk('So sánh củ sạc 30W và 65W')">So sánh 30W / 65W</button><button onclick="quickAsk('Sạc dự phòng có sạc không dây 15W và Type-C 22,5W không?')">Pin 15W / 22,5W</button><button onclick="quickAsk('Quạt sò lạnh có mát hơn quạt thường không?')">Quạt sò lạnh</button><button onclick="quickAsk('Sạc dự phòng mang lên máy bay và qua Trung Quốc được không?')">Pin khi đi máy bay</button><button onclick="quickAsk('Tôi muốn đăng ký làm đại lý')">Đăng ký đại lý</button></div>
   <div class="chatfoot"><input id="chatinput" placeholder="Nhập thiết bị, nhu cầu, ngân sách hoặc sản phẩm cần so sánh..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Gửi tư vấn</button></div>
  </div>
  <div id="aiRecommendations" class="ai-recommendations"></div>
- <div class="notice">*Bản demo hiện trả lời theo kịch bản ngay trên trình duyệt; chưa kết nối mô hình AI trực tuyến, chưa lưu hội thoại tập trung và chưa tự gửi báo cáo. Muốn tiếp nhận khách thật 24/7 và nhận bản tổng hợp lúc 10:00 cần kết nối máy chủ AI, kho lưu hội thoại và kênh báo cáo.</div>
+ <div class="notice">Khi ChatGPT được kết nối, câu hỏi và một phần hội thoại trong phiên này sẽ được gửi tới OpenAI để tạo câu trả lời. Bản này không lưu hội thoại tập trung; vui lòng không nhập mật khẩu, mã xác thực hoặc thông tin thanh toán. Nếu chưa cấu hình API, trợ lý sẽ dùng kịch bản demo.</div>
 </section>
 <section id="admin" class="page section"><div class="secthead"><div><h2>Quản trị sản phẩm & giá</h2><div class="muted">Demo chỉnh giá trực tiếp – dữ liệu chỉ lưu trong phiên trình duyệt</div></div><span class="pill">ADMIN DEMO</span></div><div class="notice">Danh mục Salaman đã được đối chiếu ngày 08/12/2026; sản phẩm không có giá công khai được ghi là “Liên hệ”.  Giá lẻ/giá sỉ 665 có thể sửa trực tiếp bằng một lần nhấp vào ô giá. Bản demo lưu thay đổi trên trình duyệt hiện tại; chưa đồng bộ máy chủ.</div><div class="adminbox"><table><thead><tr><th>Sản phẩm</th><th>Giá tham khảo</th><th>Giá lẻ 665 (demo)</th><th>Giá sỉ 665 (demo)</th><th>Lưu</th></tr></thead><tbody id="adminRows"></tbody></table></div></section>
 </main>
@@ -426,7 +426,76 @@ function compareCharger(){
  <tr><td><b>Giá tham khảo nguồn</b></td><td>${money(a.ref)}</td><td>${money(b.ref)}</td><td>${money(c.ref)}</td><td>Đây là giá tham khảo Salaman trong demo, không phải giá bán đã duyệt của 665.</td></tr>
  </tbody></table><p class="ai-rec-note">Thông tin chưa có tài liệu xác nhận được ghi rõ là “chưa đủ dữ liệu”; không nên tự suy đoán cổng, vật liệu vỏ hoặc công suất chia sẻ.</p></div>`;
 }
-function sendChat(){
+let chatGPTReady=false;
+let chatGPTSending=false;
+let chatGPTHistory=[];
+function setChatGPTStatus(connected){
+ const status=document.querySelector('#ai .ai-status');
+ if(!status)return;
+ status.className=connected?'ai-status':'ai-status ai-status-off';
+ status.textContent=connected?'ChatGPT đã kết nối':'Chế độ demo';
+}
+const chatGPTStatusCheck=(async()=>{
+ try{
+   const r=await fetch('/api/chat',{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});
+   if(!r.ok)throw new Error('status unavailable');
+   const data=await r.json();
+   chatGPTReady=data.configured===true;
+ }catch(e){chatGPTReady=false}
+ setChatGPTStatus(chatGPTReady);
+})();
+const chatGPTStatusStyle=document.createElement('style');
+chatGPTStatusStyle.textContent='.ai-status.ai-status-off{color:#ffe2a8}.ai-status.ai-status-off:before{background:#efb347}';
+document.head.appendChild(chatGPTStatusStyle);
+function addSafeBotMessage(text){
+ const body=document.getElementById('chatbody'),bubble=document.createElement('div');
+ bubble.className='bubble bot';bubble.textContent=text;body.appendChild(bubble);
+ body.scrollTop=body.scrollHeight;
+}
+async function sendChat(){
+ const inp=document.getElementById('chatinput'),v=inp.value.trim();
+ if(!v||chatGPTSending)return;
+ await chatGPTStatusCheck;
+ if(!chatGPTReady){sendChatRuleBased();return}
+ if(v.length>1500){addSafeBotMessage('Tin nhắn hơi dài. Anh/chị vui lòng rút gọn còn tối đa 1.500 ký tự nhé.');return}
+ chatGPTSending=true;
+ const body=document.getElementById('chatbody');
+ document.querySelectorAll('#aiRecommendations').forEach(el=>el.innerHTML='');
+ const userBubble=document.createElement('div');
+ userBubble.className='bubble user';userBubble.textContent=v;body.appendChild(userBubble);
+ const loading=document.createElement('div');
+ loading.className='bubble bot';loading.textContent='Em đang kết nối ChatGPT để tư vấn…';body.appendChild(loading);
+ body.scrollTop=body.scrollHeight;inp.value='';
+ const button=document.querySelector('#ai .chatfoot button');
+ if(button)button.disabled=true;
+ try{
+   const messages=chatGPTHistory.concat([{role:'user',content:v}]).slice(-10);
+   const r=await fetch('/api/chat',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','Accept':'application/json'},
+     body:JSON.stringify({messages})
+   });
+   const data=await r.json().catch(()=>({}));
+   if(r.status===503&&data.code==='CHATGPT_NOT_CONFIGURED'){
+     chatGPTReady=false;setChatGPTStatus(false);
+     userBubble.remove();loading.remove();inp.value=v;
+     sendChatRuleBased();return;
+   }
+   if(!r.ok||typeof data.answer!=='string'){
+     loading.textContent=data.error||'ChatGPT chưa trả lời được lúc này. Anh/chị vui lòng thử lại sau hoặc gọi 081 709 3333 / 0842 035 888.';
+     return;
+   }
+   chatGPTHistory=messages.concat([{role:'assistant',content:data.answer}]).slice(-10);
+   loading.textContent=data.answer;
+   body.scrollTop=body.scrollHeight;
+ }catch(e){
+   loading.textContent='Em chưa kết nối được ChatGPT lúc này. Anh/chị vui lòng thử lại sau hoặc gọi 081 709 3333 / 0842 035 888.';
+ }finally{
+   chatGPTSending=false;
+   if(button)button.disabled=false;
+ }
+}
+function sendChatRuleBased(){
  let inp=document.getElementById('chatinput'),v=inp.value.trim();if(!v)return;
  let body=document.getElementById('chatbody'),safe=v.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
  body.innerHTML+='<div class="bubble user">'+safe+'</div>';
