@@ -1,0 +1,20 @@
+[
+  {
+    "id": "slm-pd65g-01",
+    "name": "Bộ sạc Salaman Gold Edition GS 65W",
+    "sku": "SLM-PD65G-01",
+    "cat": "Bộ sạc GaN",
+    "spec": "65W • GaNPro • 2 USB-C + 1 USB-A • PD3.0/QC/PPS",
+    "image": "https://cdn.hstatic.net/themes/200000954162/1001531314/14/gold_statement.webp?v=42",
+    "colors": [
+      {
+        "hex": "linear-gradient(135deg,#d4ad63 0 46%,#17191d 46% 100%)",
+        "name": "Vàng - đen"
+      }
+    ],
+    "details": "Bộ sạc 65W C - C dây dù tự cuộn, phiên bản đặc biệt với họa tiết vàng đen Hoa sen mang văn hóa và nét đẹp Á Đông\n\nCông suất tối đa cổng C1/C2: 65W\nCông suất khi sử dụng đồng thời: C1 + C2: 45W + 20W (65W)\nCông suất khi sử dụng đồng thời: C1 + C2 + USB: 40W +15W + 10W (65W)\nSố lượng cổng cắm: 3 (2 TypeC + 1 USBA)\nChuẩn sạc hỗ trợ: QC, PD, PPS\nTính năng bảo vệ: Bảo vệ an toàn 8 lớp (OVP, OCP, OTP, SCP, UVP, OLP, ESD Protection, Surge Protection)\nIC GaNPro chuyển đổi năng lượng cao hạn chế nóng máy điện thoại và nóng củ sạc",
+    "detailsNote": "",
+    "material": "",
+    "archived": false
+  }
+]

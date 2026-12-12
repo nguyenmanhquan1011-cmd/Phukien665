@@ -1,0 +1,118 @@
+import { randomUUID } from 'node:crypto'
+import { admin, login, safeEqual, sessionCookie, sessionToken, verifyOrigin } from '../../../lib/auth'
+import { authChallenge, mcp } from '../../../lib/mcp'
+import { StoreError } from '../../../lib/store'
+import { isReadOnlyPreview, store } from '../../../lib/runtime'
+import { importCsv, exportCsv } from '../../../lib/csv'
+import type { Kind, Role } from '../../../lib/model'
+
+export const dynamic = 'force-dynamic'
+type Context = { params: Promise<{ segments: string[] }> }
+const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
+  Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
+async function read(request: Request, max: number) {
+  if (!request.body) throw new StoreError('Thiếu nội dung.')
+  const stream = request.body.getReader()
+  const pieces = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await stream.read()
+    if (done) break
+    size += value.length
+    if (size > max) { await stream.cancel(); throw new StoreError('Dữ liệu vượt giới hạn tải lên.', 413) }
+    pieces.push(value)
+  }
+  return Buffer.concat(pieces)
+}
+async function body(request: Request) {
+  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new StoreError('Cần dữ liệu JSON.', 415)
+  const bytes = await read(request, 65536)
+  try {
+    const data = JSON.parse(bytes.toString('utf8'))
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error()
+    return data as Record<string, unknown>
+  } catch { throw new StoreError('Dữ liệu JSON không hợp lệ.') }
+}
+function format(bytes: Buffer) {
+  if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff && bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9) return 'image/jpeg'
+  if (bytes.length >= 33 && bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') return 'image/png'
+  if (bytes.length >= 20 && bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP') return 'image/webp'
+  throw new StoreError('Chỉ nhận ảnh JPEG, PNG hoặc WebP.', 415)
+}
+function failure(error: unknown, isMcp = false) {
+  if (error instanceof StoreError) {
+    const headers = isMcp && error.status === 401 ? { 'WWW-Authenticate': authChallenge() } : {}
+    return json({ message: error.message, lines: error.lines }, error.status, headers as Record<string, string>)
+  }
+  console.error(error instanceof Error ? error.name : 'RequestError')
+  return json({ message: 'Dịch vụ đang bận. Vui lòng thử lại.' }, 503)
+}
+export async function GET(request: Request, context: Context) {
+  const path = (await context.params).segments.join('/')
+  try {
+    if (path === 'mcp') return new Response(null, { status: 405, headers: { Allow: 'POST', 'WWW-Authenticate': authChallenge() } })
+    if (path.startsWith('media/')) {
+      const data = store()
+      const image = data.media(path.slice(6), data.actor(sessionToken(request.headers)))
+      if (!image) return json({ message: 'Không tìm thấy ảnh.' }, 404)
+      return new Response(new Uint8Array(image.bytes), { headers: {
+        'Content-Type': image.mime, 'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'; sandbox",
+      } })
+    }
+    if (path === 'products') return json(store().products().map(({ id, slug, title, sku, stock, price }) => ({ id, slug, title, sku, stock, price })))
+    if (path === 'admin/products.csv') return new Response(exportCsv(store(), admin(request)), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename=phu-kien-665.csv', 'Cache-Control': 'private, no-store' } })
+    if (path === 'admin/session') return json(admin(request))
+    return json({ message: 'Không tìm thấy.' }, 404)
+  } catch (error) { return failure(error) }
+}
+export async function POST(request: Request, context: Context) {
+  const path = (await context.params).segments.join('/')
+  try {
+    if (isReadOnlyPreview()) throw new StoreError('Bản xem trước dùng để duyệt giao diện và danh mục.', 405)
+    if (path === 'mcp') return await mcp(request, await body(request))
+    if (path === 'jobs/publish') {
+      const key = process.env.PK665_JOB_SECRET
+      if (!key || key.length < 24 || !safeEqual(request.headers.get('authorization') ?? '', 'Bearer ' + key)) throw new StoreError('Cần quyền tác vụ.', 401)
+      return json(store().runDue())
+    }
+    verifyOrigin(request)
+    if (path === 'admin/media') {
+      const actor = admin(request)
+      const kind = request.headers.get('x-pk665-kind') as Kind
+      const bytes = await read(request, 2 * 1024 * 1024)
+      return json({ url: store().upload(actor, kind, format(bytes), bytes) }, 201)
+    }
+    const input = await body(request)
+    if (path === 'login') {
+      const token = await login(input)
+      return json({ signedIn: Boolean(token) }, 200, token ? { 'Set-Cookie': sessionCookie(token) } : {})
+    }
+    const data = store()
+    if (path === 'checkout') return json(data.checkout(input), 201)
+    if (path === 'contact') return json(data.contact(input), 201)
+    if (path === 'logout') {
+      data.logout(sessionToken(request.headers))
+      return json({}, 200, { 'Set-Cookie': sessionCookie('') })
+    }
+    if (!path.startsWith('admin/')) return json({ message: 'Không tìm thấy.' }, 404)
+    const actor = admin(request)
+    const id = String(input.id ?? '')
+    const version = Number(input.version)
+    switch (path) {
+      case 'admin/import': return json(importCsv(data, actor, String(input.csv ?? ''), input.apply === true))
+      case 'admin/draft':
+        if (!input.content || typeof input.content !== 'object' || Array.isArray(input.content)) throw new StoreError('Thiếu nội dung.')
+        return json(data.save(actor, input.kind as Kind, input.content as Record<string, unknown>, id || undefined, version))
+      case 'admin/review': return json(data.review(actor, id, version, String(input.action), String(input.note ?? '')))
+      case 'admin/social': return json(data.manualSocial(actor, id, version))
+      case 'admin/stock': data.stock(actor, id, Number(input.before), Number(input.after)); break
+      case 'admin/order': data.updateOrder(actor, id, version, input); break
+      case 'admin/contact': data.updateContact(actor, id, version, input); break
+      case 'admin/settings': data.ownerSetting(actor, String(input.key), input.value); break
+      case 'admin/role': data.setRole(actor, id, input.role as Role | ''); break
+      case 'admin/revoke': data.revoke(actor, id); break
+      default: return json({ message: 'Không tìm thấy.' }, 404)
+    }
+    return json({ success: true, request: randomUUID() })
+  } catch (error) { return failure(error, path === 'mcp') }
+}

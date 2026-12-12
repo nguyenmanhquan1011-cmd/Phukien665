@@ -1,0 +1,96 @@
+import { timingSafeEqual } from 'node:crypto'
+import { digest, StoreError } from './store.ts'
+import { demo, resource, siteOrigin, store } from './runtime.ts'
+import type { Actor } from './model.ts'
+export const sessionName = 'pk665_session'
+export function safeEqual(left: string, right: string) {
+  return timingSafeEqual(Buffer.from(digest(left)), Buffer.from(digest(right)))
+}
+export function verifyOrigin(request: Request) {
+  const supplied = request.headers.get('origin')
+  const local = !process.env.PK665_ORIGIN && ['http://localhost:3000', 'http://127.0.0.1:3000'].includes(supplied ?? '')
+  if (supplied !== siteOrigin() && !local) throw new StoreError('Nguồn yêu cầu không hợp lệ.', 403)
+}
+export function sessionCookie(token: string) {
+  const secure = siteOrigin().startsWith('https:') ? '; Secure' : ''
+  return `${sessionName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${token ? 28800 : 0}${secure}`
+}
+export function sessionToken(headers: Headers) {
+  return headers.get('cookie')?.match(/(?:^|;\s*)pk665_session=([\w-]+)/)?.[1] ?? ''
+}
+export function admin(request: Request): Actor {
+  const actor = store().actor(sessionToken(request.headers))
+  if (!actor) throw new StoreError('Hãy đăng nhập quản trị.', 401)
+  return actor
+}
+export async function login(input: Record<string, unknown>) {
+  if (demo() && input.action === 'demo') {
+    const secret = process.env.PK665_DEMO_PASSWORD || ''
+    if (secret.length < 12) throw new StoreError('Chưa thiết lập mật khẩu thử nghiệm.', 503)
+    if (typeof input.password !== 'string' || !safeEqual(input.password, secret)) throw new StoreError('Mật khẩu thử nghiệm không đúng.', 401)
+    return store().session('local-owner')
+  }
+  const supabase = process.env.PK665_SUPABASE_URL
+  const key = process.env.PK665_SUPABASE_PUBLISHABLE_KEY
+  if (!supabase?.startsWith('https://') || !key) throw new StoreError('Chưa kết nối đăng nhập Supabase.', 503)
+  const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new StoreError('Email không hợp lệ.')
+  if (!['start', 'verify'].includes(String(input.action))) throw new StoreError('Thao tác đăng nhập không hợp lệ.')
+  const verify = input.action === 'verify'
+  if (verify && !/^\d{6,10}$/.test(String(input.code))) throw new StoreError('Mã email không hợp lệ.')
+  const response = await fetch(supabase.replace(/\/$/, '') + '/auth/v1/' + (verify ? 'verify' : 'otp'), {
+    method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, cache: 'no-store',
+    body: JSON.stringify(verify ? { email, token: input.code, type: 'email' } : { email, create_user: false }),
+    signal: AbortSignal.timeout(7000),
+  })
+  if (!verify) {
+    if (response.status === 429) throw new StoreError('Hãy đợi trước khi yêu cầu mã mới.', 429)
+    if (response.status >= 500) throw new StoreError('Dịch vụ đăng nhập đang bận.', 503)
+    return ''
+  }
+  if (!response.ok) throw new StoreError('Mã hết hạn hoặc không đúng.', 401)
+  const { user } = await response.json()
+  if (!user?.id || !user.email_confirmed_at || user.email?.toLowerCase() !== email) throw new StoreError('Chưa xác minh email.', 401)
+  return store().session(user.id)
+}
+export const mcpMetadata = () => ({
+  resource: resource(), authorization_servers: process.env.PK665_OAUTH_ISSUER ? [process.env.PK665_OAUTH_ISSUER] : [],
+  scopes_supported: ['store:read', 'store:drafts', 'store:operations'], bearer_methods_supported: ['header'], resource_name: 'Phụ Kiện 665',
+})
+export async function mcpActor(request: Request) {
+  const issuer = process.env.PK665_OAUTH_ISSUER
+  const endpoint = process.env.PK665_OAUTH_INTROSPECTION_URL
+  const introspectionUser = process.env.PK665_OAUTH_INTROSPECTION_CLIENT
+  const secret = process.env.PK665_OAUTH_INTROSPECTION_SECRET
+  if (!endpoint?.startsWith('https://') || !issuer?.startsWith('https://') || !introspectionUser || !secret) {
+    throw new StoreError('Chưa cấu hình OAuth cho MCP.', 503)
+  }
+  const token = request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9._~+/-]+=*)$/i)?.[1]
+  if (!token || token.length > 8000) throw new StoreError('Cần token OAuth.', 401)
+  const hash = digest(token)
+  if (store().revoked(hash)) throw new StoreError('Token đã bị thu hồi.', 401)
+  const encode = (value: string) => new URLSearchParams({ v: value }).toString().slice(2)
+  const credentials = Buffer.from(encode(introspectionUser) + ':' + encode(secret)).toString('base64')
+  const response = await fetch(endpoint, {
+    method: 'POST', headers: { Authorization: 'Basic ' + credentials, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ token, token_type_hint: 'access_token' }), redirect: 'error',
+    cache: 'no-store', signal: AbortSignal.timeout(7000),
+  })
+  if (!response.ok) throw new StoreError('Dịch vụ xác thực không khả dụng.', 503)
+  const info = await response.json()
+  const audiences = Array.isArray(info.aud) ? info.aud : [info.aud]
+  if (info.active !== true || info.iss !== issuer || !Number.isFinite(info.exp) || info.exp <= Date.now() / 1000 ||
+    (info.nbf && info.nbf > Date.now() / 1000) || !audiences.includes(resource()) || typeof info.sub !== 'string' ||
+    (info.token_type && String(info.token_type).toLowerCase() !== 'bearer')) {
+    throw new StoreError('Token không hợp lệ cho máy chủ này.', 401)
+  }
+  const id = process.env.PK665_OAUTH_OWNER_SUB && info.sub === process.env.PK665_OAUTH_OWNER_SUB
+    ? process.env.PK665_OWNER_ID ?? (demo() ? 'local-owner' : info.sub)
+    : info.sub
+  const role = store().role(id)
+  if (!role) throw new StoreError('Tài khoản chưa có vai trò.', 403)
+  const actor: Actor = { id, role, source: 'mcp' }
+  store().connection(actor, hash, String(info.client_id || '').slice(0, 200))
+  const scopes = new Set(typeof info.scope === 'string' ? info.scope.split(/\s+/) : [])
+  return { actor, scopes }
+}

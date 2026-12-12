@@ -1,0 +1,233 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { kindLabel, statusLabel } from '../lib/model'
+import type { Content, Kind, Version } from '../lib/model'
+import { post } from './shop-client'
+
+export function Login({ demo }: { demo: boolean }) {
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const router = useRouter()
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      const fields = Object.fromEntries(new FormData(event.currentTarget))
+      const value = await post('login', { ...fields, action: demo ? 'demo' : sent ? 'verify' : 'start' })
+      if (value.signedIn) router.refresh()
+      else setSent(true)
+    } catch (problem) { setError((problem as Error).message) } finally { setBusy(false) }
+  }
+  return <form className="panel form-grid" onSubmit={submit}>
+    <h1>Đăng nhập quản trị</h1>
+    {demo ? <label>Mật khẩu thử nghiệm<input name="password" required type="password" autoComplete="current-password" /></label> :
+      <><label>Email<input name="email" required type="email" autoComplete="email" /></label>{sent && <label>Mã gửi qua email<input name="code" required autoComplete="one-time-code" inputMode="numeric" /></label>}</>}
+    {error && <p role="alert" className="error">{error}</p>}
+    <button className="button primary" disabled={busy}>{busy ? 'Đang xử lý…' : demo || sent ? 'Đăng nhập' : 'Gửi mã đăng nhập'}</button>
+  </form>
+}
+
+export function AdminForm({ endpoint, fixed = {}, children, label, confirm }: {
+  endpoint: string; fixed?: Record<string, unknown>; children?: ReactNode; label: string; confirm?: string
+}) {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const router = useRouter()
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (confirm && !window.confirm(confirm)) return
+    setError('')
+    setMessage('')
+    setBusy(true)
+    try {
+      const form = new FormData(event.currentTarget)
+      const input: Record<string, unknown> = { ...Object.fromEntries(form), ...fixed }
+      if (input.confirm === 'on') input.confirm = true
+      if (form.has('value') && endpoint === 'admin/settings') input.value = JSON.parse(String(form.get('value')))
+      await post(endpoint, input)
+      setMessage('Đã cập nhật.')
+      if (endpoint === 'logout') router.push('/admin')
+      router.refresh()
+    } catch (problem) { setError(problem instanceof SyntaxError ? 'Cấu hình JSON không hợp lệ.' : (problem as Error).message) } finally { setBusy(false) }
+  }
+  return <form className="admin-form" onSubmit={submit}>{children}
+    <button className={'button ' + (endpoint === 'logout' ? 'secondary' : 'primary')} disabled={busy}>{busy ? 'Đang xử lý…' : label}</button>
+    {error && <p className="error" role="alert">{error}</p>}{message && <span role="status" className="saved">{message}</span>}
+  </form>
+}
+const initial: Content = { title: '', slug: '', body: '', image: '', category: '', sku: '', compatibility: '', family: '', variant: '', archived: false, summary: '', price: null, wholesale: null, seoTitle: '', seoDescription: '', canonical: '', target: 'web', scheduledAt: null }
+function editable(value: Version | undefined): Content {
+  if (!value) return initial
+  return Object.fromEntries(Object.keys(initial).map(key => [key, value[key as keyof Content]])) as Content
+}
+function asDate(value: string | null) {
+  if (!value) return ''
+  return new Date(Date.parse(value) + 7 * 3600_000).toISOString().slice(0, 16)
+}
+export function DraftEditor({ kind, current, source, owner, images, initialSlug }: {
+  kind: Kind; current?: Version; source?: Version; owner: boolean; images: string[]; initialSlug?: string
+}) {
+  const [payload, setPayload] = useState(() => current ? editable(source ?? current) : { ...initial, slug: initialSlug ?? '' })
+  const [latest, setLatest] = useState(current)
+  const [device, setDevice] = useState('desktop')
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [reviewNote, setReviewNote] = useState('')
+  const saved = useRef(JSON.stringify(editable(current)))
+  const router = useRouter()
+  const data = useRef({ payload, latest, router })
+  const pending = useRef(false)
+  data.current = { payload, latest, router }
+  const canAuto = Boolean(latest?.id && latest.status === 'draft' && !source)
+  async function save() {
+    if (pending.current) return
+    pending.current = true; setBusy(true); setError('')
+    const { payload, latest, router } = data.current
+    try {
+      const row = await post('admin/draft', { id: latest?.id, version: latest?.version, content: payload, kind }) as Version
+      setLatest(row)
+      saved.current = JSON.stringify(editable(row))
+      setPayload(value => value === payload ? editable(row) : value)
+      setMessage('Đã lưu nháp v' + row.version)
+      if (!latest?.id || source) router.replace('/admin/nhap/' + row.id)
+    } catch (problem) { setError((problem as Error).message); setMessage('') }
+    finally { pending.current = false; setBusy(false) }
+  }
+  useEffect(() => {
+    if (!canAuto || !payload.title || (kind === 'product' && (!payload.sku || !payload.category)) || JSON.stringify(payload) === saved.current) return
+    const timer = window.setTimeout(() => { void save() }, 1300)
+    return () => window.clearTimeout(timer)
+    // Save reads the latest form and version from the ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload, canAuto, kind])
+  const dirty = JSON.stringify(payload) !== saved.current
+  function field(key: keyof Content, label: string, options: { required?: boolean; type?: string } = {}) {
+    return <label>{label}<input type={options.type || 'text'} required={options.required} value={typeof payload[key] === 'boolean' ? '' : (payload[key] ?? '')}
+      onChange={event => {
+        const raw = event.target.value
+        const value = options.type === 'number' ? raw === '' ? null : Number(raw) : raw
+        setPayload(previous => ({ ...previous, [key]: value }))
+      }} min={options.type === 'number' ? 0 : undefined} /></label>
+  }
+  async function upload(file: File) {
+    setUploading(true); setError('')
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error('Ảnh vượt giới hạn 2 MB.')
+      const response = await fetch('/api/admin/media', { method: 'POST', headers: { 'X-PK665-Kind': kind }, body: file })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message)
+      setPayload(value => ({ ...value, image: result.url }))
+      setMessage('Đã tải ảnh. Ảnh xuất hiện công khai theo phiên bản đã duyệt.')
+    } catch (error) { setError((error as Error).message) } finally { setUploading(false) }
+  }
+  async function transition(action: string) {
+    if (!latest || dirty || pending.current) return
+    pending.current = true; setBusy(true); setError('')
+    try {
+      const row = await post(action === 'confirm-social' ? 'admin/social' : 'admin/review', { id: latest.id, version: latest.version, action, note: reviewNote }) as Version
+      setLatest(row)
+      setMessage(action === 'publish' && kind === 'social' ? 'Đã đưa vào hàng chờ đăng thủ công.' : statusLabel[row.status])
+      setReviewNote('')
+      router.refresh()
+    } catch (problem) { setError((problem as Error).message); setMessage('') }
+    finally { pending.current = false; setBusy(false) }
+  }
+  return <div className="edit-grid">
+    <div>
+      <form className="panel form-grid" onSubmit={event => { event.preventDefault(); void save() }}>
+        <div className="edit-status"><span className="tag">{latest ? statusLabel[latest.status] + ' · v' + latest.version : 'Nháp mới'}</span>{dirty && <small>Thay đổi chưa lưu</small>}</div>
+        {latest?.note && <p className="notice">{latest.note}</p>}
+        {source && <p className="notice">Đang khôi phục từ phiên bản {source.version}. Lưu để tạo bản nháp mới.</p>}
+        {field('title', 'Tiêu đề', { required: true })}
+        {field('slug', 'Slug')}
+        {kind === 'product' && <div className="form-pair">{field('sku', 'SKU', { required: true })}{field('category', 'Danh mục', { required: true })}{field('price', 'Giá lẻ (₫)', { type: 'number' })}{field('wholesale', 'Giá sỉ (₫)', { type: 'number' })}</div>}
+        {kind === 'product' && <>
+          {field('compatibility', 'Dòng máy và chuẩn tương thích')}
+          <div className="form-pair">{field('family', 'Mã nhóm biến thể')}{field('variant', 'Tên biến thể')}</div>
+          <label className="check"><input type="checkbox" checked={payload.archived} onChange={event => setPayload({ ...payload, archived: event.target.checked })} /> Ngừng bán khi phiên bản này được xuất bản</label>
+        </>}
+        {kind === 'social' && <label>Kênh đích<select value={payload.target} required onChange={event => setPayload({ ...payload, target: event.target.value })}><option value="web" disabled>Chọn kênh</option><option value="zalo">Zalo</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select></label>}
+        {field('summary', 'Mô tả ngắn')}
+        <label>{kind === 'menu' ? 'Đường dẫn nội bộ' : 'Nội dung'}<textarea rows={7} value={payload.body} onChange={event => setPayload({ ...payload, body: event.target.value })} /></label>
+        <label>Ảnh hoặc ảnh chia sẻ<input type="text" value={payload.image} list="image-library" onChange={event => setPayload({ ...payload, image: event.target.value })} /><datalist id="image-library">{images.map(url => <option key={url} value={url} />)}</datalist></label>
+        <label>Tải ảnh JPEG, PNG hoặc WebP<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={event => {
+          const file = event.target.files?.[0]
+          if (file) void upload(file)
+        }} /></label>
+        <details><summary>SEO và lịch xuất bản</summary><div className="form-grid details-form">
+          {field('seoTitle', 'Tiêu đề SEO')}{field('seoDescription', 'Mô tả SEO')}{field('canonical', 'Canonical (HTTPS)')}
+          <label>Lịch xuất bản (giờ Việt Nam)<input type="datetime-local" value={asDate(payload.scheduledAt)} onChange={event => setPayload({ ...payload, scheduledAt: event.target.value ? event.target.value + ':00+07:00' : null })} /></label>
+          {kind === 'seo' && <p className="muted">Dùng slug giống trang hoặc sản phẩm cần thay metadata.</p>}
+        </div></details>
+        {error && <p className="error" role="alert">{error}</p>}{message && <p className="saved" role="status">{message}</p>}
+        <button className="button primary" disabled={busy || uploading || (!dirty && Boolean(latest))}>{busy ? 'Đang xử lý…' : 'Lưu bản nháp'}</button>
+      </form>
+      {latest && !source && <div className="panel workflow">
+        <h2>Quy trình duyệt</h2>
+        {dirty && <p>Lưu các thay đổi trước khi chuyển trạng thái.</p>}
+        {latest.status === 'draft' && <button className="button primary" disabled={busy || dirty} onClick={() => void transition('submit')}>Gửi chủ cửa hàng duyệt</button>}
+        {latest.status === 'pending' && owner && <>
+          <label>Ghi chú cho người soạn<textarea rows={2} value={reviewNote} onChange={event => setReviewNote(event.target.value)} /></label>
+          <div className="actions"><button className="button primary" disabled={busy || dirty} onClick={() => void transition('approve')}>Duyệt phiên bản {latest.version}</button><button className="button secondary" disabled={busy || dirty || !reviewNote.trim()} onClick={() => void transition('changes')}>Yêu cầu sửa</button></div>
+        </>}
+        {latest.status === 'approved' && owner && <div className="actions">
+          <button className="button primary" disabled={busy || dirty} onClick={() => void transition('publish')}>{kind === 'social' ? 'Đưa vào hàng chờ đăng' : 'Xuất bản phiên bản ' + latest.version}</button>
+          {kind === 'social' && <button className="button secondary" disabled={busy || dirty} onClick={() => {
+            if (window.confirm('Bạn đã đăng đúng nội dung và đúng kênh?')) void transition('confirm-social')
+          }}>Xác nhận đã đăng thủ công</button>}
+        </div>}
+        {latest.status === 'approved' && latest.scheduledAt && <p>Lịch đã duyệt: {new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(latest.scheduledAt))}</p>}
+        {latest.status === 'pending' && !owner && <p>Đang chờ chủ cửa hàng.</p>}
+        {latest.status === 'changes' && <p>Chỉnh nội dung và lưu một phiên bản mới để gửi lại.</p>}
+        {latest.status === 'published' && <p>Phiên bản đã được xuất bản.</p>}
+      </div>}
+    </div>
+    <aside className="panel preview"><div className="section-head"><h2>Xem trước</h2><div className="actions">
+      {['desktop', 'mobile'].map(mode => <button className="button secondary" aria-pressed={device === mode} onClick={() => setDevice(mode)} key={mode}>{mode === 'desktop' ? 'Desktop' : 'Điện thoại'}</button>)}
+    </div></div><div className={'preview-frame ' + device}>
+      {payload.image && !payload.image.startsWith('//') && /^(\/|https:\/\/)/.test(payload.image) && <img src={payload.image} alt="" width="560" height="315" />}
+      <small>{kindLabel[kind]}{kind === 'social' ? ' · ' + payload.target : ''}</small><h3>{payload.title || 'Tiêu đề'}</h3><p>{payload.summary}</p><p className="prose">{payload.body}</p>
+    </div></aside>
+  </div>
+}
+
+export function CsvImport() {
+  const [csv, setCsv] = useState('')
+  const [rows, setRows] = useState<{ row: number; sku: string; status: string; error: string }[]>([])
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [ready, setReady] = useState(false)
+  const router = useRouter()
+  async function run(apply: boolean) {
+    setBusy(true); setError(''); setMessage('')
+    try {
+      const result = await post('admin/import', { csv, apply }) as typeof rows
+      setRows(result)
+      setReady(!apply && result.length > 0 && result.every(row => !row.error))
+      if (apply) { setMessage('Đã xử lý ' + result.length + ' dòng. Sản phẩm thay đổi được lưu nháp.'); router.refresh() }
+    } catch (problem) { setError((problem as Error).message) } finally { setBusy(false) }
+  }
+  const labels: Record<string, string> = { new: 'Tạo nháp', update: 'Cập nhật SKU', unchanged: 'Giống bản hiện tại', saved: 'Đã lưu nháp' }
+  return <div className="panel form-grid"><h2>Nhập CSV theo SKU</h2>
+    <p>Các cột bắt buộc gồm <code>sku</code>, <code>title</code> và <code>category</code>. Tối đa 100 dòng mỗi lần.</p>
+    <label>Tệp CSV<input type="file" accept=".csv,text/csv" onChange={async event => {
+      const file = event.target.files?.[0]
+      if (!file) return
+      setRows([]); setReady(false); setError('')
+      if (file.size > 59000) { setCsv(''); setError('Tệp vượt quá 59 KB.'); return }
+      setCsv(await file.text())
+    }} /></label>
+    <div className="actions"><button className="button secondary" disabled={!csv || busy} onClick={() => void run(false)}>Xem trước</button><button className="button primary" disabled={!ready || busy} onClick={() => void run(true)}>Lưu các bản nháp</button><a className="button secondary" href="/api/admin/products.csv">Xuất CSV</a></div>
+    {error && <p className="error" role="alert">{error}</p>}{message && <p role="status">{message}</p>}
+    {rows.length > 0 && <div className="scroll-table"><table><thead><tr><th>Dòng</th><th>SKU</th><th>Kết quả</th></tr></thead><tbody>{rows.map(row => <tr key={row.row}><td>{row.row}</td><td>{row.sku}</td><td className={row.error ? 'error' : ''}>{row.error || labels[row.status]}</td></tr>)}</tbody></table></div>}
+  </div>
+}
