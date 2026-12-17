@@ -55,7 +55,7 @@ export async function login(input: Record<string, unknown>) {
 }
 export const mcpMetadata = () => ({
   resource: resource(), authorization_servers: process.env.PK665_OAUTH_ISSUER ? [process.env.PK665_OAUTH_ISSUER] : [],
-  scopes_supported: ['store:read', 'store:drafts', 'store:operations'], bearer_methods_supported: ['header'], resource_name: 'Phụ Kiện 665',
+  scopes_supported: ['store:read', 'store:drafts', 'store:operations', 'store:messages'], bearer_methods_supported: ['header'], resource_name: 'Phụ Kiện 665',
 })
 export async function mcpActor(request: Request) {
   const issuer = process.env.PK665_OAUTH_ISSUER

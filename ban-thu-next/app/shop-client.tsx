@@ -48,6 +48,23 @@ export function CartNav() {
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
   return <Link className="cart-nav" href="/gio-hang"><span aria-hidden="true">◫</span> Giỏ hàng <b>{count}</b></Link>
 }
+export function ContactTicker({ address, hotline }: { address: string; hotline: string }) {
+  const [paused, setPaused] = useState(false)
+  const hotlineParts = hotline.split(/(\b0(?:[ .]?\d){9}\b)/g)
+  return <div className={'contact-ticker' + (paused ? ' paused' : '')}>
+    <button className="ticker-toggle" type="button" aria-label={paused ? 'Cho thanh thông tin chạy tiếp' : 'Tạm dừng thanh thông tin'} onClick={() => setPaused(value => !value)}>
+      <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+    </button>
+    <div className="ticker-window"><div className="ticker-track">
+      {[false, true].map(copy => <div className="ticker-entry" key={String(copy)} aria-hidden={copy || undefined}>
+        <span>{address}</span>{hotline && <>
+          <span aria-hidden="true" className="ticker-dot">·</span>
+          <span>{hotlineParts.map((part, index) => index % 2 === 0 ? part : <a key={index} tabIndex={copy ? -1 : undefined} href={'tel:' + part.replace(/\D/g, '')}>{part}</a>)}</span>
+        </>}
+      </div>)}
+    </div></div>
+  </div>
+}
 export function AddToCart({ product }: { product: Pick<Product, 'id' | 'sku' | 'slug' | 'title' | 'price' | 'stock'> }) {
   const [message, setMessage] = useState('')
   if (product.price === null) return <Link className="button primary" href="/lien-he">Hỏi giá sản phẩm</Link>

@@ -1,10 +1,12 @@
-export const kinds = ['product', 'article', 'page', 'banner', 'menu', 'seo', 'social', 'response'] as const
+export const kinds = ['product', 'article', 'page', 'banner', 'menu', 'seo', 'social', 'response', 'shipping'] as const
 export type Kind = typeof kinds[number]
+export const contactBarSlug = 'thanh-thong-tin'
+export const isOfferBanner = (slug: string) => slug !== 'trang-chu' && slug !== contactBarSlug
 export const roles = ['owner', 'editor', 'sales', 'shipping', 'support'] as const
 export type Role = typeof roles[number]
 export type Actor = { id: string; role: Role; source: 'web' | 'mcp' }
 export type Content = {
-  title: string; slug: string; body: string; image: string; category: string; sku: string;
+  title: string; slug: string; body: string; image: string; mobileImage: string; category: string; sku: string;
   compatibility: string; family: string; variant: string; archived: boolean; summary: string; price: number | null; wholesale: number | null;
   seoTitle: string; seoDescription: string; canonical: string; target: string; scheduledAt: string | null;
 }
@@ -14,7 +16,7 @@ export type Version = Content & {
 }
 export const kindLabel: Record<Kind, string> = {
   product: 'Sản phẩm', article: 'Bài viết', page: 'Trang', banner: 'Banner',
-  menu: 'Menu', seo: 'SEO', social: 'Mạng xã hội', response: 'Phản hồi',
+  menu: 'Menu', seo: 'SEO', social: 'Mạng xã hội', response: 'Phản hồi', shipping: 'Phí giao hàng',
 }
 export const statusLabel: Record<Version['status'], string> = {
   draft: 'Nháp', pending: 'Chờ chủ cửa hàng duyệt', approved: 'Đã duyệt',

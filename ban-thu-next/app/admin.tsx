@@ -4,12 +4,12 @@ import { notFound } from 'next/navigation'
 import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { sessionName } from '../lib/auth'
-import { kindLabel, kindRights, money, normalize, orderLabel, roleLabel, statusLabel, transitions } from '../lib/model'
+import { contactBarSlug, kindLabel, kindRights, money, normalize, orderLabel, roleLabel, statusLabel, transitions } from '../lib/model'
 import type { Actor, Kind, Version } from '../lib/model'
 import { demo, resource, store } from '../lib/runtime'
 import { StoreError } from '../lib/store'
 import { AdminForm, CsvImport, DraftEditor, Login } from './admin-client'
-import { Brand, param } from './shop'
+import { Brand, Home, ShopFrame, param } from './shop'
 import type { Query } from './shop'
 
 const groups: { path: string; label: string; icon: string; kinds: Kind[] }[] = [
@@ -20,7 +20,7 @@ const groups: { path: string; label: string; icon: string; kinds: Kind[] }[] = [
 ]
 const revisionFields = [
   ['title', 'Tiêu đề'], ['slug', 'Đường dẫn'], ['body', 'Nội dung'],
-  ['summary', 'Tóm tắt'], ['image', 'Ảnh'], ['category', 'Danh mục'],
+  ['summary', 'Tóm tắt'], ['image', 'Ảnh'], ['mobileImage', 'Ảnh điện thoại'], ['category', 'Danh mục'],
   ['sku', 'SKU'], ['compatibility', 'Tương thích'], ['family', 'Nhóm biến thể'],
   ['variant', 'Biến thể'], ['archived', 'Ngừng bán'], ['price', 'Giá lẻ'], ['wholesale', 'Giá sỉ'],
   ['seoTitle', 'Tiêu đề SEO'], ['seoDescription', 'Mô tả SEO'], ['canonical', 'Canonical'],
@@ -32,6 +32,7 @@ const paymentNext: Record<string, string[]> = { unpaid: ['collected'], collected
 const shipmentLabels: Record<string, string> = { unassigned: 'Chưa có vận đơn', prepared: 'Đã nhập vận đơn', in_transit: 'Đang giao', delivered: 'Đã giao', cancelled: 'Đã hủy', returned: 'Đã hoàn' }
 const contactLabels: Record<string, string> = { open: 'Mới', working: 'Đang xử lý', closed: 'Đã đóng' }
 const inRole = (actor: Actor, ...roles: Actor['role'][]) => roles.includes(actor.role)
+const homePreviewSlugs = ['trang-chu', 'uu-dai-trang-chu', contactBarSlug]
 
 export async function Admin({ path, query }: { path: string[]; query: Query }) {
   const [section = '', id] = path
@@ -39,6 +40,16 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
   const data = store()
   const actor = data.actor((await cookies()).get(sessionName)?.value ?? '')
   if (!actor) return <div className="admin-login"><div><Brand /><main id="main"><Login demo={demo()} /></main><Link href="/">← Về cửa hàng</Link></div></div>
+
+  if (section === 'xem-truoc' && id) {
+    const draft = draftHistory(data, actor, id).find(row => row.version === Number(param(query, 'v')))
+    if (!draft || draft.kind !== 'banner' || !homePreviewSlugs.includes(draft.slug)) notFound()
+    const contact = draft.slug === contactBarSlug ? draft : undefined
+    const hero = contact ? data.drafts(actor).find(row => row.kind === 'banner' && row.slug === 'trang-chu' && row.status === 'approved') : draft
+    return <><div className="preview-bar"><div className="wrap"><strong>{contact ? 'Xem trước thanh thông tin' : 'Xem trước trang chủ'} · v{draft.version} · {statusLabel[draft.status]}</strong>
+      <Link className="button secondary" href={'/admin/nhap/' + id + '?v=' + draft.version}>← Về phiên bản</Link></div></div>
+      <ShopFrame contactPreview={contact}><Home preview={hero} /></ShopFrame></>
+  }
 
   const maySeeOrders = inRole(actor, 'owner', 'sales', 'shipping', 'support')
   const maySeeShipping = inRole(actor, 'owner', 'sales', 'shipping')
@@ -90,7 +101,10 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     body = <>
       {!!kinds.length && <><div className="section-head admin-tools"><form className="inline-form"><label className="sr-only" htmlFor="draft-query">Tìm nội dung</label><input id="draft-query" name="q" placeholder="Tìm tiêu đề hoặc SKU" defaultValue={q} />
         <select name="trang-thai" aria-label="Trạng thái duyệt" defaultValue={status}><option value="">Mọi trạng thái</option>{Object.entries(statusLabel).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select><button className="button secondary">Lọc</button></form>
-        <div className="actions">{kinds.map(kind => <Link key={kind} className="button primary" href={'/admin/nhap/moi?loai=' + kind}>+ {kindLabel[kind]}</Link>)}</div></div>
+        <div className="actions">{section === 'noi-dung' && <>
+          {!drafts.some(row => row.kind === 'banner' && row.slug === 'trang-chu') && <Link className="button secondary" href="/admin/nhap/moi?loai=banner&slug=trang-chu">Soạn banner trang chủ</Link>}
+          {!drafts.some(row => row.kind === 'banner' && row.slug === contactBarSlug) && <Link className="button secondary" href={'/admin/nhap/moi?loai=banner&slug=' + contactBarSlug}>Soạn thanh thông tin</Link>}
+        </>}{kinds.map(kind => <Link key={kind} className="button primary" href={'/admin/nhap/moi?loai=' + kind}>+ {kindLabel[kind]}</Link>)}</div></div>
         <DraftList rows={rows} />{section === 'san-pham' && <details className="panel"><summary>Nhập và xuất CSV</summary><CsvImport /></details>}</>}
       {section === 'san-pham' && <section id="ton-kho"><h2>Tồn kho đang bán</h2>{products.length ? <div className="panel table-shell"><table><thead><tr><th>Sản phẩm</th><th>SKU</th><th>Tồn</th>{inRole(actor, 'owner', 'shipping') && <th>Điều chỉnh</th>}</tr></thead><tbody>{products.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.sku}</td><td>{item.stock}</td>{inRole(actor, 'owner', 'shipping') && <td><AdminForm key={item.stock} endpoint="admin/stock" fixed={{ id: item.id, before: item.stock }} label="Cập nhật" confirm={'Xác nhận thay đổi tồn của ' + item.sku + '?'}><input name="after" type="number" min="0" max="1000000" aria-label={'Tồn mới ' + item.sku} defaultValue={item.stock} required /></AdminForm></td>}</tr>)}</tbody></table></div> : <Empty>Chưa có sản phẩm được xuất bản.</Empty>}</section>}
       {section === 'seo' && <section><h2>Trang thiếu mô tả SEO</h2>{seoMissing.length ? <ul className="panel audit-list">{seoMissing.map(item => <li key={item.id}>{item.title} · <Link href={'/admin/nhap/moi?loai=seo&slug=' + encodeURIComponent(item.slug)}>Soạn SEO</Link></li>)}</ul> : <Empty>Không có trang công khai thiếu mô tả SEO.</Empty>}</section>}
@@ -100,17 +114,15 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
   } else if (section === 'nhap' && id) {
     const kind = param(query, 'loai') as Kind
     let history: Version[] = []
-    if (id !== 'moi') {
-      try { history = data.history(actor, id) }
-      catch (error) { if (error instanceof StoreError && [403, 404].includes(error.status)) notFound(); throw error }
-    } else if (!allowedKinds.includes(kind)) notFound()
+    if (id !== 'moi') history = draftHistory(data, actor, id)
+    else if (!allowedKinds.includes(kind)) notFound()
     const current = history[0]
     const resolvedKind = current?.kind ?? kind
     const chosen = param(query, 'v')
     const selected = chosen ? history.find(item => item.version === Number(chosen)) : undefined
     if (chosen && !selected) notFound()
     const past = selected?.version === current?.version ? undefined : selected
-    currentNav = groups.find(item => item.kinds.includes(resolvedKind))?.path ?? 'noi-dung'
+    currentNav = resolvedKind === 'shipping' ? 'van-chuyen' : groups.find(item => item.kinds.includes(resolvedKind))?.path ?? 'noi-dung'
     title = current?.title ?? 'Tạo ' + kindLabel[resolvedKind].toLowerCase()
     const images = [...data.mediaFor(actor, resolvedKind), ...readdirSync(resolve('public/media'))
       .filter(file => /\.(?:jpe?g|png|webp|avif)$/i.test(file)).map(file => '/media/' + file)]
@@ -118,12 +130,14 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     const candidate = past ?? current
     const difference = publicVersion && candidate && publicVersion.version !== (past ?? current)?.version
       ? revisionFields.filter(([key]) => publicVersion[key] !== candidate[key]) : []
-    body = <><Link className="text-link" href={'/admin/' + currentNav}>← {groups.find(item => item.path === currentNav)?.label}</Link>
+    body = <><Link className="text-link" href={'/admin/' + currentNav}>← {nav.find(item => item.path === currentNav)?.label}</Link>
+      {candidate?.kind === 'banner' && homePreviewSlugs.includes(candidate.slug) && <div><Link className="button secondary" prefetch={false} href={'/admin/xem-truoc/' + id + '?v=' + candidate.version}>Xem trên trang chủ ↗</Link></div>}
       {difference.length > 0 && <details className="panel" open><summary>Thay đổi từ phiên bản đã xuất bản v{publicVersion?.version}</summary><div className="table-shell">
         <table><thead><tr><th>Trường</th><th>Đang công khai</th><th>Phiên bản xem trước</th></tr></thead><tbody>{difference.map(([key, label]) =>
           <tr key={key}><th>{label}</th><td>{String(publicVersion?.[key] ?? '—')}</td><td>{String(candidate?.[key] ?? '—')}</td></tr>
         )}</tbody></table></div></details>}
-      <DraftEditor key={id + ':' + (past?.version ?? 'current')} kind={resolvedKind} current={current} source={past} owner={owner} images={images} initialSlug={param(query, 'slug')} />
+      <DraftEditor key={id + ':' + (past?.version ?? 'current')} kind={resolvedKind} current={current} source={past} owner={owner} images={images} initialSlug={param(query, 'slug')}
+        initialFees={resolvedKind === 'shipping' ? JSON.stringify(data.areas(), null, 2) : undefined} />
       {history.length > 0 && <section><h2>Lịch sử phiên bản</h2><div className="panel table-shell"><table><thead><tr><th>Phiên bản</th><th>Trạng thái</th><th>Người duyệt</th><th>Cập nhật</th></tr></thead><tbody>{history.map(row => <tr key={row.version}><td><Link href={'/admin/nhap/' + id + '?v=' + row.version}>v{row.version} · {row.title}</Link></td><td>{statusLabel[row.status]}</td><td>{row.approved_by ?? '—'}</td><td>{date(row.updated_at)}</td></tr>)}</tbody></table></div></section>}
     </>
   } else if ((section === 'don-hang' && maySeeOrders) || (section === 'van-chuyen' && maySeeShipping)) {
@@ -152,13 +166,21 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
       const rows = data.orders(actor, q).filter(row => !status || row.status === status)
       body = <><form className="inline-form admin-tools"><input name="q" defaultValue={q} placeholder="Nhập mã đơn" aria-label="Mã đơn" /><select name="trang-thai" defaultValue={status} aria-label="Trạng thái đơn"><option value="">Mọi trạng thái</option>{Object.entries(orderLabel).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><button className="button secondary">Lọc</button></form><OrderList rows={rows} />
         {section === 'van-chuyen' && <section><h2>Khu vực và phí giao</h2><div className="panel table-shell"><table><thead><tr><th>Khu vực</th><th>Phí</th></tr></thead><tbody>{Object.entries(data.areas()).map(([area, fee]) => <tr key={area}><td>{area}</td><td>{money(fee)}</td></tr>)}</tbody></table></div>
-        {owner && <Setting name="areas" value={data.areas()} label="Lưu phí giao" />}</section>}</>
+        {owner && (() => {
+          const draft = drafts.find(item => item.kind === 'shipping')
+          return <p><Link className="button secondary" href={draft ? '/admin/nhap/' + draft.id : '/admin/nhap/moi?loai=shipping'}>{draft ? 'Mở phiên bản phí giao' : 'Soạn phí giao hàng'}</Link></p>
+        })()}</section>}</>
     }
   } else if (section === 'khach-hang' && !id && maySeeContacts) {
     const q = param(query, 'q') ?? ''
     const status = param(query, 'trang-thai') ?? ''
     const rows = data.contacts(actor).filter(row => (!status || row.status === status) && normalize(row.name + ' ' + row.phone + ' ' + row.tags).includes(normalize(q)))
+    const customers = data.recentCustomers(actor, q)
     body = <><form className="inline-form admin-tools"><input name="q" placeholder="Tìm tên, số điện thoại hoặc thẻ" aria-label="Tìm liên hệ" defaultValue={q} /><select aria-label="Trạng thái liên hệ" name="trang-thai" defaultValue={status}><option value="">Mọi trạng thái</option>{Object.entries(contactLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><button className="button secondary">Lọc</button></form>
+      <section><h2>Khách mua gần đây</h2>{customers.length ? <div className="panel table-shell"><table><thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Đơn hàng gần đây</th></tr></thead><tbody>
+        {customers.map(customer => <tr key={customer.phone}><td>{customer.name}</td><td>{customer.phone}</td><td><div className="customer-orders">{customer.orders.map(order => <Link key={order.id} href={'/admin/don-hang/' + order.id}>{order.id} · {orderLabel[order.status]}</Link>)}</div></td></tr>)}
+      </tbody></table></div> : <Empty>Chưa có khách mua khớp tìm kiếm.</Empty>}</section>
+      <h2>Yêu cầu tư vấn và báo giá</h2>
       {rows.length ? <div className="admin-columns">{rows.map(row => <article className="panel" key={row.id}><span className="tag">{row.kind === 'wholesale' ? 'Báo giá sỉ' : 'Tư vấn'}</span><h2>{row.name}</h2><p>{row.phone} · {date(row.created_at)}</p><p className="prose">{row.message}</p>
         {data.relatedOrders(actor, row).map(order => <p key={order.id}><Link className="text-link" href={'/admin/don-hang/' + order.id}>{order.id} · {orderLabel[order.status]}</Link></p>)}
         {kindRights[actor.role].includes('response') && <Link className="text-link" href={'/admin/nhap/moi?loai=response&slug=phan-hoi-' + row.id}>Soạn phản hồi</Link>}
@@ -180,6 +202,14 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
 
   return <div className="admin-shell"><aside className="admin-sidebar"><Brand /><nav aria-label="Điều hướng quản trị">{nav.map(item => <Link key={item.path} href={'/admin' + (item.path ? '/' + item.path : '')} aria-current={currentNav === item.path ? 'page' : undefined}><span aria-hidden="true">{item.icon}</span>{item.label}</Link>)}</nav><Link className="admin-store-link" href="/">↗ Xem cửa hàng</Link></aside>
     <main className="admin-main" id="main"><header className="admin-header"><div><span>{roleLabel[actor.role]}</span><h1>{title}</h1></div><AdminForm endpoint="logout" label="Đăng xuất" /></header><div className="admin-body">{body}</div></main></div>
+}
+
+function draftHistory(data: ReturnType<typeof store>, actor: Actor, id: string) {
+  try { return data.history(actor, id) }
+  catch (error) {
+    if (error instanceof StoreError && [403, 404].includes(error.status)) notFound()
+    throw error
+  }
 }
 
 function Empty({ children }: { children: React.ReactNode }) {

@@ -1,3 +1,4 @@
+import previewBanners from '../data/approved-preview.json' with { type: 'json' }
 import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
@@ -33,6 +34,7 @@ const localPhotos: Record<string, string> = {
 const demoPrice = [399000, 289000, 319000, 549000, 189000, 459000, 159000, 369000, 279000]
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const text = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
+const customerPhone = (value: string) => value.replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0')
 function asset(value: unknown) {
   const url = text(value, 500)
   if (!url || /^\/(?!\/)[\w/.-]+$/.test(url)) return url
@@ -45,9 +47,19 @@ function amount(value: unknown) {
   if (!Number.isSafeInteger(result) || result < 0 || result > 100_000_000) throw new StoreError('Giá phải là số nguyên từ 0 đến 100.000.000 ₫.')
   return result
 }
+function shippingFees(body: string): Record<string, number> {
+  let value: unknown
+  try { value = JSON.parse(body) } catch { throw new StoreError('Phí giao hàng cần dùng cú pháp JSON.') }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new StoreError('Cần cấu hình khu vực và phí giao.')
+  const entries = Object.entries(value)
+  if (entries.length > 50 || entries.some(([name, fee]) => !name.trim() || name.length > 100 || !Number.isSafeInteger(fee) || fee < 0 || fee > 1_000_000)) {
+    throw new StoreError('Khu vực hoặc phí giao không hợp lệ.')
+  }
+  return Object.fromEntries(entries)
+}
 function clean(kind: Kind, value: Record<string, unknown>): Content {
   const title = text(value.title, 180)
-  const slug = text(value.slug, 130) || slugify(title)
+  const slug = kind === 'shipping' ? 'phi-giao-hang' : text(value.slug, 130) || slugify(title)
   if (!title || !slugPattern.test(slug)) throw new StoreError('Cần có tiêu đề và slug hợp lệ.')
   const category = text(value.category, 100)
   const sku = text(value.sku, 80).toUpperCase()
@@ -58,9 +70,12 @@ function clean(kind: Kind, value: Record<string, unknown>): Content {
   if (schedule && !Number.isFinite(Date.parse(schedule))) throw new StoreError('Lịch xuất bản không hợp lệ.')
   const canonical = text(value.canonical, 500)
   if (canonical && !/^https:\/\/[^\s/]+.*/i.test(canonical)) throw new StoreError('Canonical phải dùng URL HTTPS.')
+  const body = text(value.body, 12000)
+  if (kind === 'shipping') shippingFees(body)
   return {
     title, slug, category, sku, target, scheduledAt: schedule ? new Date(schedule).toISOString() : null,
-    body: text(value.body, 12000), image: asset(value.image),
+    body, image: kind === 'shipping' ? '' : asset(value.image),
+    mobileImage: kind === 'banner' && slug === 'trang-chu' ? asset(value.mobileImage) : '',
     family: kind === 'product' ? slugify(text(value.family, 120)) : '',
     variant: kind === 'product' ? text(value.variant, 120) : '',
     archived: kind === 'product' && value.archived === true,
@@ -72,7 +87,7 @@ function clean(kind: Kind, value: Record<string, unknown>): Content {
 }
 function decode(row: RevisionRow): Version {
   const { data, ...meta } = row
-  return { family: '', variant: '', archived: false, ...JSON.parse(data), ...meta }
+  return { family: '', variant: '', archived: false, mobileImage: '', ...JSON.parse(data), ...meta }
 }
 
 export class Store {
@@ -170,6 +185,7 @@ export class Store {
     return decode(row)
   }
   publicItems(kind: Kind): Version[] {
+    if (kind === 'banner' && isReadOnlyPreview()) return previewBanners as Version[]
     return (this.db.prepare('SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version WHERE i.kind=? ORDER BY i.rowid').all(kind) as RevisionRow[]).map(decode)
   }
   redirectFor(kind: Kind, slug: string) {
@@ -204,7 +220,8 @@ export class Store {
   includesAsset(url: string) {
     return Boolean(this.db.prepare(`SELECT 1 FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
       WHERE i.kind NOT IN ('response','social') AND COALESCE(json_extract(v.data,'$.archived'),0)=0
-      AND json_extract(v.data,'$.image')=? LIMIT 1`).get(url))
+      AND (json_extract(v.data,'$.image')=? OR (i.kind='banner' AND json_extract(v.data,'$.slug')='trang-chu'
+        AND COALESCE(json_extract(v.data,'$.image'),'')<>'' AND json_extract(v.data,'$.mobileImage')=?)) LIMIT 1`).get(url, url))
   }
   products(includeArchived = false): Product[] {
     return (this.db.prepare(`SELECT i.kind,v.*,COALESCE(inv.stock,0) stock FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
@@ -230,6 +247,9 @@ export class Store {
     return this.transaction(() => {
       const item = id || randomUUID()
       const previous = id ? this.revision(id) : null
+      if (kind === 'shipping' && !previous && this.db.prepare("SELECT 1 FROM items WHERE kind='shipping'").get()) {
+        throw new StoreError('Hãy mở phiên bản phí giao hàng hiện có để chỉnh sửa.', 409)
+      }
       if (previous && (previous.kind !== kind || previous.version !== expected)) throw new StoreError('Phiên bản đã thay đổi. Tải lại trước khi lưu.', 409)
       if (kind === 'product') {
         const existing = this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(data.sku)
@@ -331,6 +351,8 @@ export class Store {
     })
   }
   areas(): Record<string, number> {
+    const published = this.publicItems('shipping')[0]
+    if (published) return shippingFees(published.body)
     const row = this.db.prepare("SELECT value FROM settings WHERE key='areas'").get()
     if (row) return JSON.parse(String(row.value))
     return process.env.PK665_DEMO === '1' ? { 'Nội thành (thử nghiệm)': 25000, 'Ngoại thành (thử nghiệm)': 35000 } : {}
@@ -338,11 +360,7 @@ export class Store {
   ownerSetting(actor: Actor, key: string, input: unknown) {
     this.require(actor, ['owner'])
     if (actor.source !== 'web') throw new StoreError('Cấu hình yêu cầu quản trị web.', 403)
-    if (key === 'areas') {
-      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new StoreError('Cần ít nhất một khu vực.')
-      const entries = Object.entries(input)
-      if (!entries.length || entries.length > 50 || entries.some(([name, fee]) => !name.trim() || name.length > 100 || !Number.isSafeInteger(fee) || fee < 0 || fee > 1000000)) throw new StoreError('Khu vực hoặc phí không hợp lệ.')
-    } else if (key === 'channels') {
+    if (key === 'channels') {
       if (!input || typeof input !== 'object' || Array.isArray(input)) throw new StoreError('Cấu hình kênh không hợp lệ.')
       for (const [name, url] of Object.entries(input)) {
         if (!['zalo', 'facebook', 'instagram', 'tiktok'].includes(name) || typeof url !== 'string' || !url.startsWith('https://')) throw new StoreError('Kênh phải dùng liên kết HTTPS.')
@@ -459,15 +477,33 @@ export class Store {
   }
   contacts(actor: Actor): Contact[] {
     this.require(actor, ['owner', 'support', 'sales'])
-    const all = this.db.prepare('SELECT * FROM contacts ORDER BY created_at DESC LIMIT 100').all() as Contact[]
-    return actor.role === 'sales' ? all.filter(row => row.kind === 'wholesale') : all
+    return this.db.prepare(`SELECT * FROM contacts WHERE (? = 0 OR kind = 'wholesale')
+      ORDER BY created_at DESC, id DESC LIMIT 100`).all(Number(actor.role === 'sales')) as Contact[]
+  }
+  contactById(actor: Actor, id: string): Contact {
+    this.require(actor, ['owner', 'support', 'sales'])
+    const row = this.db.prepare(`SELECT * FROM contacts WHERE id = ? AND (? = 0 OR kind = 'wholesale')`)
+      .get(id, Number(actor.role === 'sales')) as Contact | undefined
+    if (!row) throw new StoreError('Không tìm thấy yêu cầu.', 404)
+    return row
   }
   relatedOrders(actor: Actor, contact: Contact) {
     this.require(actor, ['owner', 'support', 'sales'])
     if (actor.role === 'sales' && contact.kind !== 'wholesale') return []
-    const phone = (value: string) => value.replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0')
-    return this.orders(actor).filter(order => phone(order.phone) === phone(contact.phone))
+    return this.orders(actor).filter(order => customerPhone(order.phone) === customerPhone(contact.phone))
       .map(({ id, status }) => ({ id, status }))
+  }
+  recentCustomers(actor: Actor, search: string) {
+    this.require(actor, ['owner', 'sales', 'support'])
+    const customers = new Map<string, { name: string; phone: string; orders: { id: string; status: string }[] }>()
+    const query = normalize(search.trim())
+    for (const order of this.orders(actor)) {
+      const phone = customerPhone(order.phone)
+      const customer = customers.get(phone) ?? { name: order.name, phone: order.phone, orders: [] }
+      customer.orders.push({ id: order.id, status: order.status })
+      customers.set(phone, customer)
+    }
+    return [...customers.values()].filter(customer => !query || normalize(customer.name + ' ' + customer.phone + ' ' + customerPhone(customer.phone)).includes(query))
   }
   updateContact(actor: Actor, id: string, rev: number, input: Record<string, unknown>) {
     this.require(actor, ['owner', 'support', 'sales'])

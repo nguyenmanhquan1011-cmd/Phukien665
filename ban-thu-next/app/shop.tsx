@@ -1,12 +1,13 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { AddToCart, Cart, CartNav, ContactForm, LegacyNavigation } from './shop-client'
+import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation } from './shop-client'
 import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
-import { money, normalize, orderLabel } from '../lib/model'
+import { contactBarSlug, isOfferBanner, money, normalize, orderLabel } from '../lib/model'
 import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
 import { sectionNames } from '../lib/public-site'
+
+const mobileHeroMedia = '(max-width: 860px)'
 
 export type Query = Record<string, string | string[] | undefined>
 export const param = (query: Query, name: string) => typeof query[name] === 'string' ? query[name] : undefined
@@ -21,7 +22,7 @@ const categoryImages: Record<string, string> = {
 function categoryLink(category: string) { return '/san-pham?loai=' + encodeURIComponent(category) }
 export function Brand() {
   return <Link className="brand" href="/" aria-label="Phụ Kiện 665, trang chủ">
-    <Image src="/media/logo-665.png" alt="" width={105} height={70} className="brand-logo" />
+    <span className="brand-mark" aria-hidden="true">665</span><span className="brand-name">Phụ Kiện <b>665</b></span>
   </Link>
 }
 export function Search({ query = '', compact = false }: { query?: string; compact?: boolean }) {
@@ -31,22 +32,31 @@ export function Search({ query = '', compact = false }: { query?: string; compac
     <button aria-label="Tìm kiếm" type="submit"><span aria-hidden="true" className="search-icon" /></button>
   </form>
 }
-export function ShopFrame({ children }: { children: React.ReactNode }) {
+export function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
+  const contact = contactPreview ?? store().publicItems('banner').find(item => item.slug === contactBarSlug)
   const approvedMenu = store().publicItems('menu').flatMap(item => {
     try {
       const url = new URL(item.body, siteOrigin())
       return url.origin === siteOrigin() && item.body.startsWith('/') ? [{ label: item.title, href: item.body }] : []
     } catch { return [] }
   })
+  const navigation = [
+    { label: 'Trang chủ', href: '/' }, { label: 'Tất cả phụ kiện', href: '/san-pham' },
+    { label: 'Danh mục', href: section ? '/#danh-muc' : '#danh-muc' }, { label: 'Ưu đãi', href: '/khuyen-mai' },
+    { label: 'Linh kiện', href: '/linh-kien' }, { label: 'Bán sỉ', href: '/ban-si' },
+    { label: 'Liên hệ', href: '/lien-he' }, ...approvedMenu,
+  ]
   return <>
     <LegacyNavigation />
     <header className="shop-header">
-      <div className="topline"><div className="wrap"><span>Phụ kiện điện thoại · Bán lẻ & bán sỉ</span><div><Link href="/lien-he">Hỗ trợ</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div></div></div>
-      <div className="head-main wrap"><Brand /><Search compact />{isReadOnlyPreview() ? <a className="cart-nav" href="https://phukien665.vercel.app">Cửa hàng hiện tại ↗</a> : <CartNav />}</div>
+      <div className="topline"><div className="wrap">
+        {contact?.summary ? <ContactTicker address={contact.summary} hotline={contact.body.trim().replace(/\s*\n\s*/g, ' và ')} />
+          : <span>Phụ kiện điện thoại · Bán lẻ & bán sỉ</span>}
+        <div className="topline-links"><Link href="/lien-he">Hỗ trợ</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div>
+      </div></div>
+      <div className="head-main wrap"><Brand /><Search compact /><div className="header-actions">{isReadOnlyPreview() ? <a className="cart-nav" href="https://phukien665.vercel.app">Cửa hàng hiện tại ↗</a> : <CartNav />}</div></div>
       <div className="nav-border"><nav className="navigation wrap" aria-label="Điều hướng cửa hàng">
-        <Link href="/">Trang chủ</Link><Link href="/san-pham" className="nav-feature">Tất cả phụ kiện</Link>
-        <Link href="/#danh-muc">Danh mục</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/linh-kien">Linh kiện</Link><Link href="/ban-si">Bán sỉ</Link><Link href="/lien-he">Liên hệ</Link>
-        {approvedMenu.map(item => <Link key={item.href + item.label} href={item.href}>{item.label}</Link>)}
+        {navigation.map(item => <Link key={item.href + item.label} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label}</Link>)}
       </nav></div>
     </header>
     {isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
@@ -70,23 +80,37 @@ function ProductCard({ product }: { product: Product }) {
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
 const showcases = ['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06', 'slm-pd65-01', 'slm-pb10l-05', 'slm-hf-cf03']
-export function Home() {
+export function Home({ preview }: { preview?: Version }) {
   const products = store().products()
   const featured = showcases.flatMap(id => products.filter(product => product.id === id))
   const approved = store().publicItems('banner')
-  const hero = approved.find(item => item.slug === 'trang-chu')
-  const categories = [...new Set(products.map(product => product.category))]
-    .sort((a, b) => Number(Boolean(categoryImages[b])) - Number(Boolean(categoryImages[a])))
-    .slice(0, 6)
-  const promo = approved.find(item => item.slug === 'uu-dai-trang-chu')
+  const hero = preview?.slug === 'trang-chu' ? preview : approved.find(item => item.slug === 'trang-chu')
+  const showSampleArt = demo() || isReadOnlyPreview()
+  const heroImage = hero?.image || (showSampleArt ? '/media/accessories-hero.jpg' : '')
+  const mobileImage = hero?.image && hero.mobileImage
+  const goldEditionImage = products.find(product => product.sku === 'SLM-PD65G-01')?.image
+  const productGroups = Map.groupBy(products, product => product.category)
+  const categories = [...new Set(['Bộ sạc', ...Object.keys(categoryImages), ...productGroups.keys()])]
+    .filter(category => productGroups.has(category))
+  const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   return <>
-    <section className="hero">
-      <div className="hero-art"><img src={hero?.image || '/media/gold.jpg'} alt="" width="1450" height="816" fetchPriority="high" /></div>
-      <div className="wrap hero-content">
-        <span className="hero-kicker"><i />PHỤ KIỆN ĐIỆN THOẠI</span>
-        <h1>{hero ? hero.title : <>Phụ kiện cho<br /><em>thiết bị của bạn.</em></>}</h1>
-        <p>{hero?.summary || 'Tìm củ sạc, cáp, tai nghe và pin dự phòng theo dòng máy hoặc mã sản phẩm.'}</p>
-        <Link className="button primary hero-button" href="/san-pham">Mua ngay <span aria-hidden="true">→</span></Link>
+    <section className={'hero' + (mobileImage ? ' hero-scene' : '')}>
+      <div className={'wrap hero-layout' + (heroImage ? ' hero-with-image' : '')}>
+        <div className="hero-content">
+          <span className="hero-kicker"><i />PHỤ KIỆN ĐIỆN THOẠI</span>
+          <h1>{hero ? hero.title : showSampleArt ? <>Phụ kiện chuẩn.<br /><em>Chọn đúng gu.</em></> : <>Phụ kiện cho<br /><em>thiết bị của bạn.</em></>}</h1>
+          {!mobileImage && <p>{hero?.summary || 'Tìm củ sạc, cáp, tai nghe và pin dự phòng theo dòng máy hoặc mã sản phẩm.'}</p>}
+          <div className="actions"><Link className="button primary hero-button" href="/san-pham">Khám phá phụ kiện <span aria-hidden="true">→</span></Link>
+            {!mobileImage && <Link className="hero-secondary" href="/lien-he">Tư vấn chọn mẫu <span aria-hidden="true">↗</span></Link>}</div>
+        </div>
+        {heroImage && <picture className={'hero-art' + (!hero?.image ? ' sample' : '')}>
+          {mobileImage && <source media={mobileHeroMedia} srcSet={mobileImage} />}
+          <img src={heroImage} alt={hero?.body || ''} fetchPriority="high" />
+        </picture>}
+        {mobileImage && <div className="hero-scene-message">
+          {hero?.summary && <p>{hero.summary.split(/(?<=[.!?])\s+/).map((line, index) => <span key={index}>{line}</span>)}</p>}
+          <Link className="hero-secondary" href="/lien-he">Tư vấn chọn mẫu <span aria-hidden="true">↗</span></Link>
+        </div>}
       </div>
     </section>
     <section className="shop-perks"><div className="wrap perk-grid">
@@ -95,25 +119,33 @@ export function Home() {
       <Link href="/lien-he"><span aria-hidden="true">◇</span><b>Tư vấn tương thích</b><small>Hỗ trợ chọn theo dòng máy</small></Link>
       <Link href="/ban-si"><span aria-hidden="true">▦</span><b>Báo giá bán sỉ</b><small>Gửi yêu cầu theo số lượng</small></Link>
     </div></section>
-    {categories.length > 0 && <section className="wrap home-categories" id="danh-muc">
-      <div className="section-head"><h2>Khám phá danh mục</h2></div>
-      <div className="category-grid">{categories.map(category => <Link className="category-card" key={category} href={categoryLink(category)}>
-        {(() => {
-          const image = categoryImages[category] || products.find(product => product.category === category && product.image)?.image
-          return image ? <img src={image} alt="" width="190" height="132" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>
-        })()}<strong>{category}</strong>
-      </Link>)}</div>
+    {categories.length > 0 && <section className="wrap home-categories" id="danh-muc" aria-labelledby="category-heading">
+      <div className="category-heading"><h2 id="category-heading">Mua theo danh mục</h2>
+        <Link className="category-all" href="/san-pham">Tất cả phụ kiện <span aria-hidden="true">↗</span></Link>
+      </div>
+      <ul className="category-grid">{categories.map(category => {
+        const group = productGroups.get(category) ?? []
+        const featuredImage = category === 'Bộ sạc' ? goldEditionImage : undefined
+        const image = featuredImage || (showSampleArt && categoryImages[category]) || group.find(product => product.image)?.image
+        return <li key={category}><Link className={'category-card' + (featuredImage ? ' category-card-gold' : '')} href={categoryLink(category)}>
+          <div className="category-photo" aria-hidden="true">
+            {image ? <img src={image} alt="" width="190" height="150" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>}
+          </div>
+          <div className="category-label"><strong>{category}</strong><small>{group.length} sản phẩm</small></div>
+          <span className="category-arrow" aria-hidden="true">→</span>
+        </Link></li>
+      })}</ul>
     </section>}
-    <div className="wrap"><Link className="promo" href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
-      {promo?.image && <img src={promo.image} width="230" height="115" alt="" loading="lazy" />}
-      <div><span className="eyebrow">{promo ? 'ƯU ĐÃI' : 'DÀNH CHO CỬA HÀNG & ĐẠI LÝ'}</span><h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2></div>
-        <span className="button light">{promo ? 'Xem ưu đãi' : 'Yêu cầu báo giá'} <span aria-hidden="true">→</span></span>
-    </Link></div>
     <section className="wrap home-products">
       <div className="section-head"><h2>Phụ kiện nổi bật</h2><Link className="text-link" href="/san-pham">Xem danh mục <span aria-hidden="true">→</span></Link></div>
       <div className="product-grid">{[...featured, ...products.filter(product => !showcases.includes(product.id))].slice(0, 6).map(product => <ProductCard product={product} key={product.id} />)}</div>
       {!products.length && <p>Danh mục đang được cập nhật.</p>}
     </section>
+    <div className="wrap home-promo"><Link className={'promo' + (promo?.image ? ' promo-with-image' : '')} href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
+      {promo?.image && <img src={promo.image} width="1900" height="633" alt="" loading="lazy" />}
+      <div className="promo-copy"><span className="eyebrow">{promo ? 'ƯU ĐÃI' : 'DÀNH CHO CỬA HÀNG & ĐẠI LÝ'}</span><h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2></div>
+      <span className="button primary">{promo ? 'Xem ưu đãi' : 'Yêu cầu báo giá'} <span aria-hidden="true">→</span></span>
+    </Link></div>
   </>
 }
 export function Catalog({ query }: { query: Query }) {
@@ -201,7 +233,7 @@ export function PublicSection({ path, query }: { path: string[]; query: Query })
       content = <div className="panel tracking"><p>Giữ liên kết trang này để theo dõi đơn.</p><dl><dt>Mã đơn</dt><dd>{String(order.id)}</dd><dt>Trạng thái</dt><dd>{orderLabel[String(order.status)]}</dd><dt>Mã vận đơn</dt><dd>{String(order.waybill || 'Đang cập nhật')}</dd></dl><Link className="button secondary" href="/san-pham">Tiếp tục mua sắm</Link></div>
     } else content = <div className="panel"><h2>Dùng liên kết tra cứu riêng</h2><p>Liên kết xuất hiện trên trang xác nhận sau khi bạn đặt hàng.</p><Link className="text-link" href="/lien-he">Liên hệ nếu cần trợ giúp</Link></div>
   } else {
-    const items = data.publicItems(section === 'bai-viet' ? 'article' : 'banner').filter(item => item.slug !== 'trang-chu')
+    const items = data.publicItems(section === 'bai-viet' ? 'article' : 'banner').filter(item => section === 'bai-viet' || isOfferBanner(item.slug))
     content = items.length ? <div className="article-grid">{items.map(item => <article className="panel" key={item.id}>{item.image && <img src={item.image} alt="" width="320" height="200" loading="lazy" />}<h2><Link href={'/' + section + '/' + item.slug}>{item.title}</Link></h2><p>{item.summary}</p></article>)}</div> : <div className="empty"><h2>{section === 'bai-viet' ? 'Bài viết đang được cập nhật' : 'Chưa có ưu đãi đang công khai'}</h2><Link className="button secondary" href="/san-pham">Xem phụ kiện</Link></div>
   }
   return <div className="wrap inner"><Crumbs title={title} /><div className="page-heading"><h1>{heading}</h1></div>{content}</div>

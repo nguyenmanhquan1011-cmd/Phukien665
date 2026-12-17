@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -38,10 +39,32 @@ test('OAuth MCP drafts stay private, need a web owner, and reject expired or rev
   const listed = await call('tools/list')
   assert.equal(listed.result.tools.some((entry: { name: string }) => entry.name === 'save_draft'), true)
   assert.equal(listed.result.tools.some((entry: { name: string }) => entry.name.includes('publish')), false)
+  const supportContact = store().contact({ name: 'Khách thử', phone: '0901234567', message: 'Cần tư vấn dây sạc. Gọi 090 123 4567 hoặc gửi khach@example.test.', key: randomUUID() })
+  const wholesaleContact = store().contact({ kind: 'wholesale', name: 'Khách sỉ thử', phone: '0907654321', message: 'Cần báo giá sỉ.', key: randomUUID() })
+  assert.equal(listed.result.tools.some((entry: { name: string }) => entry.name === 'contact_message'), false)
+  assert.equal((await call('tools/call', { name: 'contact_message', arguments: { id: supportContact.id } })).error.code, -32602)
+  info.scope += ' store:messages'
+  const message = await tool('contact_message', { id: supportContact.id })
+  assert.deepEqual(message, {
+    id: supportContact.id, kind: 'support', status: 'open', rev: 1, source: 'website',
+    message: 'Cần tư vấn dây sạc. Gọi [số điện thoại đã ẩn] hoặc gửi [email đã ẩn].',
+  })
+  store().setRole(owner, 'mcp-sales', 'sales')
+  info.sub = 'mcp-sales'
+  const denied = await call('tools/call', { name: 'contact_message', arguments: { id: supportContact.id } })
+  assert.equal(denied.result.isError, true)
+  assert.equal((await tool('contact_message', { id: wholesaleContact.id })).message, 'Cần báo giá sỉ.')
+  info.sub = owner.id
   const product = await tool('save_draft', { kind: 'product', content: { title: 'Sản phẩm thử', sku: 'ST-1', category: 'Cáp sạc' } })
   const social = await tool('save_draft', { kind: 'social', content: { title: 'Bài Zalo thử', target: 'zalo' } })
   await tool('submit_draft', { id: product.id, version: product.version })
   await tool('submit_draft', { id: social.id, version: social.version })
+  assert.deepEqual((await tool('list_drafts', { kind: 'social', status: 'pending' })).map((row: { id: string }) => row.id), [social.id])
+  assert.equal((await tool('get_draft', { id: social.id, version: 1 })).title, 'Bài Zalo thử')
+  info.sub = 'mcp-sales'
+  assert.deepEqual(await tool('list_drafts', { kind: 'social' }), [])
+  assert.equal((await call('tools/call', { name: 'get_draft', arguments: { id: social.id } })).result.isError, true)
+  info.sub = owner.id
   assert.deepEqual(store().products(), [])
   assert.deepEqual(store().publicItems('social'), [])
   assert.match(product.preview, /^https:\/\/store.example\/admin\/nhap\//)

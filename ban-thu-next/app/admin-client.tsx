@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { kindLabel, statusLabel } from '../lib/model'
+import { contactBarSlug, kindLabel, statusLabel } from '../lib/model'
 import type { Content, Kind, Version } from '../lib/model'
 import { post } from './shop-client'
 
@@ -61,7 +61,7 @@ export function AdminForm({ endpoint, fixed = {}, children, label, confirm }: {
     {error && <p className="error" role="alert">{error}</p>}{message && <span role="status" className="saved">{message}</span>}
   </form>
 }
-const initial: Content = { title: '', slug: '', body: '', image: '', category: '', sku: '', compatibility: '', family: '', variant: '', archived: false, summary: '', price: null, wholesale: null, seoTitle: '', seoDescription: '', canonical: '', target: 'web', scheduledAt: null }
+const initial: Content = { title: '', slug: '', body: '', image: '', mobileImage: '', category: '', sku: '', compatibility: '', family: '', variant: '', archived: false, summary: '', price: null, wholesale: null, seoTitle: '', seoDescription: '', canonical: '', target: 'web', scheduledAt: null }
 function editable(value: Version | undefined): Content {
   if (!value) return initial
   return Object.fromEntries(Object.keys(initial).map(key => [key, value[key as keyof Content]])) as Content
@@ -70,10 +70,12 @@ function asDate(value: string | null) {
   if (!value) return ''
   return new Date(Date.parse(value) + 7 * 3600_000).toISOString().slice(0, 16)
 }
-export function DraftEditor({ kind, current, source, owner, images, initialSlug }: {
-  kind: Kind; current?: Version; source?: Version; owner: boolean; images: string[]; initialSlug?: string
+export function DraftEditor({ kind, current, source, owner, images, initialSlug, initialFees }: {
+  kind: Kind; current?: Version; source?: Version; owner: boolean; images: string[]; initialSlug?: string; initialFees?: string
 }) {
-  const [payload, setPayload] = useState(() => current ? editable(source ?? current) : { ...initial, slug: initialSlug ?? '' })
+  const [payload, setPayload] = useState(() => current ? editable(source ?? current) : kind === 'shipping'
+    ? { ...initial, title: 'Phí giao hàng', slug: 'phi-giao-hang', body: initialFees ?? '{}' }
+    : { ...initial, slug: initialSlug ?? '' })
   const [latest, setLatest] = useState(current)
   const [device, setDevice] = useState('desktop')
   const [message, setMessage] = useState('')
@@ -86,6 +88,8 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug 
   const data = useRef({ payload, latest, router })
   const pending = useRef(false)
   data.current = { payload, latest, router }
+  const isHomeBanner = kind === 'banner' && payload.slug === 'trang-chu'
+  const isContactBar = kind === 'banner' && payload.slug === contactBarSlug
   const canAuto = Boolean(latest?.id && latest.status === 'draft' && !source)
   async function save() {
     if (pending.current) return
@@ -117,14 +121,14 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug 
         setPayload(previous => ({ ...previous, [key]: value }))
       }} min={options.type === 'number' ? 0 : undefined} /></label>
   }
-  async function upload(file: File) {
+  async function upload(file: File, key: 'image' | 'mobileImage') {
     setUploading(true); setError('')
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error('Ảnh vượt giới hạn 2 MB.')
       const response = await fetch('/api/admin/media', { method: 'POST', headers: { 'X-PK665-Kind': kind }, body: file })
       const result = await response.json()
       if (!response.ok) throw new Error(result.message)
-      setPayload(value => ({ ...value, image: result.url }))
+      setPayload(value => ({ ...value, [key]: result.url }))
       setMessage('Đã tải ảnh. Ảnh xuất hiện công khai theo phiên bản đã duyệt.')
     } catch (error) { setError((error as Error).message) } finally { setUploading(false) }
   }
@@ -147,7 +151,7 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug 
         {latest?.note && <p className="notice">{latest.note}</p>}
         {source && <p className="notice">Đang khôi phục từ phiên bản {source.version}. Lưu để tạo bản nháp mới.</p>}
         {field('title', 'Tiêu đề', { required: true })}
-        {field('slug', 'Slug')}
+        {kind !== 'shipping' && field('slug', 'Slug')}
         {kind === 'product' && <div className="form-pair">{field('sku', 'SKU', { required: true })}{field('category', 'Danh mục', { required: true })}{field('price', 'Giá lẻ (₫)', { type: 'number' })}{field('wholesale', 'Giá sỉ (₫)', { type: 'number' })}</div>}
         {kind === 'product' && <>
           {field('compatibility', 'Dòng máy và chuẩn tương thích')}
@@ -155,15 +159,23 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug 
           <label className="check"><input type="checkbox" checked={payload.archived} onChange={event => setPayload({ ...payload, archived: event.target.checked })} /> Ngừng bán khi phiên bản này được xuất bản</label>
         </>}
         {kind === 'social' && <label>Kênh đích<select value={payload.target} required onChange={event => setPayload({ ...payload, target: event.target.value })}><option value="web" disabled>Chọn kênh</option><option value="zalo">Zalo</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select></label>}
-        {field('summary', 'Mô tả ngắn')}
-        <label>{kind === 'menu' ? 'Đường dẫn nội bộ' : 'Nội dung'}<textarea rows={7} value={payload.body} onChange={event => setPayload({ ...payload, body: event.target.value })} /></label>
-        <label>Ảnh hoặc ảnh chia sẻ<input type="text" value={payload.image} list="image-library" onChange={event => setPayload({ ...payload, image: event.target.value })} /><datalist id="image-library">{images.map(url => <option key={url} value={url} />)}</datalist></label>
-        <label>Tải ảnh JPEG, PNG hoặc WebP<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={event => {
-          const file = event.target.files?.[0]
-          if (file) void upload(file)
-        }} /></label>
-        <details><summary>SEO và lịch xuất bản</summary><div className="form-grid details-form">
-          {field('seoTitle', 'Tiêu đề SEO')}{field('seoDescription', 'Mô tả SEO')}{field('canonical', 'Canonical (HTTPS)')}
+        {kind !== 'shipping' && field('summary', isContactBar ? 'Địa chỉ cửa hàng' : isHomeBanner && payload.mobileImage ? 'Câu bên phải banner' : 'Mô tả ngắn')}
+        <label>{kind === 'shipping' ? 'Khu vực và phí bằng đồng (JSON)' : kind === 'menu' ? 'Đường dẫn nội bộ' : isHomeBanner ? 'Mô tả ảnh banner' : isContactBar ? 'Dòng hotline (nội dung hiển thị)' : 'Nội dung'}<textarea rows={isContactBar ? 3 : 7} value={payload.body} onChange={event => setPayload({ ...payload, body: event.target.value })} /></label>
+        {kind !== 'shipping' && !isContactBar && <>
+          <datalist id="image-library">{images.map(url => <option key={url} value={url} />)}</datalist>
+          {(isHomeBanner ? ['image', 'mobileImage'] as const : ['image'] as const).map(key => {
+            const label = key === 'mobileImage' ? 'Ảnh dọc cho điện thoại' : isHomeBanner ? 'Ảnh banner chính' : 'Ảnh hoặc ảnh chia sẻ'
+            return <div className="form-pair" key={key}>
+              <label>{label}<input type="text" value={payload[key]} list="image-library" onChange={event => setPayload({ ...payload, [key]: event.target.value })} /></label>
+              <label>Tải {label.toLowerCase()}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={event => {
+                const file = event.target.files?.[0]
+                if (file) void upload(file, key)
+              }} /></label>
+            </div>
+          })}
+        </>}
+        <details><summary>{kind === 'shipping' ? 'Lịch xuất bản' : 'SEO và lịch xuất bản'}</summary><div className="form-grid details-form">
+          {kind !== 'shipping' && <>{field('seoTitle', 'Tiêu đề SEO')}{field('seoDescription', 'Mô tả SEO')}{field('canonical', 'Canonical (HTTPS)')}</>}
           <label>Lịch xuất bản (giờ Việt Nam)<input type="datetime-local" value={asDate(payload.scheduledAt)} onChange={event => setPayload({ ...payload, scheduledAt: event.target.value ? event.target.value + ':00+07:00' : null })} /></label>
           {kind === 'seo' && <p className="muted">Dùng slug giống trang hoặc sản phẩm cần thay metadata.</p>}
         </div></details>
@@ -193,7 +205,10 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug 
     <aside className="panel preview"><div className="section-head"><h2>Xem trước</h2><div className="actions">
       {['desktop', 'mobile'].map(mode => <button className="button secondary" aria-pressed={device === mode} onClick={() => setDevice(mode)} key={mode}>{mode === 'desktop' ? 'Desktop' : 'Điện thoại'}</button>)}
     </div></div><div className={'preview-frame ' + device}>
-      {payload.image && !payload.image.startsWith('//') && /^(\/|https:\/\/)/.test(payload.image) && <img src={payload.image} alt="" width="560" height="315" />}
+      {(() => {
+        const image = device === 'mobile' && isHomeBanner && payload.mobileImage ? payload.mobileImage : payload.image
+        return image && /^(\/(?!\/)|https:\/\/)/.test(image) ? <img src={image} alt="" width="560" height="315" /> : null
+      })()}
       <small>{kindLabel[kind]}{kind === 'social' ? ' · ' + payload.target : ''}</small><h3>{payload.title || 'Tiêu đề'}</h3><p>{payload.summary}</p><p className="prose">{payload.body}</p>
     </div></aside>
   </div>

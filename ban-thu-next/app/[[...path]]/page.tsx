@@ -34,5 +34,5 @@ export default async function Page({ params, searchParams }: Props) {
     : route.type === 'product' ? <ProductDetail product={route.item} />
     : route.type === 'content' ? <PublicContent item={route.item} />
     : <PublicSection path={path} query={query} />
-  return <ShopFrame>{content}</ShopFrame>
+  return <ShopFrame section={section}>{content}</ShopFrame>
 }

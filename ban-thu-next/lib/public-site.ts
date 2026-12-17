@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { demo, isReadOnlyPreview, siteOrigin, store } from './runtime'
 import type { Product } from './store'
 import type { Version } from './model'
+import { isOfferBanner } from './model'
 
 export const sectionNames: Record<string, string> = {
   'gio-hang': 'Giỏ hàng', 'thanh-toan': 'Thanh toán', 'tra-cuu': 'Tra cứu đơn hàng',
@@ -31,7 +32,7 @@ export function publicRoute(path: string[]): PublicRoute | undefined {
   }
   if (section === 'bai-viet' || section === 'khuyen-mai') {
     const item = store().publicItems(section === 'bai-viet' ? 'article' : 'banner')
-      .find(item => item.slug === slug && (section === 'bai-viet' || slug !== 'trang-chu'))
+      .find(item => item.slug === slug && (section === 'bai-viet' || isOfferBanner(slug)))
     if (item) return { type: 'content', item }
   }
 }
@@ -70,7 +71,7 @@ export function sitemapPaths() {
     ...fixed.map(path => ({ path })),
     ...data.products().map(item => ({ path: '/san-pham/' + item.slug, updated: item.updated_at })),
     ...data.publicItems('article').map(item => ({ path: '/bai-viet/' + item.slug, updated: item.updated_at })),
-    ...data.publicItems('banner').filter(item => item.slug !== 'trang-chu').map(item => ({ path: '/khuyen-mai/' + item.slug, updated: item.updated_at })),
+    ...data.publicItems('banner').filter(item => isOfferBanner(item.slug)).map(item => ({ path: '/khuyen-mai/' + item.slug, updated: item.updated_at })),
     ...data.publicItems('page').filter(item => !reserved.has(item.slug)).map(item => ({ path: '/' + item.slug, updated: item.updated_at })),
   ]
 }
