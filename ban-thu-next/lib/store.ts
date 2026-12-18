@@ -574,7 +574,8 @@ export class Store {
     }[]
   }
 }
-export const isReadOnlyPreview = () => process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'preview' && !process.env.PK665_DATABASE_URL
+const databaseUrl = () => process.env.PK665_DATABASE_URL || (process.env.PK665_USE_VERCEL_DATABASE === '1' ? process.env.POSTGRES_URL : undefined)
+export const isReadOnlyPreview = () => process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'preview' && !databaseUrl()
 
 let instance: Promise<Store> | undefined
 export function store(legacy: Legacy[] = []) {
@@ -585,7 +586,8 @@ export function store(legacy: Legacy[] = []) {
   return instance
 }
 async function openStore(legacy: Legacy[]) {
-  if (process.env.PK665_DATABASE_URL) return new Store(new PostgresStoreDatabase(process.env.PK665_DATABASE_URL))
+  const url = databaseUrl()
+  if (url) return new Store(new PostgresStoreDatabase(url))
   if (isReadOnlyPreview()) {
     const preview = new Store(':memory:')
     await preview.seed(legacy, false)

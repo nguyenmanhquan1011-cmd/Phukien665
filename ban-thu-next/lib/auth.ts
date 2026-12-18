@@ -30,8 +30,9 @@ export async function login(input: Record<string, unknown>) {
     if (typeof input.password !== 'string' || !safeEqual(input.password, secret)) throw new StoreError('Mật khẩu thử nghiệm không đúng.', 401)
     return await (await store()).session('local-owner')
   }
-  const supabase = process.env.PK665_SUPABASE_URL
-  const key = process.env.PK665_SUPABASE_PUBLISHABLE_KEY
+  const integration = process.env.PK665_USE_VERCEL_DATABASE === '1'
+  const supabase = process.env.PK665_SUPABASE_URL ?? (integration ? process.env.SUPABASE_URL : undefined)
+  const key = process.env.PK665_SUPABASE_PUBLISHABLE_KEY ?? (integration ? process.env.SUPABASE_PUBLISHABLE_KEY : undefined)
   if (!supabase?.startsWith('https://') || !key) throw new StoreError('Chưa kết nối đăng nhập Supabase.', 503)
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new StoreError('Email không hợp lệ.')
