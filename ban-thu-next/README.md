@@ -19,6 +19,12 @@ pnpm dev
 
 Nếu mở bằng một tên máy hoặc cổng khác, đặt `PK665_ORIGIN` trùng với URL trong trình duyệt. Dữ liệu thử mặc định nằm trong `var/demo.sqlite`. Để thử lại với dữ liệu sạch, chọn một đường dẫn mới bằng `PK665_DB`. Với bản Node đi kèm ứng dụng desktop, module native của Next.js có thể không nạp được trên macOS. Dùng Node.js bản chính thức trong môi trường chạy lệnh.
 
+## Bản nháp giao diện đen than – cam
+
+- Tệp [ảnh banner đề xuất](data/drafts/trang-chu-phu-kien-665.jpg) nằm ngoài thư mục công khai. Trong **Nội dung → Soạn banner trang chủ**, dùng slug `trang-chu`, tải ảnh vào bản nháp, nhập tiêu đề và mô tả rồi lưu. Mở **Xem trên trang chủ** trong đúng phiên bản để kiểm tra bố cục trước khi gửi duyệt.
+- Trong **Vận chuyển**, soạn bảng phí theo khu vực dưới dạng JSON. Ví dụ `{"Quận 10": 25000}`. Mức phí sẽ có hiệu lực ở thanh toán sau khi chủ cửa hàng duyệt và xuất bản. Dùng `{}` nếu cần tạm ngừng nhận đơn qua thanh toán.
+- **Khách hàng** có danh sách khách từ 100 đơn gần nhất, liên kết tới đơn tương ứng và các yêu cầu tư vấn hoặc báo giá.
+
 ## Danh mục cũ
 
 - Vercel báo production READY và tên miền xác minh là `phukien665.vercel.app`. Khảo sát ngày 12/12/2026 ghi nhận trang chủ và API công khai trả 200. `/demo-ban-moi/`, `/robots.txt` và `/sitemap.xml` trả 404.
@@ -31,9 +37,21 @@ Nếu mở bằng một tên máy hoặc cổng khác, đặt `PK665_ORIGIN` tr�
 
 MCP dùng JSON-RPC qua HTTP tại `/api/mcp`. Môi trường kết nối thật cần URL HTTPS, máy chủ OAuth có metadata và endpoint introspection, cùng ID tài khoản khớp với `sub` của token. Metadata tài nguyên có tại `/.well-known/oauth-protected-resource/api/mcp`. Các scope được hỗ trợ gồm `store:read`, `store:drafts` và `store:operations`. Tài khoản có scope ghi có thể tạo, sửa và gửi nháp. Thao tác duyệt và xuất bản dùng phiên Web của chủ cửa hàng.
 
+Nếu `sub` của chủ cửa hàng ở issuer khác với ID đăng nhập Web, đặt `PK665_OAUTH_OWNER_SUB` để liên kết với `PK665_OWNER_ID`. Token cần audience đúng URL `/api/mcp` của môi trường. Với `store:drafts`, ứng dụng có thể tìm và đọc phiên bản được phép qua `list_drafts` và `get_draft`, sau đó dùng `save_draft` và `submit_draft`.
+
+Issuer có thể cấp thêm `store:messages` để dùng `contact_message`. Tool đọc nội dung liên hệ từ website theo mã, lọc theo vai trò và che các mẫu số điện thoại, email trong lời nhắn. Quyền này được cấp riêng cho kết nối cần đọc nội dung.
+
 Bật `PK665_ENABLE_SCHEDULER=1` để xử lý các bản đến lịch trên tiến trình Node đang chạy. Có thể gọi `POST /api/jobs/publish` với Bearer token lấy từ `PK665_JOB_SECRET` nếu môi trường thử dùng trình lập lịch riêng. Bản social đã duyệt được đưa vào hàng chờ đăng thủ công. Chủ cửa hàng xác nhận sau khi đăng lên đúng kênh.
 
 Với đăng nhập thử bằng OTP Supabase, đặt `PK665_DEMO=0`, điền URL, publishable key và ID chủ cửa hàng qua biến môi trường. Mẫu OTP của dự án Supabase cần gửi mã phù hợp với biểu mẫu. Dùng dữ liệu thử và thông tin kết nối của môi trường thử riêng.
+
+## Supabase staging
+
+Hai migration nền trong [supabase/migrations](supabase/migrations) đã được chạy qua SQL Editor trên [phukien665-staging](https://supabase.com/dashboard/project/lnmztossuggyfruwsdow). Schema riêng gồm vai trò quản trị, nội dung, phiên bản, phê duyệt và phiên bản công khai. Đã kiểm tra năm bảng bật RLS, chặn quyền đọc trực tiếp của hai vai trò API thông thường và chặn ghi phiên bản công khai thiếu phê duyệt. Kho ảnh nháp `pk665-drafts` dùng chế độ private, giới hạn 2 MiB và chỉ nhận JPEG, PNG, WebP.
+
+SQL đã chạy thủ công trên staging. Khi chuyển sang pipeline Supabase CLI, đối chiếu schema và đồng bộ trạng thái các migration trước khi tự động chạy. Migration `20261217000100_runtime_store.sql` tạo schema `pk665_runtime` riêng cho ứng dụng. `PK665_DATABASE_URL` bật Postgres trên máy chủ, còn chế độ chạy thử trên máy có thể tiếp tục dùng SQLite. Giữ URL kết nối trong biến bí mật của môi trường triển khai. Trên Vercel, dùng Supavisor ở chế độ transaction pooling.
+
+Kho staging đã có banner trang chủ v3 và hotline v2 do chủ cửa hàng duyệt. Ảnh đã duyệt được đóng gói tại `public/media/approved`. Giá, tồn kho, đơn thử, phiên đăng nhập và token từ bản SQLite xem trước cần được loại khỏi quá trình chuyển dữ liệu thật.
 
 ## Công việc còn lại trước phát hành
 

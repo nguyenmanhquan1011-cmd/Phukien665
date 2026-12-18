@@ -52,16 +52,16 @@ export async function GET(request: Request, context: Context) {
   try {
     if (path === 'mcp') return new Response(null, { status: 405, headers: { Allow: 'POST', 'WWW-Authenticate': authChallenge() } })
     if (path.startsWith('media/')) {
-      const data = store()
-      const image = data.media(path.slice(6), data.actor(sessionToken(request.headers)))
+      const data = await store()
+      const image = await data.media(path.slice(6), await data.actor(sessionToken(request.headers)))
       if (!image) return json({ message: 'Không tìm thấy ảnh.' }, 404)
       return new Response(new Uint8Array(image.bytes), { headers: {
         'Content-Type': image.mime, 'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'; sandbox",
       } })
     }
-    if (path === 'products') return json(store().products().map(({ id, slug, title, sku, stock, price }) => ({ id, slug, title, sku, stock, price })))
-    if (path === 'admin/products.csv') return new Response(exportCsv(store(), admin(request)), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename=phu-kien-665.csv', 'Cache-Control': 'private, no-store' } })
-    if (path === 'admin/session') return json(admin(request))
+    if (path === 'products') return json((await (await store()).products()).map(({ id, slug, title, sku, stock, price }) => ({ id, slug, title, sku, stock, price })))
+    if (path === 'admin/products.csv') return new Response(await exportCsv(await store(), await admin(request)), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename=phu-kien-665.csv', 'Cache-Control': 'private, no-store' } })
+    if (path === 'admin/session') return json(await admin(request))
     return json({ message: 'Không tìm thấy.' }, 404)
   } catch (error) { return failure(error) }
 }
@@ -73,44 +73,44 @@ export async function POST(request: Request, context: Context) {
     if (path === 'jobs/publish') {
       const key = process.env.PK665_JOB_SECRET
       if (!key || key.length < 24 || !safeEqual(request.headers.get('authorization') ?? '', 'Bearer ' + key)) throw new StoreError('Cần quyền tác vụ.', 401)
-      return json(store().runDue())
+      return json(await (await store()).runDue())
     }
     verifyOrigin(request)
     if (path === 'admin/media') {
-      const actor = admin(request)
+      const actor = await admin(request)
       const kind = request.headers.get('x-pk665-kind') as Kind
       const bytes = await read(request, 2 * 1024 * 1024)
-      return json({ url: store().upload(actor, kind, format(bytes), bytes) }, 201)
+      return json({ url: await (await store()).upload(actor, kind, format(bytes), bytes) }, 201)
     }
     const input = await body(request)
     if (path === 'login') {
       const token = await login(input)
       return json({ signedIn: Boolean(token) }, 200, token ? { 'Set-Cookie': sessionCookie(token) } : {})
     }
-    const data = store()
-    if (path === 'checkout') return json(data.checkout(input), 201)
-    if (path === 'contact') return json(data.contact(input), 201)
+    const data = await store()
+    if (path === 'checkout') return json(await data.checkout(input), 201)
+    if (path === 'contact') return json(await data.contact(input), 201)
     if (path === 'logout') {
-      data.logout(sessionToken(request.headers))
+      await data.logout(sessionToken(request.headers))
       return json({}, 200, { 'Set-Cookie': sessionCookie('') })
     }
     if (!path.startsWith('admin/')) return json({ message: 'Không tìm thấy.' }, 404)
-    const actor = admin(request)
+    const actor = await admin(request)
     const id = String(input.id ?? '')
     const version = Number(input.version)
     switch (path) {
-      case 'admin/import': return json(importCsv(data, actor, String(input.csv ?? ''), input.apply === true))
+      case 'admin/import': return json(await importCsv(data, actor, String(input.csv ?? ''), input.apply === true))
       case 'admin/draft':
         if (!input.content || typeof input.content !== 'object' || Array.isArray(input.content)) throw new StoreError('Thiếu nội dung.')
-        return json(data.save(actor, input.kind as Kind, input.content as Record<string, unknown>, id || undefined, version))
-      case 'admin/review': return json(data.review(actor, id, version, String(input.action), String(input.note ?? '')))
-      case 'admin/social': return json(data.manualSocial(actor, id, version))
-      case 'admin/stock': data.stock(actor, id, Number(input.before), Number(input.after)); break
-      case 'admin/order': data.updateOrder(actor, id, version, input); break
-      case 'admin/contact': data.updateContact(actor, id, version, input); break
-      case 'admin/settings': data.ownerSetting(actor, String(input.key), input.value); break
-      case 'admin/role': data.setRole(actor, id, input.role as Role | ''); break
-      case 'admin/revoke': data.revoke(actor, id); break
+        return json(await data.save(actor, input.kind as Kind, input.content as Record<string, unknown>, id || undefined, version))
+      case 'admin/review': return json(await data.review(actor, id, version, String(input.action), String(input.note ?? '')))
+      case 'admin/social': return json(await data.manualSocial(actor, id, version))
+      case 'admin/stock': await data.stock(actor, id, Number(input.before), Number(input.after)); break
+      case 'admin/order': await data.updateOrder(actor, id, version, input); break
+      case 'admin/contact': await data.updateContact(actor, id, version, input); break
+      case 'admin/settings': await data.ownerSetting(actor, String(input.key), input.value); break
+      case 'admin/role': await data.setRole(actor, id, input.role as Role | ''); break
+      case 'admin/revoke': await data.revoke(actor, id); break
       default: return json({ message: 'Không tìm thấy.' }, 404)
     }
     return json({ success: true, request: randomUUID() })

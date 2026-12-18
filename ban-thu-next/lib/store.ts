@@ -1,8 +1,7 @@
-import previewBanners from '../data/approved-preview.json' with { type: 'json' }
-import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { mkdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
+import { SqliteStoreDatabase, PostgresStoreDatabase, StoreDatabase } from './store-database.ts'
+import previewBanners from '../data/approved-preview.json' with { type: 'json' }
 import { kindRights, kinds, normalize, roles, slugify, transitions } from './model.ts'
 import type { Actor, Content, Kind, Role, Version } from './model.ts'
 
@@ -90,12 +89,7 @@ function decode(row: RevisionRow): Version {
   return { family: '', variant: '', archived: false, mobileImage: '', ...JSON.parse(data), ...meta }
 }
 
-export class Store {
-  private db: DatabaseSync
-  constructor(path: string, legacy: Legacy[] = [], sampleCommerce = true) {
-    if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
-    this.db = new DatabaseSync(path)
-    this.db.exec(`
+const sqliteSchema = `
       PRAGMA busy_timeout=5000;
       PRAGMA journal_mode=WAL;
       PRAGMA foreign_keys=ON;
@@ -130,28 +124,22 @@ export class Store {
         id TEXT NOT NULL, version INTEGER NOT NULL, channel TEXT NOT NULL, state TEXT NOT NULL,
         updated_at TEXT NOT NULL, PRIMARY KEY(id, version, channel)
       );
-    `)
-    if (legacy.length) this.seed(legacy, sampleCommerce)
+    `
+
+export class Store {
+  private readonly db: StoreDatabase
+
+  constructor(path: string | StoreDatabase) {
+    this.db = typeof path === 'string' ? new SqliteStoreDatabase(path, sqliteSchema) : path
   }
 
-  private transaction<T>(fn: () => T): T {
-    this.db.exec('BEGIN IMMEDIATE')
-    try {
-      const result = fn()
-      this.db.exec('COMMIT')
-      return result
-    } catch (error) {
-      this.db.exec('ROLLBACK')
-      throw error
-    }
-  }
-  private record(actor: Actor, kind: string, id: string, action: string, detail = '') {
-    this.db.prepare('INSERT INTO audit(kind,item,action,actor,source,detail,time) VALUES(?,?,?,?,?,?,?)')
+  private async record(actor: Actor, kind: string, id: string, action: string, detail = '') {
+    await this.db.prepare('INSERT INTO audit(kind,item,action,actor,source,detail,time) VALUES(?,?,?,?,?,?,?)')
       .run(kind, id, action, actor.id, actor.source, detail, now())
   }
-  private seed(legacy: Legacy[], sampleCommerce: boolean) {
-    this.transaction(() => {
-      if (this.db.prepare("SELECT 1 FROM settings WHERE key='demo_seed'").get()) return
+  async seed(legacy: Legacy[], sampleCommerce: boolean) {
+    await this.db.transaction(async () => {
+      if (await this.db.prepare("SELECT 1 FROM settings WHERE key='demo_seed'").get()) return
       let demoIndex = 0
       const seen = new Set<string>()
       for (const product of legacy) {
@@ -169,110 +157,110 @@ export class Store {
             : product.image?.startsWith('https://') ? product.image : '',
           price,
         })
-        this.db.prepare("INSERT INTO items VALUES(?, 'product', 1, 1)").run(product.id)
-        this.db.prepare("INSERT INTO versions VALUES(?,1,'published',?,'demo-fixture','demo-fixture','Dữ liệu thử từ danh mục cũ',?)")
+        await this.db.prepare("INSERT INTO items VALUES(?, 'product', 1, 1)").run(product.id)
+        await this.db.prepare("INSERT INTO versions VALUES(?,1,'published',?,'demo-fixture','demo-fixture','Dữ liệu thử từ danh mục cũ',?)")
           .run(product.id, JSON.stringify(data), now())
-        this.db.prepare('INSERT INTO inventory VALUES(?,?)').run(product.id, trial ? 12 : 0)
-        this.db.prepare('INSERT INTO catalog_keys VALUES(?,?)').run(product.id, sku)
+        await this.db.prepare('INSERT INTO inventory VALUES(?,?)').run(product.id, trial ? 12 : 0)
+        await this.db.prepare('INSERT INTO catalog_keys VALUES(?,?)').run(product.id, sku)
       }
-      this.db.prepare("INSERT INTO settings VALUES('demo_seed','1')").run()
+      await this.db.prepare("INSERT INTO settings VALUES('demo_seed','1')").run()
     })
   }
-  private revision(id: string, pointer: 'current' | 'public_version' = 'current', version?: number) {
-    const row = this.db.prepare(`SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND v.version=${version === undefined ? 'i.' + pointer : '?'} WHERE i.id=?`)
+  private async revision(id: string, pointer: 'current' | 'public_version' = 'current', version?: number) {
+    const row = await this.db.prepare(`SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND v.version=${version === undefined ? 'i.' + pointer : '?'} WHERE i.id=?`)
       .get(...(version === undefined ? [id] : [version, id])) as RevisionRow | undefined
     if (!row) throw new StoreError('Không tìm thấy phiên bản.', 404)
     return decode(row)
   }
-  publicItems(kind: Kind): Version[] {
+  async publicItems(kind: Kind): Promise<Version[]> {
     if (kind === 'banner' && isReadOnlyPreview()) return previewBanners as Version[]
-    return (this.db.prepare('SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version WHERE i.kind=? ORDER BY i.rowid').all(kind) as RevisionRow[]).map(decode)
+    return (await this.db.prepare('SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version WHERE i.kind=? ORDER BY i.rowid').all(kind) as RevisionRow[]).map(decode)
   }
-  redirectFor(kind: Kind, slug: string) {
-    const row = this.db.prepare(`SELECT json_extract(current.data,'$.slug') AS slug
+  async redirectFor(kind: Kind, slug: string) {
+    const row = await this.db.prepare(`SELECT json_extract(current.data,'$.slug') AS slug
       FROM items i JOIN versions previous ON i.id=previous.id
       JOIN versions current ON i.id=current.id AND i.public_version=current.version
       WHERE i.kind=? AND previous.status='published' AND json_extract(previous.data,'$.slug')=?
       ORDER BY previous.updated_at DESC LIMIT 1`).get(kind, slug)
     return typeof row?.slug === 'string' && row.slug !== slug ? row.slug : undefined
   }
-  upload(actor: Actor, kind: Kind, mime: string, bytes: Uint8Array) {
+  async upload(actor: Actor, kind: Kind, mime: string, bytes: Uint8Array) {
     this.canEdit(actor, kind)
     const id = randomUUID()
-    this.transaction(() => {
-      this.db.prepare('INSERT INTO media VALUES(?,?,?,?,?)').run(id, kind, mime, bytes, now())
-      this.record(actor, 'media', id, 'upload', kind)
+    await this.db.transaction(async () => {
+      await this.db.prepare('INSERT INTO media VALUES(?,?,?,?,?)').run(id, kind, mime, bytes, now())
+      await this.record(actor, 'media', id, 'upload', kind)
     })
     return '/api/media/' + id
   }
-  mediaFor(actor: Actor, kind: Kind): string[] {
+  async mediaFor(actor: Actor, kind: Kind): Promise<string[]> {
     this.canEdit(actor, kind)
-    return this.db.prepare('SELECT id FROM media WHERE kind=? ORDER BY created_at DESC LIMIT 100').all(kind).map(row => '/api/media/' + String(row.id))
+    return (await this.db.prepare('SELECT id FROM media WHERE kind=? ORDER BY created_at DESC LIMIT 100').all(kind)).map(row => '/api/media/' + String(row.id))
   }
-  media(id: string, actor: Actor | null) {
+  async media(id: string, actor: Actor | null) {
     if (!/^[a-f0-9-]{36}$/.test(id)) return undefined
-    const row = this.db.prepare('SELECT kind,mime,bytes FROM media WHERE id=?').get(id)
+    const row = await this.db.prepare('SELECT kind,mime,bytes FROM media WHERE id=?').get(id)
     if (!row) return undefined
-    const published = this.includesAsset('/api/media/' + id)
+    const published = await this.includesAsset('/api/media/' + id)
     if (!published && (!actor || !kindRights[actor.role].includes(row.kind as Kind))) return undefined
     return { mime: String(row.mime), bytes: row.bytes as Uint8Array, published }
   }
-  includesAsset(url: string) {
-    return Boolean(this.db.prepare(`SELECT 1 FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
-      WHERE i.kind NOT IN ('response','social') AND COALESCE(json_extract(v.data,'$.archived'),0)=0
+  async includesAsset(url: string) {
+    return Boolean(await this.db.prepare(`SELECT 1 FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
+      WHERE i.kind NOT IN ('response','social') AND COALESCE(CAST(json_extract(v.data,'$.archived') AS TEXT),'0') NOT IN ('1','true')
       AND (json_extract(v.data,'$.image')=? OR (i.kind='banner' AND json_extract(v.data,'$.slug')='trang-chu'
         AND COALESCE(json_extract(v.data,'$.image'),'')<>'' AND json_extract(v.data,'$.mobileImage')=?)) LIMIT 1`).get(url, url))
   }
-  products(includeArchived = false): Product[] {
-    return (this.db.prepare(`SELECT i.kind,v.*,COALESCE(inv.stock,0) stock FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
-      LEFT JOIN inventory inv ON i.id=inv.id WHERE i.kind='product' AND (? OR COALESCE(json_extract(v.data,'$.archived'),0)=0) ORDER BY i.rowid`).all(Number(includeArchived)) as (RevisionRow & { stock: number })[])
+  async products(includeArchived = false): Promise<Product[]> {
+    return (await this.db.prepare(`SELECT i.kind,v.*,COALESCE(inv.stock,0) stock FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
+      LEFT JOIN inventory inv ON i.id=inv.id WHERE i.kind='product' AND (?=1 OR COALESCE(CAST(json_extract(v.data,'$.archived') AS TEXT),'0') NOT IN ('1','true')) ORDER BY i.rowid`).all(Number(includeArchived)) as (RevisionRow & { stock: number })[])
       .map(row => ({ ...decode(row), wholesale: null, stock: row.stock }))
   }
-  drafts(actor: Actor) {
-    return (this.db.prepare('SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND i.current=v.version ORDER BY v.updated_at DESC').all() as RevisionRow[])
+  async drafts(actor: Actor) {
+    return (await this.db.prepare('SELECT i.kind,v.* FROM items i JOIN versions v ON i.id=v.id AND i.current=v.version ORDER BY v.updated_at DESC').all() as RevisionRow[])
       .filter(row => kindRights[actor.role].includes(row.kind)).map(decode)
   }
-  history(actor: Actor, id: string) {
-    const row = this.revision(id)
+  async history(actor: Actor, id: string) {
+    const row = await this.revision(id)
     this.canEdit(actor, row.kind)
-    return (this.db.prepare('SELECT i.kind,v.* FROM versions v JOIN items i ON i.id=v.id WHERE i.id=? ORDER BY version DESC').all(id) as RevisionRow[]).map(decode)
+    return (await this.db.prepare('SELECT i.kind,v.* FROM versions v JOIN items i ON i.id=v.id WHERE i.id=? ORDER BY v.version DESC').all(id) as RevisionRow[]).map(decode)
   }
   private canEdit(actor: Actor, kind: Kind) {
     if (!kindRights[actor.role].includes(kind)) throw new StoreError('Bạn không có quyền với loại nội dung này.', 403)
   }
-  save(actor: Actor, kind: Kind, value: Record<string, unknown>, id?: string, expected?: number) {
+  async save(actor: Actor, kind: Kind, value: Record<string, unknown>, id?: string, expected?: number) {
     if (!kinds.includes(kind)) throw new StoreError('Loại nội dung không hợp lệ.')
     this.canEdit(actor, kind)
     const data = clean(kind, value)
-    return this.transaction(() => {
+    return this.db.transaction(async () => {
       const item = id || randomUUID()
-      const previous = id ? this.revision(id) : null
-      if (kind === 'shipping' && !previous && this.db.prepare("SELECT 1 FROM items WHERE kind='shipping'").get()) {
+      const previous = id ? await this.revision(id) : null
+      if (kind === 'shipping' && !previous && await this.db.prepare("SELECT 1 FROM items WHERE kind='shipping'").get()) {
         throw new StoreError('Hãy mở phiên bản phí giao hàng hiện có để chỉnh sửa.', 409)
       }
       if (previous && (previous.kind !== kind || previous.version !== expected)) throw new StoreError('Phiên bản đã thay đổi. Tải lại trước khi lưu.', 409)
       if (kind === 'product') {
-        const existing = this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(data.sku)
+        const existing = await this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(data.sku)
         if (existing && existing.id !== item) throw new StoreError('SKU đã được sử dụng.', 409)
-        const pending = this.drafts({ id: actor.id, role: 'owner', source: actor.source })
+        const pending = (await this.drafts({ id: actor.id, role: 'owner', source: actor.source }))
           .find(row => row.kind === 'product' && row.id !== item && row.sku === data.sku)
         if (pending) throw new StoreError('SKU đã có trong bản nháp khác.', 409)
       }
       const version = (previous?.version ?? 0) + 1
       if (previous) {
-        const pendingDelivery = this.db.prepare("SELECT 1 FROM outbox WHERE id=? AND version=? AND state='sending'").get(item, previous.version)
+        const pendingDelivery = await this.db.prepare("SELECT 1 FROM outbox WHERE id=? AND version=? AND state='sending'").get(item, previous.version)
         if (pendingDelivery) throw new StoreError('Phiên bản này đang được gửi.', 409)
-        this.db.prepare("UPDATE outbox SET state='superseded',updated_at=? WHERE id=? AND version=? AND state='manual'").run(now(), item, previous.version)
-        this.db.prepare('UPDATE items SET current=? WHERE id=?').run(version, item)
-      } else this.db.prepare('INSERT INTO items VALUES(?,?,?,NULL)').run(item, kind, version)
-      this.db.prepare("INSERT INTO versions VALUES(?,?,'draft',?,?,NULL,'',?)").run(item, version, JSON.stringify(data), actor.id, now())
-      this.record(actor, kind, item, 'save', String(version))
-      return this.revision(item)
+        await this.db.prepare("UPDATE outbox SET state='superseded',updated_at=? WHERE id=? AND version=? AND state='manual'").run(now(), item, previous.version)
+        await this.db.prepare('UPDATE items SET current=? WHERE id=?').run(version, item)
+      } else await this.db.prepare('INSERT INTO items VALUES(?,?,?,NULL)').run(item, kind, version)
+      await this.db.prepare("INSERT INTO versions VALUES(?,?,'draft',?,?,NULL,'',?)").run(item, version, JSON.stringify(data), actor.id, now())
+      await this.record(actor, kind, item, 'save', String(version))
+      return await this.revision(item)
     })
   }
-  review(actor: Actor, id: string, expected: number, action: string, note = '') {
-    return this.transaction(() => {
-      const row = this.revision(id)
+  async review(actor: Actor, id: string, expected: number, action: string, note = '') {
+    return this.db.transaction(async () => {
+      const row = await this.revision(id)
       this.canEdit(actor, row.kind)
       if (row.version !== expected) throw new StoreError('Phiên bản đã thay đổi.', 409)
       const ownerWeb = actor.role === 'owner' && actor.source === 'web'
@@ -284,80 +272,80 @@ export class Store {
       if (!choice || (action !== 'submit' && !ownerWeb)) throw new StoreError('Chỉ chủ cửa hàng được thực hiện thao tác này trong quản trị web.', 403)
       if (row.status !== choice.from) throw new StoreError('Trạng thái phiên bản đã thay đổi.', 409)
       if (action === 'changes' && !note.trim()) throw new StoreError('Hãy nhập nội dung cần sửa.')
-      if (action === 'publish') return this.publish(row, actor)
-      this.db.prepare('UPDATE versions SET status=?, approved_by=?, note=?, updated_at=? WHERE id=? AND version=?')
+      if (action === 'publish') return await this.publish(row, actor)
+      await this.db.prepare('UPDATE versions SET status=?, approved_by=?, note=?, updated_at=? WHERE id=? AND version=?')
         .run(choice.to, action === 'approve' ? actor.id : null, text(note, 1200), now(), id, expected)
-      this.record(actor, row.kind, id, action, String(expected))
-      return this.revision(id)
+      await this.record(actor, row.kind, id, action, String(expected))
+      return await this.revision(id)
     })
   }
-  private publish(row: Version, actor: Actor) {
+  private async publish(row: Version, actor: Actor) {
     if (row.status !== 'approved' || !row.approved_by) throw new StoreError('Phiên bản cần được chủ cửa hàng duyệt.', 409)
     if (row.scheduledAt && row.scheduledAt > now()) throw new StoreError('Chưa đến giờ xuất bản.', 409)
     if (row.kind === 'social') {
-      const queued = this.db.prepare("INSERT OR IGNORE INTO outbox VALUES(?,?,?,'manual',?)").run(row.id, row.version, row.target, now())
-      if (queued.changes) this.record(actor, row.kind, row.id, 'queue-manual', String(row.version))
-      return this.revision(row.id)
+      const queued = await this.db.prepare("INSERT INTO outbox VALUES(?,?,?,'manual',?) ON CONFLICT DO NOTHING").run(row.id, row.version, row.target, now())
+      if (queued.changes) await this.record(actor, row.kind, row.id, 'queue-manual', String(row.version))
+      return await this.revision(row.id)
     }
-    if (row.kind !== 'response' && this.publicItems(row.kind).some(item => item.id !== row.id && item.slug === row.slug)) {
+    if (row.kind !== 'response' && (await this.publicItems(row.kind)).some(item => item.id !== row.id && item.slug === row.slug)) {
       throw new StoreError('Slug công khai đã tồn tại.', 409)
     }
     if (row.kind === 'product') {
-      const existing = this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(row.sku)
+      const existing = await this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(row.sku)
       if (existing && existing.id !== row.id) throw new StoreError('SKU công khai đã tồn tại.', 409)
-      this.db.prepare('INSERT INTO catalog_keys VALUES(?,?) ON CONFLICT(id) DO UPDATE SET sku=excluded.sku').run(row.id, row.sku)
-      this.db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,0)').run(row.id)
+      await this.db.prepare('INSERT INTO catalog_keys VALUES(?,?) ON CONFLICT(id) DO UPDATE SET sku=excluded.sku').run(row.id, row.sku)
+      await this.db.prepare('INSERT INTO inventory VALUES(?,0) ON CONFLICT DO NOTHING').run(row.id)
     }
-    if (row.kind !== 'response') this.db.prepare('UPDATE items SET public_version=? WHERE id=?').run(row.version, row.id)
-    this.db.prepare("UPDATE versions SET status='published',updated_at=? WHERE id=? AND version=?").run(now(), row.id, row.version)
-    this.record(actor, row.kind, row.id, 'publish', String(row.version))
-    return this.revision(row.id)
+    if (row.kind !== 'response') await this.db.prepare('UPDATE items SET public_version=? WHERE id=?').run(row.version, row.id)
+    await this.db.prepare("UPDATE versions SET status='published',updated_at=? WHERE id=? AND version=?").run(now(), row.id, row.version)
+    await this.record(actor, row.kind, row.id, 'publish', String(row.version))
+    return await this.revision(row.id)
   }
-  runDue() {
-    const due = this.drafts({ id: 'scheduler', role: 'owner', source: 'web' })
+  async runDue() {
+    const due = (await this.drafts({ id: 'scheduler', role: 'owner', source: 'web' }))
       .filter(row => row.status === 'approved' && row.scheduledAt && row.scheduledAt <= now())
-    return due.map(row => {
+    return Promise.all(due.map(async row => {
       try {
-        return this.transaction(() => {
-          const current = this.revision(row.id)
+        return this.db.transaction(async () => {
+          const current = await this.revision(row.id)
           if (current.version !== row.version) throw new StoreError('Phiên bản đã đổi.', 409)
-          if (current.kind === 'social' && this.db.prepare('SELECT 1 FROM outbox WHERE id=? AND version=?').get(row.id, row.version)) return { id: row.id, status: 'queued' }
-          return { id: row.id, status: this.publish(current, { id: 'scheduler', role: 'owner', source: 'web' }).status }
+          if (current.kind === 'social' && await this.db.prepare('SELECT 1 FROM outbox WHERE id=? AND version=?').get(row.id, row.version)) return { id: row.id, status: 'queued' }
+          return { id: row.id, status: (await this.publish(current, { id: 'scheduler', role: 'owner', source: 'web' })).status }
         })
       } catch (error) { return { id: row.id, status: 'error', message: error instanceof StoreError ? error.message : 'Không thể xuất bản.' } }
-    })
+    }))
   }
-  manualSocial(actor: Actor, id: string, version: number) {
+  async manualSocial(actor: Actor, id: string, version: number) {
     this.require(actor, ['owner'])
     if (actor.source !== 'web') throw new StoreError('Hãy xác nhận trong quản trị web.', 403)
-    return this.transaction(() => {
-      const row = this.revision(id)
+    return this.db.transaction(async () => {
+      const row = await this.revision(id)
       if (row.version !== version || row.kind !== 'social' || !row.approved_by) throw new StoreError('Phiên bản duyệt đã thay đổi.', 409)
       if (row.status === 'published') return row
-      const result = this.db.prepare("UPDATE outbox SET state='sent_manual',updated_at=? WHERE id=? AND version=? AND channel=? AND state='manual'").run(now(), id, version, row.target)
+      const result = await this.db.prepare("UPDATE outbox SET state='sent_manual',updated_at=? WHERE id=? AND version=? AND channel=? AND state='manual'").run(now(), id, version, row.target)
       if (result.changes !== 1 || row.status !== 'approved') throw new StoreError('Cần đưa bản đã duyệt vào hàng chờ đăng thủ công.', 409)
-      this.db.prepare("UPDATE versions SET status='published',updated_at=? WHERE id=? AND version=?").run(now(), id, version)
-      this.record(actor, 'social', id, 'confirm-manual', String(version))
-      return this.revision(id)
+      await this.db.prepare("UPDATE versions SET status='published',updated_at=? WHERE id=? AND version=?").run(now(), id, version)
+      await this.record(actor, 'social', id, 'confirm-manual', String(version))
+      return await this.revision(id)
     })
   }
-  stock(actor: Actor, id: string, before: number, after: number) {
+  async stock(actor: Actor, id: string, before: number, after: number) {
     this.require(actor, ['owner', 'shipping'])
     if (!Number.isSafeInteger(after) || after < 0 || after > 1_000_000) throw new StoreError('Tồn kho phải là số nguyên không âm.')
-    return this.transaction(() => {
-      const result = this.db.prepare('UPDATE inventory SET stock=? WHERE id=? AND stock=?').run(after, id, before)
+    return this.db.transaction(async () => {
+      const result = await this.db.prepare('UPDATE inventory SET stock=? WHERE id=? AND stock=?').run(after, id, before)
       if (result.changes !== 1) throw new StoreError('Tồn đã thay đổi. Tải lại trước khi cập nhật.', 409)
-      this.record(actor, 'inventory', id, 'adjust', `${before} → ${after}`)
+      await this.record(actor, 'inventory', id, 'adjust', `${before} → ${after}`)
     })
   }
-  areas(): Record<string, number> {
-    const published = this.publicItems('shipping')[0]
+  async areas(): Promise<Record<string, number>> {
+    const published = (await this.publicItems('shipping'))[0]
     if (published) return shippingFees(published.body)
-    const row = this.db.prepare("SELECT value FROM settings WHERE key='areas'").get()
+    const row = await this.db.prepare("SELECT value FROM settings WHERE key='areas'").get()
     if (row) return JSON.parse(String(row.value))
     return process.env.PK665_DEMO === '1' ? { 'Nội thành (thử nghiệm)': 25000, 'Ngoại thành (thử nghiệm)': 35000 } : {}
   }
-  ownerSetting(actor: Actor, key: string, input: unknown) {
+  async ownerSetting(actor: Actor, key: string, input: unknown) {
     this.require(actor, ['owner'])
     if (actor.source !== 'web') throw new StoreError('Cấu hình yêu cầu quản trị web.', 403)
     if (key === 'channels') {
@@ -366,31 +354,31 @@ export class Store {
         if (!['zalo', 'facebook', 'instagram', 'tiktok'].includes(name) || typeof url !== 'string' || !url.startsWith('https://')) throw new StoreError('Kênh phải dùng liên kết HTTPS.')
       }
     } else throw new StoreError('Không tìm thấy cấu hình.', 404)
-    this.transaction(() => {
-      this.db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, JSON.stringify(input))
-      this.record(actor, 'settings', key, 'update')
+    await this.db.transaction(async () => {
+      await this.db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, JSON.stringify(input))
+      await this.record(actor, 'settings', key, 'update')
     })
   }
-  channels(): Record<string, string> {
-    const row = this.db.prepare("SELECT value FROM settings WHERE key='channels'").get()
+  async channels(): Promise<Record<string, string>> {
+    const row = await this.db.prepare("SELECT value FROM settings WHERE key='channels'").get()
     return row ? JSON.parse(String(row.value)) : {}
   }
-  private replay<T>(kind: string, key: string, fingerprint: string, fn: () => T): T {
+  private async replay<T>(kind: string, key: string, fingerprint: string, fn: () => Promise<T>): Promise<T> {
     if (!/^[a-zA-Z0-9-]{22,100}$/.test(key)) throw new StoreError('Mã yêu cầu không hợp lệ.')
-    const previous = this.db.prepare('SELECT fingerprint,result FROM requests WHERE kind=? AND request=?').get(kind, key)
+    const previous = await this.db.prepare('SELECT fingerprint,result FROM requests WHERE kind=? AND request=?').get(kind, key)
     if (previous) {
       if (previous.fingerprint !== fingerprint) throw new StoreError('Mã yêu cầu đã dùng với dữ liệu khác.', 409)
       return JSON.parse(String(previous.result))
     }
-    const result = fn()
-    this.db.prepare('INSERT INTO requests VALUES(?,?,?,?)').run(kind, key, fingerprint, JSON.stringify(result))
+    const result = await fn()
+    await this.db.prepare('INSERT INTO requests VALUES(?,?,?,?)').run(kind, key, fingerprint, JSON.stringify(result))
     return result
   }
-  private cartLines(input: unknown): OrderLine[] {
+  private async cartLines(input: unknown): Promise<OrderLine[]> {
     if (!Array.isArray(input) || !input.length || input.length > 60) throw new StoreError('Giỏ hàng trống hoặc có quá nhiều dòng.')
     const errors: string[] = []
     const ids = new Set<string>()
-    const products = new Map(this.products().map(product => [product.id, product]))
+    const products = new Map((await this.products()).map(product => [product.id, product]))
     const lines: OrderLine[] = []
     for (const line of input) {
       const product = products.get(line?.id)
@@ -406,42 +394,42 @@ export class Store {
     if (errors.length) throw new StoreError('Cần cập nhật giỏ hàng.', 409, errors)
     return lines
   }
-  checkout(input: Record<string, unknown>) {
+  async checkout(input: Record<string, unknown>) {
     const name = text(input.name, 120), phone = text(input.phone, 30), address = text(input.address, 300), area = text(input.area, 100)
     if (!name || !/^[+\d ()-]{8,24}$/.test(phone) || !address) throw new StoreError('Hãy kiểm tra tên, số điện thoại và địa chỉ.')
-    return this.transaction(() => this.replay('checkout', text(input.key, 100), digest(JSON.stringify([name, phone, address, area, input.lines, input.fee])), () => {
-      const fee = Object.entries(this.areas()).find(([key]) => key === area)?.[1]
+    return this.db.transaction(async () => await this.replay('checkout', text(input.key, 100), digest(JSON.stringify([name, phone, address, area, input.lines, input.fee])), async () => {
+      const fee = Object.entries(await this.areas()).find(([key]) => key === area)?.[1]
       if (fee === undefined || fee !== input.fee) throw new StoreError('Khu vực hoặc phí giao hàng đã thay đổi.', 409)
-      const lines = this.cartLines(input.lines)
+      const lines = await this.cartLines(input.lines)
       for (const line of lines) {
-        const result = this.db.prepare('UPDATE inventory SET stock=stock-? WHERE id=? AND stock>=?').run(line.quantity, line.id, line.quantity)
+        const result = await this.db.prepare('UPDATE inventory SET stock=stock-? WHERE id=? AND stock>=?').run(line.quantity, line.id, line.quantity)
         if (result.changes !== 1) throw new StoreError('Tồn đã thay đổi.', 409)
       }
       const id = 'PK' + randomBytes(6).toString('hex').toUpperCase()
       const tracking = randomBytes(24).toString('base64url')
       const total = fee + lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
-      this.db.prepare("INSERT INTO orders VALUES(?,?,?,?,?,?,'pending','unpaid','unassigned','',?,?,?,1,?)")
+      await this.db.prepare("INSERT INTO orders VALUES(?,?,?,?,?,?,'pending','unpaid','unassigned','',?,?,?,1,?)")
         .run(id, tracking, name, phone, address, area, fee, total, JSON.stringify(lines), now())
-      this.record({ id: 'guest', role: 'sales', source: 'web' }, 'order', id, 'checkout')
+      await this.record({ id: 'guest', role: 'sales', source: 'web' }, 'order', id, 'checkout')
       return { id, tracking }
     }))
   }
-  tracking(token: string) {
+  async tracking(token: string) {
     if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return undefined
-    return this.db.prepare('SELECT id,status,payment,shipment,waybill,created_at FROM orders WHERE tracking=?').get(token)
+    return await this.db.prepare('SELECT id,status,payment,shipment,waybill,created_at FROM orders WHERE tracking=?').get(token)
   }
-  orders(actor: Actor, query = ''): Order[] {
+  async orders(actor: Actor, query = ''): Promise<Order[]> {
     this.require(actor, ['owner', 'sales', 'shipping', 'support'])
-    return (this.db.prepare('SELECT * FROM orders WHERE instr(upper(id),upper(?)) > 0 ORDER BY created_at DESC LIMIT 100').all(query) as (Omit<Order, 'lines'> & { data: string })[])
-      .map(({ data, ...row }) => ({ ...row, lines: JSON.parse(data), tracking: '' }))
+    return (await this.db.prepare('SELECT * FROM orders WHERE instr(upper(id),upper(?)) > 0 ORDER BY created_at DESC LIMIT 100').all(query) as (Omit<Order, 'lines'> & { data: string })[])
+      .map(({ data, ...row }) => ({ ...row, total: Number(row.total), lines: JSON.parse(data), tracking: '' }))
   }
-  updateOrder(actor: Actor, id: string, rev: number, input: Record<string, unknown>) {
+  async updateOrder(actor: Actor, id: string, rev: number, input: Record<string, unknown>) {
     this.require(actor, ['owner', 'sales', 'shipping'])
     const state = text(input.status, 30)
     const waybill = text(input.waybill, 100)
     const note = text(input.note, 1200)
-    return this.transaction(() => {
-      const row = this.db.prepare('SELECT * FROM orders WHERE id=?').get(id)
+    return this.db.transaction(async () => {
+      const row = await this.db.prepare('SELECT * FROM orders WHERE id=?').get(id)
       if (!row) throw new StoreError('Đơn hàng không tồn tại.', 404)
       if (row.rev !== rev) throw new StoreError('Đơn hàng vừa được cập nhật.', 409)
       const old = String(row.status)
@@ -451,7 +439,7 @@ export class Store {
         if (['cancelled', 'returned'].includes(state) && input.confirm !== true) throw new StoreError('Cần xác nhận việc hoàn tồn.')
         if (['cancelled', 'returned'].includes(state)) {
           for (const line of JSON.parse(String(row.data)) as OrderLine[]) {
-            this.db.prepare('UPDATE inventory SET stock=stock+? WHERE id=?').run(line.quantity, line.id)
+            await this.db.prepare('UPDATE inventory SET stock=stock+? WHERE id=?').run(line.quantity, line.id)
           }
         }
       }
@@ -460,44 +448,44 @@ export class Store {
       const paymentTransitions: Record<string, string[]> = { unpaid: ['collected'], collected: ['reconciled', 'refunded'], reconciled: ['refunded'], refunded: [] }
       if (payment !== row.payment && (!paymentTransitions[String(row.payment)]?.includes(payment) || actor.role === 'shipping')) throw new StoreError('Trạng thái thu tiền không hợp lệ.')
       const shipment = next === 'delivered' ? 'delivered' : next === 'handed_off' ? 'in_transit' : ['cancelled', 'returned'].includes(next) ? next : waybill || row.waybill ? 'prepared' : 'unassigned'
-      this.db.prepare('UPDATE orders SET status=?,payment=?,shipment=?,waybill=?,rev=rev+1 WHERE id=?').run(next, payment, shipment, waybill || String(row.waybill), id)
-      this.record(actor, 'order', id, 'update', [`${old} → ${next}`, note].filter(Boolean).join(' · '))
+      await this.db.prepare('UPDATE orders SET status=?,payment=?,shipment=?,waybill=?,rev=rev+1 WHERE id=?').run(next, payment, shipment, waybill || String(row.waybill), id)
+      await this.record(actor, 'order', id, 'update', [`${old} → ${next}`, note].filter(Boolean).join(' · '))
     })
   }
-  contact(input: Record<string, unknown>) {
+  async contact(input: Record<string, unknown>) {
     const name = text(input.name, 120), phone = text(input.phone, 30), message = text(input.message, 2000)
     const kind = input.kind === 'wholesale' ? 'wholesale' : 'support'
     if (!name || !/^[+\d ()-]{8,24}$/.test(phone) || !message) throw new StoreError('Hãy kiểm tra tên, số điện thoại và nội dung.')
-    return this.transaction(() => this.replay('contact', text(input.key, 100), digest(JSON.stringify([name, phone, message, kind])), () => {
+    return this.db.transaction(async () => await this.replay('contact', text(input.key, 100), digest(JSON.stringify([name, phone, message, kind])), async () => {
       const id = randomUUID()
-      this.db.prepare('INSERT INTO contacts(id,kind,name,phone,message,created_at) VALUES(?,?,?,?,?,?)').run(id, kind, name, phone, message, now())
-      this.record({ id: 'guest', role: 'support', source: 'web' }, 'contact', id, 'create')
+      await this.db.prepare('INSERT INTO contacts(id,kind,name,phone,message,created_at) VALUES(?,?,?,?,?,?)').run(id, kind, name, phone, message, now())
+      await this.record({ id: 'guest', role: 'support', source: 'web' }, 'contact', id, 'create')
       return { id }
     }))
   }
-  contacts(actor: Actor): Contact[] {
+  async contacts(actor: Actor): Promise<Contact[]> {
     this.require(actor, ['owner', 'support', 'sales'])
-    return this.db.prepare(`SELECT * FROM contacts WHERE (? = 0 OR kind = 'wholesale')
+    return await this.db.prepare(`SELECT * FROM contacts WHERE (? = 0 OR kind = 'wholesale')
       ORDER BY created_at DESC, id DESC LIMIT 100`).all(Number(actor.role === 'sales')) as Contact[]
   }
-  contactById(actor: Actor, id: string): Contact {
+  async contactById(actor: Actor, id: string): Promise<Contact> {
     this.require(actor, ['owner', 'support', 'sales'])
-    const row = this.db.prepare(`SELECT * FROM contacts WHERE id = ? AND (? = 0 OR kind = 'wholesale')`)
+    const row = await this.db.prepare(`SELECT * FROM contacts WHERE id = ? AND (? = 0 OR kind = 'wholesale')`)
       .get(id, Number(actor.role === 'sales')) as Contact | undefined
     if (!row) throw new StoreError('Không tìm thấy yêu cầu.', 404)
     return row
   }
-  relatedOrders(actor: Actor, contact: Contact) {
+  async relatedOrders(actor: Actor, contact: Contact) {
     this.require(actor, ['owner', 'support', 'sales'])
     if (actor.role === 'sales' && contact.kind !== 'wholesale') return []
-    return this.orders(actor).filter(order => customerPhone(order.phone) === customerPhone(contact.phone))
+    return (await this.orders(actor)).filter(order => customerPhone(order.phone) === customerPhone(contact.phone))
       .map(({ id, status }) => ({ id, status }))
   }
-  recentCustomers(actor: Actor, search: string) {
+  async recentCustomers(actor: Actor, search: string) {
     this.require(actor, ['owner', 'sales', 'support'])
     const customers = new Map<string, { name: string; phone: string; orders: { id: string; status: string }[] }>()
     const query = normalize(search.trim())
-    for (const order of this.orders(actor)) {
+    for (const order of await this.orders(actor)) {
       const phone = customerPhone(order.phone)
       const customer = customers.get(phone) ?? { name: order.name, phone: order.phone, orders: [] }
       customer.orders.push({ id: order.id, status: order.status })
@@ -505,94 +493,107 @@ export class Store {
     }
     return [...customers.values()].filter(customer => !query || normalize(customer.name + ' ' + customer.phone + ' ' + customerPhone(customer.phone)).includes(query))
   }
-  updateContact(actor: Actor, id: string, rev: number, input: Record<string, unknown>) {
+  async updateContact(actor: Actor, id: string, rev: number, input: Record<string, unknown>) {
     this.require(actor, ['owner', 'support', 'sales'])
     const status = text(input.status, 20), assigned = text(input.assigned, 120)
     if (!['open', 'working', 'closed'].includes(status)) throw new StoreError('Trạng thái yêu cầu không hợp lệ.')
-    this.transaction(() => {
-      const row = this.db.prepare('SELECT kind,rev FROM contacts WHERE id=?').get(id)
+    await this.db.transaction(async () => {
+      const row = await this.db.prepare('SELECT kind,rev FROM contacts WHERE id=?').get(id)
       if (!row || (actor.role === 'sales' && row.kind !== 'wholesale')) throw new StoreError('Không tìm thấy yêu cầu.', 404)
       if (row.rev !== rev) throw new StoreError('Yêu cầu vừa được cập nhật.', 409)
-      this.db.prepare('UPDATE contacts SET status=?,assigned=?,tags=?,notes=?,rev=rev+1 WHERE id=?')
+      await this.db.prepare('UPDATE contacts SET status=?,assigned=?,tags=?,notes=?,rev=rev+1 WHERE id=?')
         .run(status, assigned, text(input.tags, 200), text(input.notes, 2000), id)
-      this.record(actor, 'contact', id, 'update', status)
+      await this.record(actor, 'contact', id, 'update', status)
     })
   }
-  audit(actor: Actor, item?: string) {
+  async audit(actor: Actor, item?: string) {
     if (item) {
       this.require(actor, ['owner', 'sales', 'shipping', 'support'])
-      if (!this.db.prepare('SELECT id FROM orders WHERE id=?').get(item)) return []
-      return this.db.prepare("SELECT * FROM audit WHERE item=? AND kind='order' ORDER BY seq DESC LIMIT 100").all(item)
+      if (!await this.db.prepare('SELECT id FROM orders WHERE id=?').get(item)) return []
+      return await this.db.prepare("SELECT * FROM audit WHERE item=? AND kind='order' ORDER BY seq DESC LIMIT 100").all(item)
     }
     this.require(actor, ['owner'])
-    return this.db.prepare('SELECT * FROM audit ORDER BY seq DESC LIMIT 200').all()
+    return await this.db.prepare('SELECT * FROM audit ORDER BY seq DESC LIMIT 200').all()
   }
-  auditMcp(actor: Actor, tool: string, result: 'ok' | 'error') {
-    this.record(actor, 'mcp', tool, result)
+  async auditMcp(actor: Actor, tool: string, result: 'ok' | 'error') {
+    await this.record(actor, 'mcp', tool, result)
   }
   private require(actor: Actor, allowed: Role[]) {
     if (!allowed.includes(actor.role)) throw new StoreError('Bạn không có quyền thao tác.', 403)
   }
-  role(id: string): Role | undefined {
+  async role(id: string): Promise<Role | undefined> {
     if (id === process.env.PK665_OWNER_ID || (id === 'local-owner' && process.env.PK665_DEMO === '1')) return 'owner'
-    return this.db.prepare('SELECT role FROM users WHERE id=?').get(id)?.role as Role | undefined
+    return (await this.db.prepare('SELECT role FROM users WHERE id=?').get(id))?.role as Role | undefined
   }
-  setRole(actor: Actor, id: string, role: Role | '') {
+  async setRole(actor: Actor, id: string, role: Role | '') {
     this.require(actor, ['owner'])
     if (actor.source !== 'web' || !/^[0-9a-z-]{4,100}$/i.test(id) || id === process.env.PK665_OWNER_ID || id === 'local-owner' || role === 'owner' || (role && !roles.includes(role))) throw new StoreError('Tài khoản hoặc vai trò không hợp lệ.')
-    this.transaction(() => {
-      if (role) this.db.prepare('INSERT INTO users VALUES(?,?) ON CONFLICT(id) DO UPDATE SET role=excluded.role').run(id, role)
-      else this.db.prepare('DELETE FROM users WHERE id=?').run(id)
-      this.db.prepare('DELETE FROM sessions WHERE actor=?').run(id)
-      this.record(actor, 'user', id, 'role', role)
+    await this.db.transaction(async () => {
+      if (role) await this.db.prepare('INSERT INTO users VALUES(?,?) ON CONFLICT(id) DO UPDATE SET role=excluded.role').run(id, role)
+      else await this.db.prepare('DELETE FROM users WHERE id=?').run(id)
+      await this.db.prepare('DELETE FROM sessions WHERE actor=?').run(id)
+      await this.record(actor, 'user', id, 'role', role)
     })
   }
-  users(actor: Actor) {
+  async users(actor: Actor) {
     this.require(actor, ['owner'])
-    return this.db.prepare('SELECT * FROM users ORDER BY id').all()
+    return await this.db.prepare('SELECT * FROM users ORDER BY id').all()
   }
-  session(id: string) {
-    if (!this.role(id)) throw new StoreError('Tài khoản chưa được cấp quyền.', 403)
+  async session(id: string) {
+    if (!await this.role(id)) throw new StoreError('Tài khoản chưa được cấp quyền.', 403)
     const token = randomBytes(32).toString('base64url')
-    this.db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(token), id, Date.now() + 8 * 3600_000)
+    await this.db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(token), id, Date.now() + 8 * 3600_000)
     return token
   }
-  actor(token: string): Actor | null {
-    const row = this.db.prepare('SELECT actor FROM sessions WHERE hash=? AND expiry>?').get(digest(token), Date.now())
+  async actor(token: string): Promise<Actor | null> {
+    const row = await this.db.prepare('SELECT actor FROM sessions WHERE hash=? AND expiry>?').get(digest(token), Date.now())
     const id = String(row?.actor ?? '')
-    const role = this.role(id)
+    const role = await this.role(id)
     return role ? { id, role, source: 'web' } : null
   }
-  logout(token: string) { this.db.prepare('DELETE FROM sessions WHERE hash=?').run(digest(token)) }
-  revoke(actor: Actor, hash: string) {
+  async logout(token: string) { await this.db.prepare('DELETE FROM sessions WHERE hash=?').run(digest(token)) }
+  async revoke(actor: Actor, hash: string) {
     this.require(actor, ['owner'])
     if (actor.source !== 'web' || !/^[a-f0-9]{64}$/.test(hash)) throw new StoreError('Mã kết nối không hợp lệ.')
-    this.db.prepare('INSERT OR IGNORE INTO revoked VALUES(?,?,?)').run(hash, actor.id, now())
-    this.record(actor, 'oauth', hash.slice(0, 12), 'revoke')
+    await this.db.prepare('INSERT INTO revoked VALUES(?,?,?) ON CONFLICT DO NOTHING').run(hash, actor.id, now())
+    await this.record(actor, 'oauth', hash.slice(0, 12), 'revoke')
   }
-  revoked(hash: string) { return Boolean(this.db.prepare('SELECT 1 FROM revoked WHERE hash=?').get(hash)) }
-  connection(actor: Actor, hash: string, client: string) {
-    this.db.prepare(`INSERT INTO audit(kind,item,action,actor,source,detail,time)
+  async revoked(hash: string) { return Boolean(await this.db.prepare('SELECT 1 FROM revoked WHERE hash=?').get(hash)) }
+  async connection(actor: Actor, hash: string, client: string) {
+    await this.db.prepare(`INSERT INTO audit(kind,item,action,actor,source,detail,time)
       SELECT 'oauth',?,'connect',?,?,?,? WHERE NOT EXISTS
       (SELECT 1 FROM audit WHERE kind='oauth' AND item=? AND action='connect')`)
       .run(hash, actor.id, actor.source, client, now(), hash)
   }
-  connections(actor: Actor) {
+  async connections(actor: Actor) {
     this.require(actor, ['owner'])
-    return this.db.prepare(`SELECT a.item,a.actor,a.detail,a.time,CASE WHEN r.hash IS NULL THEN 0 ELSE 1 END revoked
+    return await this.db.prepare(`SELECT a.item,a.actor,a.detail,a.time,CASE WHEN r.hash IS NULL THEN 0 ELSE 1 END revoked
       FROM audit a LEFT JOIN revoked r ON a.item=r.hash
       WHERE a.kind='oauth' AND a.action='connect' ORDER BY a.seq DESC LIMIT 200`).all() as {
       item: string; actor: string; detail: string; time: string; revoked: number
     }[]
   }
 }
-export const isReadOnlyPreview = () => process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'preview'
+export const isReadOnlyPreview = () => process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'preview' && !process.env.PK665_DATABASE_URL
 
-let instance: Store | undefined
+let instance: Promise<Store> | undefined
 export function store(legacy: Legacy[] = []) {
-  if (isReadOnlyPreview()) return instance ??= new Store(':memory:', legacy, false)
+  instance ??= openStore(legacy).catch(error => {
+    instance = undefined
+    throw error
+  })
+  return instance
+}
+async function openStore(legacy: Legacy[]) {
+  if (process.env.PK665_DATABASE_URL) return new Store(new PostgresStoreDatabase(process.env.PK665_DATABASE_URL))
+  if (isReadOnlyPreview()) {
+    const preview = new Store(':memory:')
+    await preview.seed(legacy, false)
+    return preview
+  }
   if (process.env.VERCEL || process.env.PK665_ENV === 'production') throw new StoreError('Cần cấu hình kho dữ liệu dùng chung trước khi phát hành.', 503)
   const demo = process.env.PK665_DEMO === '1'
-  instance ??= new Store(resolve(process.env.PK665_DB || (demo ? 'var/demo.sqlite' : 'var/store.sqlite')), demo ? legacy : [])
-  return instance
+  const local = new Store(resolve(process.env.PK665_DB || (demo ? 'var/demo.sqlite' : 'var/store.sqlite')))
+  if (demo) await local.seed(legacy, true)
+  return local
 }

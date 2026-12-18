@@ -14,24 +14,24 @@ const reserved = new Set(['admin', 'api', 'san-pham', 'demo-ban-moi', ...Object.
 type PublicRoute = { type: 'home'; item?: Version } | { type: 'catalog' } |
   { type: 'section'; title: string } | { type: 'product'; item: Product } | { type: 'content'; item: Version }
 
-export function publicRoute(path: string[]): PublicRoute | undefined {
-  if (!path.length) return { type: 'home', item: store().publicItems('banner').find(item => item.slug === 'trang-chu') }
+export async function publicRoute(path: string[]): Promise<PublicRoute | undefined> {
+  if (!path.length) return { type: 'home', item: (await (await store()).publicItems('banner')).find(item => item.slug === 'trang-chu') }
   const [section, slug] = path
   if (path.length === 1) {
     if (section === 'san-pham') return { type: 'catalog' }
     if (Object.hasOwn(sectionNames, section)) return { type: 'section', title: sectionNames[section] }
     if (reserved.has(section)) return
-    const page = store().publicItems('page').find(item => item.slug === section)
+    const page = (await (await store()).publicItems('page')).find(item => item.slug === section)
     if (page) return { type: 'content', item: page }
   }
   if (path.length !== 2) return
   if (section === 'tra-cuu') return { type: 'section', title: sectionNames[section] }
   if (section === 'san-pham') {
-    const item = store().products().find(item => item.slug === slug)
+    const item = (await (await store()).products()).find(item => item.slug === slug)
     if (item) return { type: 'product', item }
   }
   if (section === 'bai-viet' || section === 'khuyen-mai') {
-    const item = store().publicItems(section === 'bai-viet' ? 'article' : 'banner')
+    const item = (await (await store()).publicItems(section === 'bai-viet' ? 'article' : 'banner'))
       .find(item => item.slug === slug && (section === 'bai-viet' || isOfferBanner(slug)))
     if (item) return { type: 'content', item }
   }
@@ -39,16 +39,16 @@ export function publicRoute(path: string[]): PublicRoute | undefined {
 
 export const allowsIndexing = () => !demo() && !isReadOnlyPreview() && process.env.PK665_INDEXABLE === '1'
 
-export function pageMetadata(path: string[]): Metadata {
+export async function pageMetadata(path: string[]): Promise<Metadata> {
   const hidden = { index: false, follow: false }
   if (path[0] === 'admin') return { title: 'Quản trị', robots: hidden }
   if (privateSections.has(path[0])) return { title: sectionNames[path[0]], robots: hidden }
-  const route = publicRoute(path)
+  const route = await publicRoute(path)
   if (!route) return { robots: hidden }
 
   const slug = path.at(-1) ?? 'trang-chu'
   const item = 'item' in route ? route.item : undefined
-  const seo = store().publicItems('seo').find(entry => entry.slug === slug)
+  const seo = (await (await store()).publicItems('seo')).find(entry => entry.slug === slug)
   const title = seo?.seoTitle || item?.seoTitle || seo?.title || item?.title ||
     (route.type === 'section' ? route.title : route.type === 'catalog' ? 'Tất cả phụ kiện' : 'Phụ kiện điện thoại và công nghệ')
   const description = seo?.seoDescription || item?.seoDescription || seo?.summary || item?.summary ||
@@ -64,14 +64,14 @@ export function pageMetadata(path: string[]): Metadata {
   }
 }
 
-export function sitemapPaths() {
-  const data = store()
+export async function sitemapPaths() {
+  const data = await store()
   const fixed = ['', '/san-pham', ...Object.keys(sectionNames).filter(section => !privateSections.has(section)).map(section => '/' + section)]
   return [
     ...fixed.map(path => ({ path })),
-    ...data.products().map(item => ({ path: '/san-pham/' + item.slug, updated: item.updated_at })),
-    ...data.publicItems('article').map(item => ({ path: '/bai-viet/' + item.slug, updated: item.updated_at })),
-    ...data.publicItems('banner').filter(item => isOfferBanner(item.slug)).map(item => ({ path: '/khuyen-mai/' + item.slug, updated: item.updated_at })),
-    ...data.publicItems('page').filter(item => !reserved.has(item.slug)).map(item => ({ path: '/' + item.slug, updated: item.updated_at })),
+    ...(await data.products()).map(item => ({ path: '/san-pham/' + item.slug, updated: item.updated_at })),
+    ...(await data.publicItems('article')).map(item => ({ path: '/bai-viet/' + item.slug, updated: item.updated_at })),
+    ...(await data.publicItems('banner')).filter(item => isOfferBanner(item.slug)).map(item => ({ path: '/khuyen-mai/' + item.slug, updated: item.updated_at })),
+    ...(await data.publicItems('page')).filter(item => !reserved.has(item.slug)).map(item => ({ path: '/' + item.slug, updated: item.updated_at })),
   ]
 }

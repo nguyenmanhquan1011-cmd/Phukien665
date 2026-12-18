@@ -39,8 +39,8 @@ test('OAuth MCP drafts stay private, need a web owner, and reject expired or rev
   const listed = await call('tools/list')
   assert.equal(listed.result.tools.some((entry: { name: string }) => entry.name === 'save_draft'), true)
   assert.equal(listed.result.tools.some((entry: { name: string }) => entry.name.includes('publish')), false)
-  const supportContact = store().contact({ name: 'Khách thử', phone: '0901234567', message: 'Cần tư vấn dây sạc. Gọi 090 123 4567 hoặc gửi khach@example.test.', key: randomUUID() })
-  const wholesaleContact = store().contact({ kind: 'wholesale', name: 'Khách sỉ thử', phone: '0907654321', message: 'Cần báo giá sỉ.', key: randomUUID() })
+  const supportContact = await (await store()).contact({ name: 'Khách thử', phone: '0901234567', message: 'Cần tư vấn dây sạc. Gọi 090 123 4567 hoặc gửi khach@example.test.', key: randomUUID() })
+  const wholesaleContact = await (await store()).contact({ kind: 'wholesale', name: 'Khách sỉ thử', phone: '0907654321', message: 'Cần báo giá sỉ.', key: randomUUID() })
   assert.equal(listed.result.tools.some((entry: { name: string }) => entry.name === 'contact_message'), false)
   assert.equal((await call('tools/call', { name: 'contact_message', arguments: { id: supportContact.id } })).error.code, -32602)
   info.scope += ' store:messages'
@@ -49,7 +49,7 @@ test('OAuth MCP drafts stay private, need a web owner, and reject expired or rev
     id: supportContact.id, kind: 'support', status: 'open', rev: 1, source: 'website',
     message: 'Cần tư vấn dây sạc. Gọi [số điện thoại đã ẩn] hoặc gửi [email đã ẩn].',
   })
-  store().setRole(owner, 'mcp-sales', 'sales')
+  await (await store()).setRole(owner, 'mcp-sales', 'sales')
   info.sub = 'mcp-sales'
   const denied = await call('tools/call', { name: 'contact_message', arguments: { id: supportContact.id } })
   assert.equal(denied.result.isError, true)
@@ -65,20 +65,20 @@ test('OAuth MCP drafts stay private, need a web owner, and reject expired or rev
   assert.deepEqual(await tool('list_drafts', { kind: 'social' }), [])
   assert.equal((await call('tools/call', { name: 'get_draft', arguments: { id: social.id } })).result.isError, true)
   info.sub = owner.id
-  assert.deepEqual(store().products(), [])
-  assert.deepEqual(store().publicItems('social'), [])
+  assert.deepEqual(await (await store()).products(), [])
+  assert.deepEqual(await (await store()).publicItems('social'), [])
   assert.match(product.preview, /^https:\/\/store.example\/admin\/nhap\//)
   assert.equal((await call('tools/call', { name: 'approve', arguments: {} })).error.code, -32602)
-  store().review(owner, product.id, product.version, 'approve')
-  store().review(owner, product.id, product.version, 'publish')
-  assert.equal(store().products()[0].title, 'Sản phẩm thử')
-  store().review(owner, social.id, social.version, 'changes', 'Đổi sang Facebook')
+  await (await store()).review(owner, product.id, product.version, 'approve')
+  await (await store()).review(owner, product.id, product.version, 'publish')
+  assert.equal((await (await store()).products())[0].title, 'Sản phẩm thử')
+  await (await store()).review(owner, social.id, social.version, 'changes', 'Đổi sang Facebook')
   const revised = await tool('save_draft', {
     id: social.id, version: social.version, kind: 'social', content: { title: 'Bài Facebook thử', target: 'facebook' },
   })
   await tool('submit_draft', { id: revised.id, version: revised.version })
-  assert.throws(() => store().review(owner, social.id, social.version, 'approve'), { status: 409 })
-  store().review(owner, revised.id, revised.version, 'approve')
+  await assert.rejects(async () => (await store()).review(owner, social.id, social.version, 'approve'), { status: 409 })
+  await (await store()).review(owner, revised.id, revised.version, 'approve')
   info.aud = 'https://other.example/api/mcp'
   await assert.rejects(() => call('tools/list'), { status: 401 })
   info.aud = audience
@@ -89,6 +89,6 @@ test('OAuth MCP drafts stay private, need a web owner, and reject expired or rev
   info.sub = 'unknown-user'
   await assert.rejects(() => call('tools/list'), { status: 403 })
   info.sub = owner.id
-  store().revoke(owner, digest(token))
+  await (await store()).revoke(owner, digest(token))
   await assert.rejects(() => call('tools/list'), (error: unknown) => error instanceof StoreError && error.status === 401)
 })

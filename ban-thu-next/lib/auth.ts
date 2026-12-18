@@ -18,8 +18,8 @@ export function sessionCookie(token: string) {
 export function sessionToken(headers: Headers) {
   return headers.get('cookie')?.match(/(?:^|;\s*)pk665_session=([\w-]+)/)?.[1] ?? ''
 }
-export function admin(request: Request): Actor {
-  const actor = store().actor(sessionToken(request.headers))
+export async function admin(request: Request): Promise<Actor> {
+  const actor = await (await store()).actor(sessionToken(request.headers))
   if (!actor) throw new StoreError('Hãy đăng nhập quản trị.', 401)
   return actor
 }
@@ -28,7 +28,7 @@ export async function login(input: Record<string, unknown>) {
     const secret = process.env.PK665_DEMO_PASSWORD || ''
     if (secret.length < 12) throw new StoreError('Chưa thiết lập mật khẩu thử nghiệm.', 503)
     if (typeof input.password !== 'string' || !safeEqual(input.password, secret)) throw new StoreError('Mật khẩu thử nghiệm không đúng.', 401)
-    return store().session('local-owner')
+    return await (await store()).session('local-owner')
   }
   const supabase = process.env.PK665_SUPABASE_URL
   const key = process.env.PK665_SUPABASE_PUBLISHABLE_KEY
@@ -51,7 +51,7 @@ export async function login(input: Record<string, unknown>) {
   if (!response.ok) throw new StoreError('Mã hết hạn hoặc không đúng.', 401)
   const { user } = await response.json()
   if (!user?.id || !user.email_confirmed_at || user.email?.toLowerCase() !== email) throw new StoreError('Chưa xác minh email.', 401)
-  return store().session(user.id)
+  return await (await store()).session(user.id)
 }
 export const mcpMetadata = () => ({
   resource: resource(), authorization_servers: process.env.PK665_OAUTH_ISSUER ? [process.env.PK665_OAUTH_ISSUER] : [],
@@ -68,7 +68,7 @@ export async function mcpActor(request: Request) {
   const token = request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9._~+/-]+=*)$/i)?.[1]
   if (!token || token.length > 8000) throw new StoreError('Cần token OAuth.', 401)
   const hash = digest(token)
-  if (store().revoked(hash)) throw new StoreError('Token đã bị thu hồi.', 401)
+  if (await (await store()).revoked(hash)) throw new StoreError('Token đã bị thu hồi.', 401)
   const encode = (value: string) => new URLSearchParams({ v: value }).toString().slice(2)
   const credentials = Buffer.from(encode(introspectionUser) + ':' + encode(secret)).toString('base64')
   const response = await fetch(endpoint, {
@@ -87,10 +87,10 @@ export async function mcpActor(request: Request) {
   const id = process.env.PK665_OAUTH_OWNER_SUB && info.sub === process.env.PK665_OAUTH_OWNER_SUB
     ? process.env.PK665_OWNER_ID ?? (demo() ? 'local-owner' : info.sub)
     : info.sub
-  const role = store().role(id)
+  const role = await (await store()).role(id)
   if (!role) throw new StoreError('Tài khoản chưa có vai trò.', 403)
   const actor: Actor = { id, role, source: 'mcp' }
-  store().connection(actor, hash, String(info.client_id || '').slice(0, 200))
+  await (await store()).connection(actor, hash, String(info.client_id || '').slice(0, 200))
   const scopes = new Set(typeof info.scope === 'string' ? info.scope.split(/\s+/) : [])
   return { actor, scopes }
 }

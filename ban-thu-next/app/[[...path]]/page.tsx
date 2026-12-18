@@ -21,11 +21,11 @@ export default async function Page({ params, searchParams }: Props) {
   if (section === 'admin' && isReadOnlyPreview()) notFound()
   if (section === 'admin') return <Admin path={path.slice(1)} query={query} />
   if (section === 'index.html' || section === 'demo-ban-moi') return <ShopFrame><Home /></ShopFrame>
-  const route = publicRoute(path)
+  const route = await publicRoute(path)
   if (!route) {
     const kind = paths[section]
-    const next = path.length === 2 && kind ? store().redirectFor(kind, slug)
-      : path.length === 1 ? store().redirectFor('page', section) : undefined
+    const next = path.length === 2 && kind ? await (await store()).redirectFor(kind, slug)
+      : path.length === 1 ? await (await store()).redirectFor('page', section) : undefined
     if (next) permanentRedirect(kind ? '/' + section + '/' + next : '/' + next)
     notFound()
   }

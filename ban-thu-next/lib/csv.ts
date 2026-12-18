@@ -29,13 +29,13 @@ export function parseCsv(source: string) {
   if (row.some(x => x.trim())) rows.push(row)
   return rows
 }
-export function importCsv(store: Store, actor: Actor, source: string, apply: boolean) {
+export async function importCsv(store: Store, actor: Actor, source: string, apply: boolean) {
   if (!['owner', 'sales'].includes(actor.role)) throw new StoreError('Bạn không có quyền nhập sản phẩm.', 403)
   const [columns, ...rows] = parseCsv(source)
   if (!columns || rows.length > 100 || !['sku', 'title', 'category'].every(key => columns.includes(key)) || new Set(columns).size !== columns.length) {
     throw new StoreError('Tệp cần có các cột sku, title, category và tối đa 100 dòng.')
   }
-  const found = new Map(store.drafts(actor).filter(item => item.kind === 'product').map(item => [item.sku, item]))
+  const found = new Map((await store.drafts(actor)).filter(item => item.kind === 'product').map(item => [item.sku, item]))
   const seen = new Set<string>()
   const results = rows.map((cells, index) => {
     const values = Object.fromEntries(columns.map((key, i) => [key, (cells[i] ?? '').trim()]))
@@ -58,26 +58,27 @@ export function importCsv(store: Store, actor: Actor, source: string, apply: boo
     return { row: index + 2, sku, error, previous, content, status: same ? 'unchanged' : previous ? 'update' : 'new' }
   })
   const hasErrors = results.some(row => row.error)
-  return results.map(({ previous, content, ...row }) => {
+  const output: { row: number; sku: string; error: string; status: string; id?: string; version?: number }[] = []
+  for (const { previous, content, ...row } of results) {
     if (apply && !hasErrors && row.status !== 'unchanged') {
       try {
-        const saved = store.save(actor, 'product', content, previous?.id, previous?.version)
-        return { ...row, status: 'saved', id: saved.id, version: saved.version }
+        const saved = await store.save(actor, 'product', content, previous?.id, previous?.version)
+        output.push({ ...row, status: 'saved', id: saved.id, version: saved.version })
       } catch (error) {
         if (!(error instanceof StoreError)) throw error
-        return { ...row, error: error.message }
+        output.push({ ...row, error: error.message })
       }
-    }
-    return row
-  })
+    } else output.push(row)
+  }
+  return output
 }
-export function exportCsv(store: Store, actor: Actor) {
+export async function exportCsv(store: Store, actor: Actor) {
   if (!['owner', 'sales'].includes(actor.role)) throw new StoreError('Bạn không có quyền xuất sản phẩm.', 403)
   const escape = (input: unknown) => {
     let value = String(input ?? '')
     if (/^[=+\-@\t\r]/.test(value)) value = "'" + value
     return '"' + value.replaceAll('"', '""') + '"'
   }
-  return '\uFEFF' + [header.join(','), ...store.drafts(actor).filter(item => item.kind === 'product')
+  return '\uFEFF' + [header.join(','), ...(await store.drafts(actor)).filter(item => item.kind === 'product')
     .map(item => header.map(key => escape(item[key])).join(','))].join('\r\n')
 }

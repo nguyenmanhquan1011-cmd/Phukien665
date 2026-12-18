@@ -32,9 +32,9 @@ export function Search({ query = '', compact = false }: { query?: string; compac
     <button aria-label="Tìm kiếm" type="submit"><span aria-hidden="true" className="search-icon" /></button>
   </form>
 }
-export function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
-  const contact = contactPreview ?? store().publicItems('banner').find(item => item.slug === contactBarSlug)
-  const approvedMenu = store().publicItems('menu').flatMap(item => {
+export async function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
+  const contact = contactPreview ?? (await (await store()).publicItems('banner')).find(item => item.slug === contactBarSlug)
+  const approvedMenu = (await (await store()).publicItems('menu')).flatMap(item => {
     try {
       const url = new URL(item.body, siteOrigin())
       return url.origin === siteOrigin() && item.body.startsWith('/') ? [{ label: item.title, href: item.body }] : []
@@ -80,10 +80,10 @@ function ProductCard({ product }: { product: Product }) {
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
 const showcases = ['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06', 'slm-pd65-01', 'slm-pb10l-05', 'slm-hf-cf03']
-export function Home({ preview }: { preview?: Version }) {
-  const products = store().products()
+export async function Home({ preview }: { preview?: Version }) {
+  const products = await (await store()).products()
   const featured = showcases.flatMap(id => products.filter(product => product.id === id))
-  const approved = store().publicItems('banner')
+  const approved = await (await store()).publicItems('banner')
   const hero = preview?.slug === 'trang-chu' ? preview : approved.find(item => item.slug === 'trang-chu')
   const showSampleArt = demo() || isReadOnlyPreview()
   const heroImage = hero?.image || (showSampleArt ? '/media/accessories-hero.jpg' : '')
@@ -148,8 +148,8 @@ export function Home({ preview }: { preview?: Version }) {
     </Link></div>
   </>
 }
-export function Catalog({ query }: { query: Query }) {
-  const products = store().products()
+export async function Catalog({ query }: { query: Query }) {
+  const products = await (await store()).products()
   const q = param(query, 'q') ?? ''
   const cat = param(query, 'loai') ?? ''
   const device = param(query, 'may') ?? ''
@@ -180,9 +180,9 @@ export function Catalog({ query }: { query: Query }) {
     </div></div>
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
-export function ProductDetail({ product }: { product: Product }) {
+export async function ProductDetail({ product }: { product: Product }) {
   const currentUrl = siteOrigin() + '/san-pham/' + product.slug
-  const variants = product.family ? store().products().filter(item => item.family === product.family) : []
+  const variants = product.family ? (await (await store()).products()).filter(item => item.family === product.family) : []
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: product.title, sku: product.sku,
     ...(product.summary && { description: product.summary }),
@@ -213,27 +213,27 @@ export function PublicContent({ item }: { item: Version }) {
     {item.kind === 'article' && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema({ '@context': 'https://schema.org', '@type': 'Article', headline: item.title, description: item.summary, ...(item.image && { image: new URL(item.image, siteOrigin()).toString() }) }) }} />}
   </div>
 }
-export function PublicSection({ path, query }: { path: string[]; query: Query }) {
+export async function PublicSection({ path, query }: { path: string[]; query: Query }) {
   const [section, token] = path
   const title = sectionNames[section]
   if (!title) notFound()
-  const data = store()
+  const data = await store()
   let content: React.ReactNode
   let heading = title
   if (isReadOnlyPreview() && ['gio-hang','thanh-toan','tra-cuu','ban-si','lien-he'].includes(section)) {
     content = <div className="panel"><p>Liên hệ và giao dịch tại cửa hàng đang hoạt động.</p><a className="button primary" href="https://phukien665.vercel.app">Mở cửa hàng ↗</a></div>
-  } else if (section === 'gio-hang' || section === 'thanh-toan') content = <Cart areas={data.areas()} checkout={section === 'thanh-toan'} />
+  } else if (section === 'gio-hang' || section === 'thanh-toan') content = <Cart areas={await data.areas()} checkout={section === 'thanh-toan'} />
   else if (section === 'lien-he' || section === 'ban-si') content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} /><aside className="panel"><h2>{section === 'ban-si' ? 'Đặt theo số lượng' : 'Tra đúng phụ kiện'}</h2><p>{section === 'ban-si' ? 'Gửi danh sách mã hàng và số lượng. Nhân viên có thể tiếp nhận và phản hồi theo yêu cầu.' : 'Thêm mã phụ kiện hoặc dòng máy để cửa hàng xác định sản phẩm bạn đang tìm.'}</p></aside></div>
   else if (section === 'linh-kien') content = <div className="panel"><h2>Tìm linh kiện theo đời máy</h2><p>Gửi đời máy và mã linh kiện, nếu có, để được tư vấn.</p><Link className="button primary" href="/lien-he">Hỏi về linh kiện</Link></div>
   else if (section === 'tra-cuu') {
-    const order = token ? data.tracking(token) : undefined
+    const order = token ? await data.tracking(token) : undefined
     if (token && !order) notFound()
     if (order) {
       if (param(query, 'dat') === '1') heading = 'Đã ghi nhận đơn hàng'
       content = <div className="panel tracking"><p>Giữ liên kết trang này để theo dõi đơn.</p><dl><dt>Mã đơn</dt><dd>{String(order.id)}</dd><dt>Trạng thái</dt><dd>{orderLabel[String(order.status)]}</dd><dt>Mã vận đơn</dt><dd>{String(order.waybill || 'Đang cập nhật')}</dd></dl><Link className="button secondary" href="/san-pham">Tiếp tục mua sắm</Link></div>
     } else content = <div className="panel"><h2>Dùng liên kết tra cứu riêng</h2><p>Liên kết xuất hiện trên trang xác nhận sau khi bạn đặt hàng.</p><Link className="text-link" href="/lien-he">Liên hệ nếu cần trợ giúp</Link></div>
   } else {
-    const items = data.publicItems(section === 'bai-viet' ? 'article' : 'banner').filter(item => section === 'bai-viet' || isOfferBanner(item.slug))
+    const items = (await data.publicItems(section === 'bai-viet' ? 'article' : 'banner')).filter(item => section === 'bai-viet' || isOfferBanner(item.slug))
     content = items.length ? <div className="article-grid">{items.map(item => <article className="panel" key={item.id}>{item.image && <img src={item.image} alt="" width="320" height="200" loading="lazy" />}<h2><Link href={'/' + section + '/' + item.slug}>{item.title}</Link></h2><p>{item.summary}</p></article>)}</div> : <div className="empty"><h2>{section === 'bai-viet' ? 'Bài viết đang được cập nhật' : 'Chưa có ưu đãi đang công khai'}</h2><Link className="button secondary" href="/san-pham">Xem phụ kiện</Link></div>
   }
   return <div className="wrap inner"><Crumbs title={title} /><div className="page-heading"><h1>{heading}</h1></div>{content}</div>
