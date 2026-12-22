@@ -20,7 +20,7 @@ const groups: { path: string; label: string; icon: string; kinds: Kind[] }[] = [
 ]
 const revisionFields = [
   ['title', 'Tiêu đề'], ['slug', 'Đường dẫn'], ['body', 'Nội dung'],
-  ['summary', 'Tóm tắt'], ['image', 'Ảnh'], ['mobileImage', 'Ảnh điện thoại'], ['category', 'Danh mục'],
+  ['summary', 'Tóm tắt'], ['image', 'Ảnh'], ['imageAlt', 'ALT ảnh bìa'], ['mobileImage', 'Ảnh điện thoại'], ['category', 'Danh mục'],
   ['sku', 'SKU'], ['compatibility', 'Tương thích'], ['family', 'Nhóm biến thể'],
   ['variant', 'Biến thể'], ['archived', 'Ngừng bán'], ['price', 'Giá lẻ'], ['wholesale', 'Giá sỉ'],
   ['seoTitle', 'Tiêu đề SEO'], ['seoDescription', 'Mô tả SEO'], ['canonical', 'Canonical'],

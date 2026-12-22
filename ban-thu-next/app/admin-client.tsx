@@ -6,9 +6,12 @@ import { useRouter } from 'next/navigation'
 import { contactBarSlug, kindLabel, statusLabel } from '../lib/model'
 import type { Content, Kind, Version } from '../lib/model'
 import { post } from './shop-client'
+import { ArticleBody } from './article-body'
+import { articleImageMarkdown } from '../lib/article'
 
 export function Login({ demo }: { demo: boolean }) {
   const [sent, setSent] = useState(false)
+  const [useCode, setUseCode] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const router = useRouter()
@@ -18,7 +21,7 @@ export function Login({ demo }: { demo: boolean }) {
     setBusy(true)
     try {
       const fields = Object.fromEntries(new FormData(event.currentTarget))
-      const value = await post('login', { ...fields, action: demo ? 'demo' : sent ? 'verify' : 'start' })
+      const value = await post('login', { ...fields, action: demo ? 'demo' : useCode ? 'verify' : 'start' })
       if (value.signedIn) router.refresh()
       else setSent(true)
     } catch (problem) { setError((problem as Error).message) } finally { setBusy(false) }
@@ -26,9 +29,11 @@ export function Login({ demo }: { demo: boolean }) {
   return <form className="panel form-grid" onSubmit={submit}>
     <h1>Đăng nhập quản trị</h1>
     {demo ? <label>Mật khẩu thử nghiệm<input name="password" required type="password" autoComplete="current-password" /></label> :
-      <><label>Email<input name="email" required type="email" autoComplete="email" /></label>{sent && <label>Mã gửi qua email<input name="code" required autoComplete="one-time-code" inputMode="numeric" /></label>}</>}
+      <><label>Email<input name="email" required type="email" autoComplete="email" /></label>{useCode && <label>Mã gửi qua email<input name="code" required autoComplete="one-time-code" inputMode="numeric" /></label>}
+      {sent && !useCode && <p className="notice">Đã yêu cầu liên kết đăng nhập. Hãy mở email và bấm Sign in bằng chính trình duyệt này. Bạn không cần nhập mã.</p>}
+      {sent && <button type="button" className="button secondary" onClick={() => setUseCode(!useCode)}>{useCode ? 'Dùng liên kết đăng nhập' : 'Email có mã OTP?'}</button>}</>}
     {error && <p role="alert" className="error">{error}</p>}
-    <button className="button primary" disabled={busy}>{busy ? 'Đang xử lý…' : demo || sent ? 'Đăng nhập' : 'Gửi mã đăng nhập'}</button>
+    <button className="button primary" disabled={busy}>{busy ? 'Đang xử lý…' : demo || useCode ? 'Đăng nhập' : sent ? 'Gửi lại liên kết' : 'Gửi liên kết đăng nhập'}</button>
   </form>
 }
 
@@ -61,7 +66,7 @@ export function AdminForm({ endpoint, fixed = {}, children, label, confirm }: {
     {error && <p className="error" role="alert">{error}</p>}{message && <span role="status" className="saved">{message}</span>}
   </form>
 }
-const initial: Content = { title: '', slug: '', body: '', image: '', mobileImage: '', category: '', sku: '', compatibility: '', family: '', variant: '', archived: false, summary: '', price: null, wholesale: null, seoTitle: '', seoDescription: '', canonical: '', target: 'web', scheduledAt: null }
+const initial: Content = { title: '', slug: '', body: '', image: '', imageAlt: '', mobileImage: '', category: '', sku: '', compatibility: '', family: '', variant: '', archived: false, summary: '', price: null, wholesale: null, seoTitle: '', seoDescription: '', canonical: '', target: 'web', scheduledAt: null }
 function editable(value: Version | undefined): Content {
   if (!value) return initial
   return Object.fromEntries(Object.keys(initial).map(key => [key, value[key as keyof Content]])) as Content
@@ -83,6 +88,8 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug,
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [reviewNote, setReviewNote] = useState('')
+  const [inlineAlt, setInlineAlt] = useState('')
+  const bodyRef = useRef<HTMLTextAreaElement>(null)
   const saved = useRef(JSON.stringify(editable(current)))
   const router = useRouter()
   const data = useRef({ payload, latest, router })
@@ -121,14 +128,22 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug,
         setPayload(previous => ({ ...previous, [key]: value }))
       }} min={options.type === 'number' ? 0 : undefined} /></label>
   }
-  async function upload(file: File, key: 'image' | 'mobileImage') {
+  async function upload(file: File, key: 'image' | 'mobileImage' | 'inline') {
     setUploading(true); setError('')
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error('Ảnh vượt giới hạn 2 MB.')
       const response = await fetch('/api/admin/media', { method: 'POST', headers: { 'X-PK665-Kind': kind }, body: file })
       const result = await response.json()
       if (!response.ok) throw new Error(result.message)
-      setPayload(value => ({ ...value, [key]: result.url }))
+      if (key === 'inline') {
+        const markdown = articleImageMarkdown(result.url, inlineAlt)
+        const offset = bodyRef.current?.selectionStart
+        setPayload(value => {
+          const position = offset ?? value.body.length
+          return { ...value, body: value.body.slice(0, position) + '\n\n' + markdown + '\n\n' + value.body.slice(position) }
+        })
+        setInlineAlt('')
+      } else setPayload(value => ({ ...value, [key]: result.url }))
       setMessage('Đã tải ảnh. Ảnh xuất hiện công khai theo phiên bản đã duyệt.')
     } catch (error) { setError((error as Error).message) } finally { setUploading(false) }
   }
@@ -160,7 +175,16 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug,
         </>}
         {kind === 'social' && <label>Kênh đích<select value={payload.target} required onChange={event => setPayload({ ...payload, target: event.target.value })}><option value="web" disabled>Chọn kênh</option><option value="zalo">Zalo</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select></label>}
         {kind !== 'shipping' && field('summary', isContactBar ? 'Địa chỉ cửa hàng' : isHomeBanner && payload.mobileImage ? 'Câu bên phải banner' : 'Mô tả ngắn')}
-        <label>{kind === 'shipping' ? 'Khu vực và phí bằng đồng (JSON)' : kind === 'menu' ? 'Đường dẫn nội bộ' : isHomeBanner ? 'Mô tả ảnh banner' : isContactBar ? 'Dòng hotline (nội dung hiển thị)' : 'Nội dung'}<textarea rows={isContactBar ? 3 : 7} value={payload.body} onChange={event => setPayload({ ...payload, body: event.target.value })} /></label>
+        <label>{kind === 'shipping' ? 'Khu vực và phí bằng đồng (JSON)' : kind === 'menu' ? 'Đường dẫn nội bộ' : isHomeBanner ? 'Mô tả ảnh banner' : isContactBar ? 'Dòng hotline (nội dung hiển thị)' : 'Nội dung'}<textarea ref={bodyRef} rows={isContactBar ? 3 : kind === 'article' ? 14 : 7} value={payload.body} onChange={event => setPayload({ ...payload, body: event.target.value })} /></label>
+        {kind === 'article' && <div className="article-edit-tools">
+          <p className="muted">Markdown: ## H2, ### H3, - danh sách, bảng với dấu |, [tên liên kết](URL) và ![ALT](URL ảnh). Xem trước hiển thị như bài công khai.</p>
+          <label>Mô tả ALT ảnh trong bài<input value={inlineAlt} onChange={event => setInlineAlt(event.target.value)} placeholder="Mô tả nội dung ảnh" /></label>
+          <label>Tải và chèn ảnh trong bài<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || !inlineAlt.trim()} onChange={event => {
+            const file = event.target.files?.[0]; event.target.value = ''
+            if (file) void upload(file, 'inline')
+          }} /></label>
+          {field('imageAlt', 'ALT ảnh bìa')}
+        </div>}
         {kind !== 'shipping' && !isContactBar && <>
           <datalist id="image-library">{images.map(url => <option key={url} value={url} />)}</datalist>
           {(isHomeBanner ? ['image', 'mobileImage'] as const : ['image'] as const).map(key => {
@@ -207,9 +231,9 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug,
     </div></div><div className={'preview-frame ' + device}>
       {(() => {
         const image = device === 'mobile' && isHomeBanner && payload.mobileImage ? payload.mobileImage : payload.image
-        return image && /^(\/(?!\/)|https:\/\/)/.test(image) ? <img src={image} alt="" width="560" height="315" /> : null
+        return image && /^(\/(?!\/)|https:\/\/)/.test(image) ? <img src={image} alt={kind === 'article' ? payload.imageAlt || payload.title : ''} width="560" height="315" /> : null
       })()}
-      <small>{kindLabel[kind]}{kind === 'social' ? ' · ' + payload.target : ''}</small><h3>{payload.title || 'Tiêu đề'}</h3><p>{payload.summary}</p><p className="prose">{payload.body}</p>
+      <small>{kindLabel[kind]}{kind === 'social' ? ' · ' + payload.target : ''}</small><h3>{payload.title || 'Tiêu đề'}</h3><p>{payload.summary}</p>{kind === 'article' ? <ArticleBody body={payload.body} /> : <p className="prose">{payload.body}</p>}
     </div></aside>
   </div>
 }

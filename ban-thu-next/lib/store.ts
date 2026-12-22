@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { SqliteStoreDatabase, PostgresStoreDatabase, StoreDatabase } from './store-database.ts'
 import previewBanners from '../data/approved-preview.json' with { type: 'json' }
+import { articleImageUrls } from './article.ts'
 import { kindRights, kinds, normalize, roles, slugify, transitions } from './model.ts'
 import type { Actor, Content, Kind, Role, Version } from './model.ts'
 
@@ -74,6 +75,7 @@ function clean(kind: Kind, value: Record<string, unknown>): Content {
   return {
     title, slug, category, sku, target, scheduledAt: schedule ? new Date(schedule).toISOString() : null,
     body, image: kind === 'shipping' ? '' : asset(value.image),
+    imageAlt: kind === 'article' ? text(value.imageAlt, 300) : '',
     mobileImage: kind === 'banner' && slug === 'trang-chu' ? asset(value.mobileImage) : '',
     family: kind === 'product' ? slugify(text(value.family, 120)) : '',
     variant: kind === 'product' ? text(value.variant, 120) : '',
@@ -86,7 +88,7 @@ function clean(kind: Kind, value: Record<string, unknown>): Content {
 }
 function decode(row: RevisionRow): Version {
   const { data, ...meta } = row
-  return { family: '', variant: '', archived: false, mobileImage: '', ...JSON.parse(data), ...meta }
+  return { family: '', variant: '', archived: false, mobileImage: '', imageAlt: '', ...JSON.parse(data), ...meta }
 }
 
 const sqliteSchema = `
@@ -206,10 +208,18 @@ export class Store {
     return { mime: String(row.mime), bytes: row.bytes as Uint8Array, published }
   }
   async includesAsset(url: string) {
-    return Boolean(await this.db.prepare(`SELECT 1 FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
+    const cover = await this.db.prepare(`SELECT 1 FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
       WHERE i.kind NOT IN ('response','social') AND COALESCE(CAST(json_extract(v.data,'$.archived') AS TEXT),'0') NOT IN ('1','true')
       AND (json_extract(v.data,'$.image')=? OR (i.kind='banner' AND json_extract(v.data,'$.slug')='trang-chu'
-        AND COALESCE(json_extract(v.data,'$.image'),'')<>'' AND json_extract(v.data,'$.mobileImage')=?)) LIMIT 1`).get(url, url))
+        AND COALESCE(json_extract(v.data,'$.image'),'')<>'' AND json_extract(v.data,'$.mobileImage')=?)) LIMIT 1`).get(url, url)
+    if (cover) return true
+    // A body image becomes public only through a published article version.
+    const articles = await this.db.prepare(`SELECT v.data FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
+      WHERE i.kind='article'`).all()
+    return articles.some(row => {
+      const value = JSON.parse(String(row.data))
+      return typeof value.body === 'string' && articleImageUrls(value.body).includes(url)
+    })
   }
   async products(includeArchived = false): Promise<Product[]> {
     return (await this.db.prepare(`SELECT i.kind,v.*,COALESCE(inv.stock,0) stock FROM items i JOIN versions v ON i.id=v.id AND i.public_version=v.version
@@ -239,6 +249,12 @@ export class Store {
         throw new StoreError('Hãy mở phiên bản phí giao hàng hiện có để chỉnh sửa.', 409)
       }
       if (previous && (previous.kind !== kind || previous.version !== expected)) throw new StoreError('Phiên bản đã thay đổi. Tải lại trước khi lưu.', 409)
+      if (kind === 'article') {
+        const collision = (await this.drafts({ id: actor.id, role: 'owner', source: actor.source }))
+          .find(row => row.kind === 'article' && row.id !== item && row.slug === data.slug)
+        if (collision || (await this.publicItems('article')).some(row => row.id !== item && row.slug === data.slug))
+          throw new StoreError('Slug bài viết đã được sử dụng. Hãy mở bản nháp hiện có.', 409)
+      }
       if (kind === 'product') {
         const existing = await this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(data.sku)
         if (existing && existing.id !== item) throw new StoreError('SKU đã được sử dụng.', 409)

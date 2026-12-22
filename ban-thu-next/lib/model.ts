@@ -6,7 +6,7 @@ export const roles = ['owner', 'editor', 'sales', 'shipping', 'support'] as cons
 export type Role = typeof roles[number]
 export type Actor = { id: string; role: Role; source: 'web' | 'mcp' }
 export type Content = {
-  title: string; slug: string; body: string; image: string; mobileImage: string; category: string; sku: string;
+  title: string; slug: string; body: string; image: string; imageAlt?: string; mobileImage: string; category: string; sku: string;
   compatibility: string; family: string; variant: string; archived: boolean; summary: string; price: number | null; wholesale: number | null;
   seoTitle: string; seoDescription: string; canonical: string; target: string; scheduledAt: string | null;
 }

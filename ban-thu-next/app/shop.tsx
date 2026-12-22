@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
 import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation } from './shop-client'
 import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
@@ -208,8 +209,8 @@ export async function ProductDetail({ product }: { product: Product }) {
 }
 export function PublicContent({ item }: { item: Version }) {
   return <div className="wrap inner"><Crumbs title={item.title} /><article className="long-content"><h1>{item.title}</h1>
-    {item.summary && <p className="lede">{item.summary}</p>}{item.image && <img width="760" height="420" src={item.image} alt="" />}
-    <p className="prose">{item.body}</p></article>
+    {item.summary && <p className="lede">{item.summary}</p>}{item.image && <img width="760" height="420" src={item.image} alt={item.kind === 'article' ? item.imageAlt || item.title : ''} />}
+    {item.kind === 'article' ? <ArticleBody body={item.body} /> : <p className="prose">{item.body}</p>}</article>
     {item.kind === 'article' && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema({ '@context': 'https://schema.org', '@type': 'Article', headline: item.title, description: item.summary, ...(item.image && { image: new URL(item.image, siteOrigin()).toString() }) }) }} />}
   </div>
 }

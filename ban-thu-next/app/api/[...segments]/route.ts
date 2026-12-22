@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { admin, login, safeEqual, sessionCookie, sessionToken, verifyOrigin } from '../../../lib/auth'
+import { admin, finishMagicLink, login, magicVerifierCookie, safeEqual, sessionCookie, sessionToken, startMagicLink, verifyOrigin } from '../../../lib/auth'
 import { authChallenge, mcp } from '../../../lib/mcp'
 import { StoreError } from '../../../lib/store'
 import { isReadOnlyPreview, store } from '../../../lib/runtime'
@@ -50,6 +50,24 @@ function failure(error: unknown, isMcp = false) {
 export async function GET(request: Request, context: Context) {
   const path = (await context.params).segments.join('/')
   try {
+    if (path === 'auth/callback') {
+      const headers = new Headers({
+        'Cache-Control': 'private, no-store',
+        'Referrer-Policy': 'no-referrer',
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      })
+      headers.append('Set-Cookie', magicVerifierCookie(''))
+      try {
+        if (isReadOnlyPreview()) throw new StoreError('CMS chưa kết nối kho dữ liệu.', 503)
+        const token = await finishMagicLink(request)
+        headers.append('Set-Cookie', sessionCookie(token))
+        return new Response('<!doctype html><html lang="vi"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/admin"><title>Đăng nhập thành công</title><p>Đăng nhập thành công. <a href="/admin">Mở quản trị Phụ Kiện 665</a>.</p></html>', { headers })
+      } catch {
+        // Do not include the short-lived authorization code or provider errors in logs or HTML.
+        return new Response('<!doctype html><html lang="vi"><meta charset="utf-8"><title>Chưa đăng nhập được</title><p>Liên kết không hợp lệ, đã hết hạn, được mở ở trình duyệt khác hoặc tài khoản chưa được cấp quyền. <a href="/admin">Về trang đăng nhập để thử lại</a>.</p></html>', { status: 401, headers })
+      }
+    }
     if (path === 'mcp') return new Response(null, { status: 405, headers: { Allow: 'POST', 'WWW-Authenticate': authChallenge() } })
     if (path.startsWith('media/')) {
       const data = await store()
@@ -84,8 +102,12 @@ export async function POST(request: Request, context: Context) {
     }
     const input = await body(request)
     if (path === 'login') {
+      if (input.action === 'start') {
+        const verifier = await startMagicLink(input)
+        return json({ signedIn: false }, 200, { 'Set-Cookie': magicVerifierCookie(verifier) })
+      }
       const token = await login(input)
-      return json({ signedIn: Boolean(token) }, 200, token ? { 'Set-Cookie': sessionCookie(token) } : {})
+      return json({ signedIn: Boolean(token) }, 200, { 'Set-Cookie': sessionCookie(token) })
     }
     const data = await store()
     if (path === 'checkout') return json(await data.checkout(input), 201)
