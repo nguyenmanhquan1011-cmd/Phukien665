@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { digest, StoreError } from './store.ts'
 import { demo, resource, siteOrigin, store } from './runtime.ts'
 import type { Actor } from './model.ts'
+import { createRemoteJWKSet, jwtVerify } from 'jose'
 export const sessionName = 'pk665_session'
 export function safeEqual(left: string, right: string) {
   return timingSafeEqual(Buffer.from(digest(left)), Buffer.from(digest(right)))
@@ -86,11 +87,43 @@ export async function login(input: Record<string, unknown>) {
   if (!user?.id || !user.email_confirmed_at || user.email?.toLowerCase() !== email) throw new StoreError('Chưa xác minh email.', 401)
   return await (await store()).session(user.id)
 }
+export const mcpScopes = () => process.env.PK665_OAUTH_CODEX_CLIENT ? ['openid', 'offline_access'] : ['store:read', 'store:drafts', 'store:operations', 'store:messages']
 export const mcpMetadata = () => ({
   resource: resource(), authorization_servers: process.env.PK665_OAUTH_ISSUER ? [process.env.PK665_OAUTH_ISSUER] : [],
-  scopes_supported: ['store:read', 'store:drafts', 'store:operations', 'store:messages'], bearer_methods_supported: ['header'], resource_name: 'Phụ Kiện 665',
+  scopes_supported: mcpScopes(), bearer_methods_supported: ['header'], resource_name: 'Phụ Kiện 665',
 })
+let jwks: ReturnType<typeof createRemoteJWKSet> | undefined
+async function supabaseMcpActor(request: Request, issuer: string, client: string) {
+  if (!issuer.startsWith('https://')) throw new StoreError('Chưa cấu hình OAuth cho MCP.', 503)
+  const token = request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9._~-]+)$/i)?.[1]
+  if (!token || token.length > 8000) throw new StoreError('Cần token OAuth.', 401)
+  jwks ??= createRemoteJWKSet(new URL(issuer + '/.well-known/jwks.json'))
+  let claims
+  try {
+    const result = await jwtVerify(token, jwks, {
+      issuer, audience: resource(), algorithms: ['ES256', 'RS256'],
+      requiredClaims: ['exp', 'iat', 'sub', 'session_id', 'client_id'],
+    })
+    claims = result.payload
+  } catch {
+    throw new StoreError('Token không hợp lệ cho máy chủ này.', 401)
+  }
+  if (claims.client_id !== client || claims.pk665_scope !== 'store:drafts' ||
+      typeof claims.sub !== 'string' || typeof claims.session_id !== 'string') {
+    throw new StoreError('Token không thuộc kết nối Codex được cấp quyền.', 401)
+  }
+  const data = await store()
+  const hash = digest(JSON.stringify([issuer, client, claims.sub, claims.session_id]))
+  if (await data.revoked(hash)) throw new StoreError('Kết nối đã bị thu hồi.', 401)
+  const role = await data.role(claims.sub)
+  if (claims.sub !== process.env.PK665_OWNER_ID || role !== 'owner') throw new StoreError('Tài khoản chưa được cấp quyền Codex.', 403)
+  const actor: Actor = { id: claims.sub, role, source: 'mcp' }
+  await data.connection(actor, hash, client)
+  return { actor, scopes: new Set(['store:drafts']) }
+}
 export async function mcpActor(request: Request) {
+  const codexClient = process.env.PK665_OAUTH_CODEX_CLIENT
+  if (codexClient) return supabaseMcpActor(request, process.env.PK665_OAUTH_ISSUER ?? '', codexClient)
   const issuer = process.env.PK665_OAUTH_ISSUER
   const endpoint = process.env.PK665_OAUTH_INTROSPECTION_URL
   const introspectionUser = process.env.PK665_OAUTH_INTROSPECTION_CLIENT
