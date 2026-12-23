@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CategoryCarousel } from './category-carousel'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
 import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation } from './shop-client'
@@ -124,18 +125,12 @@ export async function Home({ preview }: { preview?: Version }) {
       <div className="category-heading"><h2 id="category-heading">Mua theo danh mục</h2>
         <Link className="category-all" href="/san-pham">Tất cả phụ kiện <span aria-hidden="true">↗</span></Link>
       </div>
-      <ul className="category-grid">{categories.map(category => {
+      <CategoryCarousel items={categories.map(category => {
         const group = productGroups.get(category) ?? []
         const featuredImage = category === 'Bộ sạc' ? goldEditionImage : undefined
         const image = featuredImage || (showSampleArt && categoryImages[category]) || group.find(product => product.image)?.image
-        return <li key={category}><Link className={'category-card' + (featuredImage ? ' category-card-gold' : '')} href={categoryLink(category)}>
-          <div className="category-photo" aria-hidden="true">
-            {image ? <img src={image} alt="" width="190" height="150" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>}
-          </div>
-          <div className="category-label"><strong>{category}</strong><small>{group.length} sản phẩm</small></div>
-          <span className="category-arrow" aria-hidden="true">→</span>
-        </Link></li>
-      })}</ul>
+        return { name: category, href: categoryLink(category), image, count: group.length }
+      })} />
     </section>}
     <section className="wrap home-products">
       <div className="section-head"><h2>Phụ kiện nổi bật</h2><Link className="text-link" href="/san-pham">Xem danh mục <span aria-hidden="true">→</span></Link></div>
