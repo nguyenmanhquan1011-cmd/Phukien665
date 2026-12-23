@@ -6,7 +6,8 @@ import type { CSSProperties } from 'react'
 
 export type CategoryItem = { name: string; href: string; image?: string; count?: number }
 
-const millisecondsPerItem = 1800
+const millisecondsPerItem = 2400
+const touchResumeDelay = 700
 const wrap = (index: number, total: number) => ((index % total) + total) % total
 
 function orbitStyle(index: number, phase: number, total: number) {
@@ -24,6 +25,8 @@ function orbitStyle(index: number, phase: number, total: number) {
 export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [touching, setTouching] = useState(false)
   const [visible, setVisible] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [target, setTarget] = useState<number | null>(null)
@@ -32,8 +35,10 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const phase = useRef(0)
   const activeRef = useRef(0)
   const swipeStart = useRef<number | null>(null)
+  const touchResumeTimer = useRef<number | null>(null)
   const total = items.length
   const current = wrap(active, total)
+  const interactionPaused = hovered || touching
 
   const paint = useCallback((position: number) => {
     phase.current = position
@@ -63,6 +68,10 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     return () => { motion.removeEventListener('change', updateMotion); observer.disconnect() }
   }, [])
 
+  useEffect(() => () => {
+    if (touchResumeTimer.current !== null) window.clearTimeout(touchResumeTimer.current)
+  }, [])
+
   useEffect(() => {
     if (total < 2) return
     if (target !== null && (reducedMotion || !visible)) {
@@ -70,7 +79,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       setTarget(null)
       return
     }
-    if (!visible || reducedMotion || (paused && target === null)) return
+    if (!visible || reducedMotion || ((paused || interactionPaused) && target === null)) return
 
     let frame = 0
     let previousTime: number | null = null
@@ -92,16 +101,31 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     }
     frame = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(frame)
-  }, [total, visible, reducedMotion, paused, target, paint])
+  }, [total, visible, reducedMotion, paused, interactionPaused, target, paint])
 
   function select(position: number) {
     setPaused(true)
     setTarget(position)
   }
 
-  function move(step: number) {
+  function move(step: number, hold = true) {
     if (total < 2) return
-    select(Math.round(target ?? phase.current) + step)
+    if (hold) setPaused(true)
+    setTarget(Math.round(target ?? phase.current) + step)
+  }
+
+  function pauseForTouch() {
+    if (touchResumeTimer.current !== null) window.clearTimeout(touchResumeTimer.current)
+    touchResumeTimer.current = null
+    setTouching(true)
+  }
+
+  function resumeAfterTouch() {
+    if (touchResumeTimer.current !== null) window.clearTimeout(touchResumeTimer.current)
+    touchResumeTimer.current = window.setTimeout(() => {
+      touchResumeTimer.current = null
+      setTouching(false)
+    }, touchResumeDelay)
   }
 
   function selectIndex(index: number) {
@@ -112,15 +136,23 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
 
   const selected = items[current]
   return <div className="category-carousel" aria-roledescription="băng chuyền" aria-label="Danh mục phụ kiện"
-    onFocusCapture={event => { if (event.target.matches(':focus-visible')) setPaused(true) }}>
+    onFocusCapture={event => { if (event.target.matches(':focus-visible')) setPaused(true) }}
+    onPointerEnter={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(true) }}
+    onPointerLeave={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(false) }}>
     <div className="category-orbit" ref={stage}
-      onTouchStart={event => { swipeStart.current = event.touches[0].clientX }}
+      onTouchStart={event => {
+        pauseForTouch()
+        swipeStart.current = event.touches.length === 1 ? event.touches[0].clientX : null
+      }}
       onTouchEnd={event => {
-        if (swipeStart.current === null) return
-        const distance = event.changedTouches[0].clientX - swipeStart.current
-        if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1)
+        if (event.touches.length > 0) return
+        if (swipeStart.current !== null) {
+          const distance = event.changedTouches[0].clientX - swipeStart.current
+          if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1, false)
+        }
         swipeStart.current = null
-      }} onTouchCancel={() => { swipeStart.current = null }}>
+        resumeAfterTouch()
+      }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch() }}>
       <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
         ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
@@ -134,7 +166,8 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
         <button className="category-orbit-nav next" type="button" onClick={() => move(1)} aria-label="Danh mục tiếp theo">›</button>
       </>}
     </div>
-    <div className="category-orbit-caption" aria-live={paused ? 'polite' : 'off'}>
+    <div className="category-orbit-caption" aria-live={paused ? 'polite' : 'off'}
+      onTouchStart={pauseForTouch} onTouchEnd={resumeAfterTouch} onTouchCancel={resumeAfterTouch}>
       <Link href={selected.href}><strong>{selected.name}</strong><span>{selected.count !== undefined && `${selected.count} sản phẩm · `}<span aria-hidden="true">{selected.count === undefined ? 'Xem sản phẩm' : 'Xem danh mục'} →</span></span></Link>
     </div>
     {total > 1 && <div className="category-orbit-controls">
