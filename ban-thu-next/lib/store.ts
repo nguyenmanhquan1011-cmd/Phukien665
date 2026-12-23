@@ -71,10 +71,12 @@ function clean(kind: Kind, value: Record<string, unknown>): Content {
   const canonical = text(value.canonical, 500)
   if (canonical && !/^https:\/\/[^\s/]+.*/i.test(canonical)) throw new StoreError('Canonical phải dùng URL HTTPS.')
   const body = text(value.body, 12000)
+  const planId = kind === 'article' ? text(value.planId, 20) : ''
+  if (planId && !/^PK665-\d{3}$/.test(planId)) throw new StoreError('Mã Content Plan không hợp lệ.')
   if (kind === 'shipping') shippingFees(body)
   return {
     title, slug, category, sku, target, scheduledAt: schedule ? new Date(schedule).toISOString() : null,
-    body, image: kind === 'shipping' ? '' : asset(value.image),
+    body, planId, image: kind === 'shipping' ? '' : asset(value.image),
     imageAlt: kind === 'article' ? text(value.imageAlt, 300) : '',
     mobileImage: kind === 'banner' && slug === 'trang-chu' ? asset(value.mobileImage) : '',
     family: kind === 'product' ? slugify(text(value.family, 120)) : '',
@@ -250,10 +252,12 @@ export class Store {
       }
       if (previous && (previous.kind !== kind || previous.version !== expected)) throw new StoreError('Phiên bản đã thay đổi. Tải lại trước khi lưu.', 409)
       if (kind === 'article') {
+        if (previous?.planId && data.planId && data.planId !== previous.planId) throw new StoreError('Không đổi mã Content Plan của bài hiện có.', 409)
+        data.planId ||= previous?.planId || ''
         const collision = (await this.drafts({ id: actor.id, role: 'owner', source: actor.source }))
-          .find(row => row.kind === 'article' && row.id !== item && row.slug === data.slug)
-        if (collision || (await this.publicItems('article')).some(row => row.id !== item && row.slug === data.slug))
-          throw new StoreError('Slug bài viết đã được sử dụng. Hãy mở bản nháp hiện có.', 409)
+          .find(row => row.kind === 'article' && row.id !== item && (row.slug === data.slug || (data.planId && row.planId === data.planId)))
+        if (collision || (await this.publicItems('article')).some(row => row.id !== item && (row.slug === data.slug || (data.planId && row.planId === data.planId))))
+          throw new StoreError('Slug hoặc mã Content Plan đã được sử dụng. Hãy mở bản nháp hiện có.', 409)
       }
       if (kind === 'product') {
         const existing = await this.db.prepare('SELECT id FROM catalog_keys WHERE sku=?').get(data.sku)

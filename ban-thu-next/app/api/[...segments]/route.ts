@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { admin, finishMagicLink, login, magicVerifierCookie, safeEqual, sessionCookie, sessionToken, startMagicLink, verifyOrigin } from '../../../lib/auth'
 import { authChallenge, mcp } from '../../../lib/mcp'
 import { StoreError } from '../../../lib/store'
+import { seoPluginActor, seoPluginRequest } from '../../../lib/seo-plugin'
 import { isReadOnlyPreview, store } from '../../../lib/runtime'
 import { importCsv, exportCsv } from '../../../lib/csv'
 import type { Kind, Role } from '../../../lib/model'
@@ -88,6 +89,15 @@ export async function POST(request: Request, context: Context) {
   try {
     if (isReadOnlyPreview()) throw new StoreError('Bản xem trước dùng để duyệt giao diện và danh mục.', 405)
     if (path === 'mcp') return await mcp(request, await body(request))
+    if (path === 'seo-plugin' || path === 'seo-plugin/media') {
+      const actor = seoPluginActor(request)
+      if (path.endsWith('/media')) {
+        const bytes = await read(request, 2 * 1024 * 1024)
+        if (format(bytes) !== 'image/webp') throw new StoreError('Plugin chỉ tải ảnh WebP.', 415)
+        return json({ url: await (await store()).upload(actor, 'article', 'image/webp', bytes) }, 201)
+      }
+      return json(await seoPluginRequest(actor, await body(request)))
+    }
     if (path === 'jobs/publish') {
       const key = process.env.PK665_JOB_SECRET
       if (!key || key.length < 24 || !safeEqual(request.headers.get('authorization') ?? '', 'Bearer ' + key)) throw new StoreError('Cần quyền tác vụ.', 401)
