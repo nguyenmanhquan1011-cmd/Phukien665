@@ -14,12 +14,16 @@ const mobileHeroMedia = '(max-width: 860px)'
 export type Query = Record<string, string | string[] | undefined>
 export const param = (query: Query, name: string) => typeof query[name] === 'string' ? query[name] : undefined
 const categoryImages: Record<string, string> = {
-  'Củ sạc': '/media/slm-pd65-01.jpg',
-  'Cáp sạc': '/media/slm-pscl-06.jpg',
-  'Tai nghe': '/media/slm-ep-edgas.jpg',
-  'Sạc dự phòng': '/media/slm-pb10l-05.jpg',
-  'Kính cường lực': '/media/kinh-cuong-luc.jpg',
-  'Quạt cầm tay': '/media/slm-hf-cf03.jpg',
+  'Bộ sạc GaN': '/media/category-cutouts/gold.webp',
+  'Bộ sạc': '/media/category-cutouts/kit.webp',
+  'Củ sạc': '/media/category-cutouts/charger.webp',
+  'Cáp sạc': '/media/category-cutouts/cable.webp',
+  'Tai nghe': '/media/category-cutouts/earbuds.webp',
+  'Sạc dự phòng': '/media/category-cutouts/powerbank.webp',
+  'Kính cường lực': '/media/category-cutouts/glass.webp',
+  'Quạt cầm tay': '/media/category-cutouts/fan.webp',
+  'Tẩu sạc': '/media/category-cutouts/car.webp',
+  'Phụ kiện khác': '/media/category-cutouts/tag.webp',
 }
 function categoryLink(category: string) { return '/san-pham?loai=' + encodeURIComponent(category) }
 export function Brand() {
@@ -90,9 +94,8 @@ export async function Home({ preview }: { preview?: Version }) {
   const showSampleArt = demo() || isReadOnlyPreview()
   const heroImage = hero?.image || (showSampleArt ? '/media/accessories-hero.jpg' : '')
   const mobileImage = hero?.image && hero.mobileImage
-  const goldEditionImage = products.find(product => product.sku === 'SLM-PD65G-01')?.image
   const productGroups = Map.groupBy(products, product => product.category)
-  const categories = [...new Set(['Bộ sạc', ...Object.keys(categoryImages), ...productGroups.keys()])]
+  const categories = [...new Set([...Object.keys(categoryImages), ...productGroups.keys()])]
     .filter(category => productGroups.has(category))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   return <>
@@ -127,8 +130,7 @@ export async function Home({ preview }: { preview?: Version }) {
       </div>
       <CategoryCarousel items={categories.map(category => {
         const group = productGroups.get(category) ?? []
-        const featuredImage = category === 'Bộ sạc' ? goldEditionImage : undefined
-        const image = featuredImage || (showSampleArt && categoryImages[category]) || group.find(product => product.image)?.image
+        const image = categoryImages[category]
         return { name: category, href: categoryLink(category), image, count: group.length }
       })} />
     </section>}

@@ -59,17 +59,17 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
         const depth = (1 + Math.cos(angle)) / 2
         const shown = Math.abs(offset) <= 3
         const style = {
-          '--orbit-x': Math.sin(angle) * 35 + '%',
-          '--orbit-y': (1 - depth) * -39 + '%',
-          '--orbit-scale': 0.60 + depth * 0.40,
-          '--orbit-opacity': 0.34 + depth * 0.66,
+          '--orbit-x': Math.sin(angle) * 36 + '%',
+          '--orbit-y': (1 - depth) * -49 + '%',
+          '--orbit-scale': 0.54 + depth * 0.46,
+          '--orbit-opacity': 0.42 + depth * 0.58,
           zIndex: Math.round(depth * 100),
           visibility: shown ? 'visible' : 'hidden',
         } as CSSProperties
         return <li className="category-orbit-item" style={style} key={item.href}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
             aria-label={`${item.name}, ${item.count} sản phẩm`} tabIndex={shown ? 0 : -1}>
-            {item.image ? <img src={item.image} alt="" width="240" height="240" loading="lazy" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
+            {item.image ? <img src={item.image} alt="" width="512" height="512" loading="lazy" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
           </Link>
         </li>
       })}</ul>
