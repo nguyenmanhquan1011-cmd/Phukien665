@@ -97,6 +97,17 @@ export async function Home({ preview }: { preview?: Version }) {
   const productGroups = Map.groupBy(products, product => product.category)
   const categories = [...new Set([...Object.keys(categoryImages), ...productGroups.keys()])]
     .filter(category => productGroups.has(category))
+  const orbitProducts: Record<string, { id: string; name: string; image: string }> = {
+    'Củ sạc': { id: 'slm-pb10-02', name: 'SDP Lensmate tím', image: '/media/category-cutouts/lensmate-purple.webp' },
+    'Sạc dự phòng': { id: 'slm-bp10-01', name: 'SDP AirFan PRO xanh', image: '/media/category-cutouts/airfan-blue.webp' },
+  }
+  const orbitItems = categories.map(category => {
+    const orbitProduct = orbitProducts[category]
+    const product = orbitProduct && products.find(item => item.id === orbitProduct.id)
+    if (product) return { name: orbitProduct.name, href: '/san-pham/' + product.slug, image: orbitProduct.image }
+    return { name: category, href: categoryLink(category), image: categoryImages[category], count: productGroups.get(category)?.length ?? 0 }
+  })
+  const categoryShortcuts = Object.keys(orbitProducts).filter(category => categories.includes(category) && !orbitItems.some(item => item.href === categoryLink(category)))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   return <>
     <section className={'hero' + (mobileImage ? ' hero-scene' : '')}>
@@ -126,13 +137,12 @@ export async function Home({ preview }: { preview?: Version }) {
     </div></section>
     {categories.length > 0 && <section className="wrap home-categories" id="danh-muc" aria-labelledby="category-heading">
       <div className="category-heading"><h2 id="category-heading">Mua theo danh mục</h2>
-        <Link className="category-all" href="/san-pham">Tất cả phụ kiện <span aria-hidden="true">↗</span></Link>
+        <div className="category-heading-actions">
+          {categoryShortcuts.map(category => <Link key={category} className="category-all category-shortcut" href={categoryLink(category)}>{category}</Link>)}
+          <Link className="category-all" href="/san-pham">Tất cả phụ kiện <span aria-hidden="true">↗</span></Link>
+        </div>
       </div>
-      <CategoryCarousel items={categories.map(category => {
-        const group = productGroups.get(category) ?? []
-        const image = categoryImages[category]
-        return { name: category, href: categoryLink(category), image, count: group.length }
-      })} />
+      <CategoryCarousel items={orbitItems} />
     </section>}
     <section className="wrap home-products">
       <div className="section-head"><h2>Phụ kiện nổi bật</h2><Link className="text-link" href="/san-pham">Xem danh mục <span aria-hidden="true">→</span></Link></div>

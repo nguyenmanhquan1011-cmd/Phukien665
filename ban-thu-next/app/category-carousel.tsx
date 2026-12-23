@@ -1,22 +1,57 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 
-export type CategoryItem = { name: string; href: string; image?: string; count: number }
+export type CategoryItem = { name: string; href: string; image?: string; count?: number }
+
+const millisecondsPerItem = 1800
+const wrap = (index: number, total: number) => ((index % total) + total) % total
+
+function orbitStyle(index: number, phase: number, total: number) {
+  const angle = (index - phase) * 2 * Math.PI / total
+  const depth = (1 + Math.cos(angle)) / 2
+  return {
+    '--orbit-x': Math.sin(angle) * 36,
+    '--orbit-y': `${(1 - depth) * -56}%`,
+    '--orbit-scale': .48 + depth * .52,
+    '--orbit-opacity': .24 + depth * .76,
+    zIndex: Math.round(depth * 100),
+  }
+}
 
 export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
   const [visible, setVisible] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const [target, setTarget] = useState<number | null>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const elements = useRef<(HTMLLIElement | null)[]>([])
+  const phase = useRef(0)
+  const activeRef = useRef(0)
   const swipeStart = useRef<number | null>(null)
   const total = items.length
-  const current = active % total
+  const current = wrap(active, total)
+
+  const paint = useCallback((position: number) => {
+    phase.current = position
+    elements.current.forEach((element, index) => {
+      if (!element || index >= total) return
+      const style = orbitStyle(index, position, total)
+      element.style.setProperty('--orbit-x', String(style['--orbit-x']))
+      element.style.setProperty('--orbit-y', style['--orbit-y'])
+      element.style.setProperty('--orbit-scale', String(style['--orbit-scale']))
+      element.style.setProperty('--orbit-opacity', String(style['--orbit-opacity']))
+      element.style.zIndex = String(style.zIndex)
+    })
+    const next = wrap(Math.round(position), total)
+    if (next !== activeRef.current) {
+      activeRef.current = next
+      setActive(next)
+    }
+  }, [total])
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,22 +64,55 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   }, [])
 
   useEffect(() => {
-    if (total < 2 || paused || hovered || focused || !visible || reducedMotion) return
-    const timer = window.setInterval(() => setActive(index => (index + 1) % total), 2900)
-    return () => window.clearInterval(timer)
-  }, [total, paused, hovered, focused, visible, reducedMotion])
+    if (total < 2) return
+    if (target !== null && (reducedMotion || !visible)) {
+      paint(target)
+      setTarget(null)
+      return
+    }
+    if (!visible || reducedMotion || (paused && target === null)) return
+
+    let frame = 0
+    let previousTime: number | null = null
+    let startedAt: number | null = null
+    const start = phase.current
+    const duration = target === null ? 0 : Math.min(850, 350 + Math.abs(target - start) * 120)
+
+    function animate(now: number) {
+      if (target !== null) {
+        startedAt ??= now
+        const progress = Math.min((now - startedAt) / duration, 1)
+        paint(start + (target - start) * (1 - (1 - progress) ** 3))
+        if (progress === 1) { setTarget(null); return }
+      } else if (previousTime !== null) {
+        paint(phase.current + Math.min(now - previousTime, 64) / millisecondsPerItem)
+      }
+      previousTime = now
+      frame = requestAnimationFrame(animate)
+    }
+    frame = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(frame)
+  }, [total, visible, reducedMotion, paused, target, paint])
+
+  function select(position: number) {
+    setPaused(true)
+    setTarget(position)
+  }
 
   function move(step: number) {
-    setPaused(true)
-    setActive(index => (index + step + total) % total)
+    if (total < 2) return
+    select(Math.round(target ?? phase.current) + step)
+  }
+
+  function selectIndex(index: number) {
+    const nearest = Math.round(phase.current)
+    const offset = wrap(index - nearest + Math.floor(total / 2), total) - Math.floor(total / 2)
+    select(nearest + offset)
   }
 
   const selected = items[current]
   return <div className="category-carousel" aria-roledescription="băng chuyền" aria-label="Danh mục phụ kiện"
-    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-    onFocusCapture={() => setFocused(true)} onBlurCapture={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
-    }}>
+    onFocusCapture={event => { if (event.target.matches(':focus-visible')) setPaused(true) }}>
     <div className="category-orbit" ref={stage}
       onTouchStart={event => { swipeStart.current = event.touches[0].clientX }}
       onTouchEnd={event => {
@@ -53,37 +121,25 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
         if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1)
         swipeStart.current = null
       }} onTouchCancel={() => { swipeStart.current = null }}>
-      <ul className="category-orbit-items">{items.map((item, index) => {
-        const offset = (index - current + Math.floor(total / 2) + total) % total - Math.floor(total / 2)
-        const angle = offset * (2 * Math.PI / Math.max(3, Math.min(total, 7)))
-        const depth = (1 + Math.cos(angle)) / 2
-        const shown = Math.abs(offset) <= 3
-        const style = {
-          '--orbit-x': Math.sin(angle) * 36 + '%',
-          '--orbit-y': (1 - depth) * -49 + '%',
-          '--orbit-scale': 0.54 + depth * 0.46,
-          '--orbit-opacity': 0.42 + depth * 0.58,
-          zIndex: Math.round(depth * 100),
-          visibility: shown ? 'visible' : 'hidden',
-        } as CSSProperties
-        return <li className="category-orbit-item" style={style} key={item.href}>
+      <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
+        ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
-            aria-label={`${item.name}, ${item.count} sản phẩm`} tabIndex={shown ? 0 : -1}>
+            aria-label={item.count === undefined ? item.name : `${item.name}, ${item.count} sản phẩm`}
+            onFocus={event => { if (event.currentTarget.matches(':focus-visible')) selectIndex(index) }}>
             {item.image ? <img src={item.image} alt="" width="512" height="512" loading="lazy" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
           </Link>
-        </li>
-      })}</ul>
+        </li>)}</ul>
       {total > 1 && <>
         <button className="category-orbit-nav previous" type="button" onClick={() => move(-1)} aria-label="Danh mục trước">‹</button>
         <button className="category-orbit-nav next" type="button" onClick={() => move(1)} aria-label="Danh mục tiếp theo">›</button>
       </>}
     </div>
     <div className="category-orbit-caption" aria-live={paused ? 'polite' : 'off'}>
-      <Link href={selected.href}><strong>{selected.name}</strong><span>{selected.count} sản phẩm <span aria-hidden="true">· Xem danh mục →</span></span></Link>
+      <Link href={selected.href}><strong>{selected.name}</strong><span>{selected.count !== undefined && `${selected.count} sản phẩm · `}<span aria-hidden="true">{selected.count === undefined ? 'Xem sản phẩm' : 'Xem danh mục'} →</span></span></Link>
     </div>
     {total > 1 && <div className="category-orbit-controls">
-      <div className="category-orbit-dots" aria-label="Chọn danh mục">{items.map((item, index) => <button key={item.href} type="button" aria-label={`Hiện ${item.name}`} aria-pressed={index === current} onClick={() => { setPaused(true); setActive(index) }} />)}</div>
-      {!reducedMotion && <button className="category-orbit-pause" type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Tiếp tục tự xoay' : 'Tạm dừng tự xoay'}>{paused ? '▶' : 'Ⅱ'}</button>}
+      <div className="category-orbit-dots" aria-label="Chọn danh mục">{items.map((item, index) => <button key={item.href} type="button" aria-label={`Hiện ${item.name}`} aria-pressed={index === current} onClick={() => selectIndex(index)} />)}</div>
+      {!reducedMotion && <button className="category-orbit-pause" type="button" onClick={() => { setTarget(null); setPaused(value => !value) }} aria-label={paused ? 'Tiếp tục tự xoay' : 'Tạm dừng tự xoay'}>{paused ? '▶' : 'Ⅱ'}</button>}
     </div>}
   </div>
 }
