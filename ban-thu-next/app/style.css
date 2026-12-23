@@ -130,6 +130,7 @@ button:disabled { cursor: default; opacity: .6; }
 .category-orbit-item { position: absolute; left: 50%; top: 56%; width: clamp(104px, 26%, 248px); transform: translate3d(calc(-50% + var(--orbit-x) * 1cqw), calc(-50% + var(--orbit-y)), 0) scale(var(--orbit-scale)); opacity: var(--orbit-opacity); will-change: transform, opacity; }
 .category-orbit-link { position: relative; isolation: isolate; display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; transition: filter .3s; }
 .category-orbit-link::after { content: ""; position: absolute; z-index: -1; inset: auto 14% 0; height: 8%; border-radius: 50%; background: #020d20a0; filter: blur(9px); }
+.category-orbit-link, .category-orbit-caption a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .category-orbit-link img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 12px #020d207d); transition: filter .25s; }
 .category-orbit-link.is-active img { filter: drop-shadow(0 16px 14px #020d2099) drop-shadow(0 0 13px #b6e3ff28); }
 .category-orbit-link:hover img, .category-orbit-link:focus-visible img { filter: drop-shadow(0 13px 14px #020d207d) drop-shadow(0 0 9px #ffd9a37d); }

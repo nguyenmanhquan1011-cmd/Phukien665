@@ -8,6 +8,8 @@ export type CategoryItem = { name: string; href: string; image?: string; count?:
 
 const millisecondsPerItem = 2400
 const touchResumeDelay = 700
+const longPressDuration = 350
+const touchClickDelay = 1000
 const wrap = (index: number, total: number) => ((index % total) + total) % total
 
 function orbitStyle(index: number, phase: number, total: number) {
@@ -36,6 +38,8 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const activeRef = useRef(0)
   const swipeStart = useRef<number | null>(null)
   const touchResumeTimer = useRef<number | null>(null)
+  const touchStartedAt = useRef<number | null>(null)
+  const blockTouchClickUntil = useRef(0)
   const total = items.length
   const current = wrap(active, total)
   const interactionPaused = hovered || touching
@@ -117,10 +121,17 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   function pauseForTouch() {
     if (touchResumeTimer.current !== null) window.clearTimeout(touchResumeTimer.current)
     touchResumeTimer.current = null
+    touchStartedAt.current ??= Date.now()
+    blockTouchClickUntil.current = 0
     setTouching(true)
   }
 
-  function resumeAfterTouch() {
+  function resumeAfterTouch(suppressClick = false) {
+    const now = Date.now()
+    if (suppressClick || (touchStartedAt.current !== null && now - touchStartedAt.current >= longPressDuration)) {
+      blockTouchClickUntil.current = now + touchClickDelay
+    }
+    touchStartedAt.current = null
     if (touchResumeTimer.current !== null) window.clearTimeout(touchResumeTimer.current)
     touchResumeTimer.current = window.setTimeout(() => {
       touchResumeTimer.current = null
@@ -137,6 +148,15 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const selected = items[current]
   return <div className="category-carousel" aria-roledescription="băng chuyền" aria-label="Danh mục phụ kiện"
     onFocusCapture={event => { if (event.target.matches(':focus-visible')) setPaused(true) }}
+    onContextMenu={event => {
+      if (touchStartedAt.current !== null || Date.now() < blockTouchClickUntil.current) event.preventDefault()
+    }}
+    onClickCapture={event => {
+      if (event.detail > 0 && Date.now() < blockTouchClickUntil.current) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }}
     onPointerEnter={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(true) }}
     onPointerLeave={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(false) }}>
     <div className="category-orbit" ref={stage}
@@ -146,13 +166,12 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       }}
       onTouchEnd={event => {
         if (event.touches.length > 0) return
-        if (swipeStart.current !== null) {
-          const distance = event.changedTouches[0].clientX - swipeStart.current
-          if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1, false)
-        }
+        const distance = swipeStart.current === null ? 0 : event.changedTouches[0].clientX - swipeStart.current
+        const swiped = Math.abs(distance) > 45
+        if (swiped) move(distance < 0 ? 1 : -1, false)
         swipeStart.current = null
-        resumeAfterTouch()
-      }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch() }}>
+        resumeAfterTouch(swiped)
+      }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch(true) }}>
       <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
         ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
@@ -167,7 +186,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       </>}
     </div>
     <div className="category-orbit-caption" aria-live={paused ? 'polite' : 'off'}
-      onTouchStart={pauseForTouch} onTouchEnd={resumeAfterTouch} onTouchCancel={resumeAfterTouch}>
+      onTouchStart={pauseForTouch} onTouchEnd={() => resumeAfterTouch()} onTouchCancel={() => resumeAfterTouch(true)}>
       <Link href={selected.href}><strong>{selected.name}</strong><span>{selected.count !== undefined && `${selected.count} sản phẩm · `}<span aria-hidden="true">{selected.count === undefined ? 'Xem sản phẩm' : 'Xem danh mục'} →</span></span></Link>
     </div>
     {total > 1 && <div className="category-orbit-controls">
