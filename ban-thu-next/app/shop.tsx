@@ -47,8 +47,8 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     } catch { return [] }
   })
   const navigation = [
-    { label: 'Trang chủ', href: '/' }, { label: 'Tất cả phụ kiện', href: '/san-pham' },
-    { label: 'Danh mục', href: section ? '/#danh-muc' : '#danh-muc' }, { label: 'Ưu đãi', href: '/khuyen-mai' },
+    { label: 'Danh mục', href: section ? '/#danh-muc' : '#danh-muc' },
+    { label: 'Trang chủ', href: '/' }, { label: 'Tất cả phụ kiện', href: '/san-pham' }, { label: 'Ưu đãi', href: '/khuyen-mai' },
     { label: 'Linh kiện', href: '/linh-kien' }, { label: 'Bán sỉ', href: '/ban-si' },
     { label: 'Liên hệ', href: '/lien-he' }, ...approvedMenu,
   ]
@@ -60,9 +60,9 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
           : <span>Phụ kiện điện thoại · Bán lẻ & bán sỉ</span>}
         <div className="topline-links"><Link href="/lien-he">Hỗ trợ</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div>
       </div></div>
-      <div className="head-main wrap"><Brand /><Search compact /><div className="header-actions">{isReadOnlyPreview() ? <a className="cart-nav" href="https://phukien665.vercel.app">Cửa hàng hiện tại ↗</a> : <CartNav />}</div></div>
+      <div className="head-main wrap"><Brand /><Search compact /><div className="header-actions">{isReadOnlyPreview() ? <a className="cart-nav" href="https://phukien665.vercel.app">Cửa hàng hiện tại ↗</a> : <><CartNav /><Link className="button primary header-wholesale" href="/ban-si">Bán sỉ <span aria-hidden="true">→</span></Link></>}</div></div>
       <div className="nav-border"><nav className="navigation wrap" aria-label="Điều hướng cửa hàng">
-        {navigation.map(item => <Link key={item.href + item.label} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label}</Link>)}
+        {navigation.map(item => <Link key={item.href + item.label} className={item.label === 'Danh mục' ? 'nav-category' : undefined} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label === 'Danh mục' && <span className="nav-menu-icon" aria-hidden="true">☰</span>}{item.label}</Link>)}
       </nav></div>
     </header>
     {isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
@@ -107,11 +107,13 @@ export async function Home({ preview }: { preview?: Version }) {
     if (product) return { name: orbitProduct.name, href: '/san-pham/' + product.slug, image: orbitProduct.image }
     return { name: category, href: categoryLink(category), image: categoryImages[category], count: productGroups.get(category)?.length ?? 0 }
   })
+  const quickCategories = ['Củ sạc', 'Cáp sạc', 'Sạc dự phòng', 'Tai nghe'].filter(category => categories.includes(category))
   const categoryShortcuts = Object.keys(orbitProducts).filter(category => categories.includes(category) && !orbitItems.some(item => item.href === categoryLink(category)))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   return <>
     <section className={'hero' + (mobileImage ? ' hero-scene' : '')}>
       <div className={'wrap hero-layout' + (heroImage ? ' hero-with-image' : '')}>
+        <div className="hero-banner">
         <div className="hero-content">
           <span className="hero-kicker"><i />PHỤ KIỆN ĐIỆN THOẠI</span>
           <h1>{hero ? hero.title : showSampleArt ? <>Phụ kiện chuẩn.<br /><em>Chọn đúng gu.</em></> : <>Phụ kiện cho<br /><em>thiết bị của bạn.</em></>}</h1>
@@ -123,6 +125,7 @@ export async function Home({ preview }: { preview?: Version }) {
           {mobileImage && <source media={mobileHeroMedia} srcSet={mobileImage} />}
           <img src={heroImage} alt={hero?.body || ''} fetchPriority="high" />
         </picture>}
+        </div>
         {mobileImage && <div className="hero-scene-message">
           {hero?.summary && <p>{hero.summary.split(/(?<=[.!?])\s+/).map((line, index) => <span key={index}>{line}</span>)}</p>}
           <Link className="hero-secondary" href="/lien-he">Tư vấn chọn mẫu <span aria-hidden="true">↗</span></Link>
@@ -142,13 +145,19 @@ export async function Home({ preview }: { preview?: Version }) {
           <Link className="category-all" href="/san-pham">Tất cả phụ kiện <span aria-hidden="true">↗</span></Link>
         </div>
       </div>
-      <CategoryCarousel items={orbitItems} />
+      {quickCategories.length > 0 && <div className="category-quick-grid">
+        {quickCategories.map(category => <Link className="category-quick-card" key={category} href={categoryLink(category)}>
+          <img src={categoryImages[category]} alt="" width="512" height="512" loading="lazy" />
+          <div><strong>{category}</strong><small>{productGroups.get(category)?.length ?? 0} sản phẩm</small><span>Xem danh mục →</span></div>
+        </Link>)}
+      </div>}
     </section>}
     <section className="wrap home-products">
       <div className="section-head"><h2>Phụ kiện nổi bật</h2><Link className="text-link" href="/san-pham">Xem danh mục <span aria-hidden="true">→</span></Link></div>
       <div className="product-grid">{[...featured, ...products.filter(product => !showcases.includes(product.id))].slice(0, 6).map(product => <ProductCard product={product} key={product.id} />)}</div>
       {!products.length && <p>Danh mục đang được cập nhật.</p>}
     </section>
+    {categories.length > 0 && <section className="wrap home-orbit" aria-label="Danh mục phụ kiện xoay"><CategoryCarousel items={orbitItems} /></section>}
     <div className="wrap home-promo"><Link className={'promo' + (promo?.image ? ' promo-with-image' : '')} href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
       {promo?.image && <img src={promo.image} width="1900" height="633" alt="" loading="lazy" />}
       <div className="promo-copy"><span className="eyebrow">{promo ? 'ƯU ĐÃI' : 'DÀNH CHO CỬA HÀNG & ĐẠI LÝ'}</span><h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2></div>
@@ -246,3 +255,4 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
   }
   return <div className="wrap inner"><Crumbs title={title} /><div className="page-heading"><h1>{heading}</h1></div>{content}</div>
 }
+
