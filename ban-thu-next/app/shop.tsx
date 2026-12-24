@@ -8,6 +8,8 @@ import { contactBarSlug, isOfferBanner, money, normalize, orderLabel } from '../
 import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
 import { sectionNames } from '../lib/public-site'
+import legacyProducts from '../data/legacy-products.json' with { type: 'json' }
+import legacyOverrides from '../data/public-overrides.json' with { type: 'json' }
 
 const mobileHeroMedia = '(max-width: 860px)'
 
@@ -79,10 +81,59 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
 export function Crumbs({ title, listing }: { title: string; listing?: boolean }) {
   return <nav className="crumbs" aria-label="Đường dẫn trang"><Link href="/">Trang chủ</Link><span aria-hidden="true">›</span>{listing && <><Link href="/san-pham">Phụ kiện</Link><span aria-hidden="true">›</span></>}<span aria-current="page">{title}</span></nav>
 }
+type ColorRecord = { name: string; hex?: string }
+const knownColors = new Map<string, ColorRecord[]>(
+  ([...legacyProducts, ...legacyOverrides] as { id: string; colors?: ColorRecord[] }[])
+    .filter(item => item.colors !== undefined)
+    .map(item => [item.id, item.colors ?? []]),
+)
+const colorPalette: Record<string, string> = {
+  'den': '#17191d', 'trang': '#f0f1f3', 'xam': '#9ba2ab', 'bac': '#c5cbd0',
+  'bac trang': '#d7dce0', 'xanh': '#4b91d1', 'xanh duong': '#4b91d1',
+  'xanh la': '#63a676', 'tim': '#8054a8', 'tim nhat': '#c6b7d9',
+  'cam': '#e68b35', 'do': '#c51e32', 'hong': '#e9a2b7', 'be': '#dec4a6',
+  'vang': '#d4ad63', 'vang sa mac': '#d4ad63', 'navy': '#24314d',
+}
+function colorPaint(color: ColorRecord) {
+  // Use only the repository's validated swatch data or the named palette;
+  // a colour without known paint still retains its exact descriptive label.
+  if (color.hex && (/^#[0-9a-f]{6}$/i.test(color.hex) ||
+    /^linear-gradient\(135deg,#[0-9a-f]{6} 0 46%,#[0-9a-f]{6} 46% 100%\)$/i.test(color.hex))) return color.hex
+  const key = normalize(color.name.trim())
+  if (colorPalette[key]) return colorPalette[key]
+  const parts = key.split(/\s+(?:va|-)\s+/).map(part => colorPalette[part]).filter(Boolean)
+  return parts.length === 2 ? 'linear-gradient(135deg,' + parts[0] + ' 0 50%,' + parts[1] + ' 50% 100%)' :
+    parts[0] || 'repeating-linear-gradient(135deg,#fff 0 3px,#d9dce2 3px 6px)'
+}
+function productColors(product: Product): ColorRecord[] {
+  const original = knownColors.get(product.id) ?? []
+  const current = product.compatibility?.match(/(?:^|[\n;])\s*Màu(?: sắc)?\s*:\s*([^\n;]+)/i)?.[1]
+  const labels = current ? current.split(',').map(name => name.trim()).filter(Boolean) : original.map(color => color.name)
+  const names = [...new Map(labels.map(name => [normalize(name), name])).values()]
+  return names.map(name => ({
+    name,
+    hex: original.find(color => normalize(color.name) === normalize(name))?.hex,
+  }))
+}
+function ProductColors({ product, detailed = false }: { product: Product; detailed?: boolean }) {
+  const colors = productColors(product)
+  if (!colors.length) return null
+  return <div className={detailed ? 'product-colors detailed' : 'product-colors compact'}>
+    <span className="product-color-label">{detailed ? 'Màu sản phẩm' : 'Màu:'}</span>
+    <ul className="color-list" aria-label={'Màu sản phẩm: ' + colors.map(color => color.name).join(', ')}>
+      {colors.map(color => <li key={color.name} title={color.name} className="color-option">
+        <span className="color-dot" aria-hidden="true" style={{ background: colorPaint(color) }} />
+        <span className={detailed ? 'color-name' : 'sr-only'}>{color.name}</span>
+      </li>)}
+    </ul>
+    {!detailed && <small className="color-count">{colors.length} màu</small>}
+  </div>
+}
 function ProductCard({ product }: { product: Product }) {
   return <article className="product-card"><Link className="product-media" href={'/san-pham/' + product.slug} tabIndex={-1} aria-hidden="true">
     {product.image ? <img src={product.image} alt="" width="320" height="260" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>}
   </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3><small>{product.sku}</small>
+    <div className="card-color-slot"><ProductColors product={product} /></div>
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
 const showcases = ['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06', 'slm-pd65-01', 'slm-pb10l-05', 'slm-hf-cf03']
@@ -132,6 +183,10 @@ export async function Home({ preview }: { preview?: Version }) {
         </div>}
       </div>
     </section>
+    {categories.length > 0 && <section className="wrap home-orbit" aria-labelledby="orbit-heading">
+      <div className="section-head orbit-heading"><h2 id="orbit-heading">Khám phá sản phẩm</h2><Link className="text-link" href="/san-pham">Xem tất cả <span aria-hidden="true">→</span></Link></div>
+      <CategoryCarousel items={orbitItems} />
+    </section>}
     <section className="shop-perks"><div className="wrap perk-grid">
       <Link href="/san-pham"><span aria-hidden="true">◎</span><b>Tìm theo mã SKU</b><small>Đối chiếu đúng mẫu</small></Link>
       <Link href="/tra-cuu"><span aria-hidden="true">⇢</span><b>Theo dõi đơn hàng</b><small>Tra cứu bằng liên kết riêng</small></Link>
@@ -157,7 +212,6 @@ export async function Home({ preview }: { preview?: Version }) {
       <div className="product-grid">{[...featured, ...products.filter(product => !showcases.includes(product.id))].slice(0, 6).map(product => <ProductCard product={product} key={product.id} />)}</div>
       {!products.length && <p>Danh mục đang được cập nhật.</p>}
     </section>
-    {categories.length > 0 && <section className="wrap home-orbit" aria-label="Danh mục phụ kiện xoay"><CategoryCarousel items={orbitItems} /></section>}
     <div className="wrap home-promo"><Link className={'promo' + (promo?.image ? ' promo-with-image' : '')} href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
       {promo?.image && <img src={promo.image} width="1900" height="633" alt="" loading="lazy" />}
       <div className="promo-copy"><span className="eyebrow">{promo ? 'ƯU ĐÃI' : 'DÀNH CHO CỬA HÀNG & ĐẠI LÝ'}</span><h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2></div>
@@ -211,6 +265,7 @@ export async function ProductDetail({ product }: { product: Product }) {
     <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{product.title}</h1><p>{product.summary}</p>
       {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
         <Link className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
+      <ProductColors product={product} detailed />
       <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
       {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
       <div className="compatibility"><b>Tương thích và phân loại</b><p>{product.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href="/lien-he">Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
@@ -255,4 +310,5 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
   }
   return <div className="wrap inner"><Crumbs title={title} /><div className="page-heading"><h1>{heading}</h1></div>{content}</div>
 }
+
 
