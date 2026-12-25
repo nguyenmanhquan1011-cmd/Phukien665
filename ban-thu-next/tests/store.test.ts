@@ -116,6 +116,27 @@ test('only wholesale contacts can save an optional, valid birth date', async () 
   assert.equal((await store.contactById(owner, support.id)).birth_date, null)
 })
 
+test('upcoming birthdays use the latest registered date per phone and include the next 30 days', async () => {
+  const store = new Store(':memory:')
+  const register = (phone: string, birthDate: string) => store.contact({
+    name: 'Khách thử', phone, birthDate, kind: 'wholesale', message: 'Báo giá', key: randomUUID(),
+  })
+  await register('0900000001', '1990-01-25')
+  await register('0900000002', '1991-12-26')
+  await register('0900000003', '1992-12-27')
+  await register('0900000004', '2000-02-29')
+  await register('0900000005', '')
+  await register('+84 900 000 002', '1991-12-26')
+  const birthdays = await store.upcomingBirthdays(owner, '2026-12-26')
+  assert.deepEqual(birthdays.map(row => [row.date, row.days]), [
+    ['2026-12-26', 0], ['2026-12-27', 1], ['2027-01-25', 30],
+  ])
+  assert.equal((await store.upcomingBirthdays(owner, '2026-12-25')).length, 2)
+  assert.equal((await store.upcomingBirthdays(owner, '2027-02-28'))[0].date, '2027-02-28')
+  assert.equal((await store.upcomingBirthdays(owner, '2028-02-28'))[0].date, '2028-02-29')
+  await assert.rejects(() => store.upcomingBirthdays(editor), status(403))
+})
+
 test('CSV preview catches duplicate SKU and invalid stock; repeat imports keep the draft', async () => {
   const store = new Store(':memory:')
   assert.deepEqual(parseCsv('sku,title\r\n1,"a,b"\r\n2,"c""d"'), [['sku', 'title'], ['1', 'a,b'], ['2', 'c"d']])

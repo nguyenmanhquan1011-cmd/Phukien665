@@ -35,6 +35,17 @@ const demoPrice = [399000, 289000, 319000, 549000, 189000, 459000, 159000, 36900
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const text = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const customerPhone = (value: string) => value.replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0')
+export const birthdayWindow = 30
+
+function nextBirthday(birthDate: string, today: string) {
+  const monthDay = birthDate.slice(5)
+  const year = Number(today.slice(0, 4)) + Number(monthDay < today.slice(5))
+  let date = `${year}-${monthDay}`
+  // Celebrate February 29 on the last day of February in non-leap years.
+  if (monthDay === '02-29' && new Date(date).getUTCMonth() !== 1) date = `${year}-02-28`
+  return { date, days: (Date.parse(date) - Date.parse(today)) / 86_400_000 }
+}
+
 function birthDate(value: unknown) {
   if (value == null || value === '') return null
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
@@ -505,6 +516,21 @@ export class Store {
     this.require(actor, ['owner', 'support', 'sales'])
     return await this.db.prepare(`SELECT * FROM contacts WHERE (? = 0 OR kind = 'wholesale')
       ORDER BY created_at DESC, id DESC LIMIT 100`).all(Number(actor.role === 'sales')) as Contact[]
+  }
+  async upcomingBirthdays(actor: Actor, today = todayInVietnam()) {
+    this.require(actor, ['owner', 'sales', 'support'])
+    const rows = await this.db.prepare(`SELECT name, phone, birth_date FROM contacts
+      WHERE kind = 'wholesale' AND birth_date IS NOT NULL ORDER BY created_at DESC, id DESC`)
+      .all() as { name: string; phone: string; birth_date: string }[]
+    const customers = new Map<string, typeof rows[number]>()
+    for (const row of rows) {
+      const phone = customerPhone(row.phone)
+      if (!customers.has(phone)) customers.set(phone, row)
+    }
+    return [...customers.values()]
+      .map(row => ({ ...row, ...nextBirthday(row.birth_date, today) }))
+      .filter(row => row.days >= 0 && row.days <= birthdayWindow)
+      .sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'vi'))
   }
   async contactById(actor: Actor, id: string): Promise<Contact> {
     this.require(actor, ['owner', 'support', 'sales'])

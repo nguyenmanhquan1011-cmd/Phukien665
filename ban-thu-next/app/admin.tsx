@@ -7,7 +7,7 @@ import { sessionName } from '../lib/auth'
 import { contactBarSlug, kindLabel, kindRights, money, normalize, orderLabel, roleLabel, statusLabel, transitions } from '../lib/model'
 import type { Actor, Kind, Version } from '../lib/model'
 import { demo, resource, store } from '../lib/runtime'
-import { StoreError } from '../lib/store'
+import { birthdayWindow, StoreError } from '../lib/store'
 import { AdminForm, CsvImport, DraftEditor, Login } from './admin-client'
 import { Brand, Home, ShopFrame, param } from './shop'
 import type { Query } from './shop'
@@ -64,6 +64,7 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     { path: 'don-hang', label: 'Đơn hàng', icon: '▧', show: maySeeOrders },
     { path: 'van-chuyen', label: 'Vận chuyển', icon: '⇢', show: maySeeShipping },
     { path: 'khach-hang', label: 'Khách hàng', icon: '◎', show: maySeeContacts },
+    { path: 'sinh-nhat', label: 'Sắp sinh nhật', icon: '✧', show: maySeeContacts },
     ...visibleGroups.filter(group => ['seo', 'mang-xa-hoi'].includes(group.path)).map(group => ({ ...group, show: true })),
     { path: 'ket-noi', label: 'Kết nối MCP', icon: '⤢', show: owner },
     { path: 'nhat-ky', label: 'Nhật ký', icon: '≡', show: owner },
@@ -79,10 +80,12 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     const pending = drafts.filter(item => item.status === 'pending')
     const orders = maySeeOrders ? await data.orders(actor) : []
     const contacts = maySeeContacts ? await data.contacts(actor) : []
+    const birthdays = maySeeContacts ? await data.upcomingBirthdays(actor) : []
     const stats = [
       { label: 'Chờ duyệt', value: pending.length, path: '#cho-duyet', show: allowedKinds.length > 0 },
       { label: 'Đơn chờ xác nhận', value: orders.filter(row => row.status === 'pending').length, path: '/admin/don-hang?trang-thai=pending', show: maySeeOrders },
       { label: 'Liên hệ mới', value: contacts.filter(row => row.status === 'open').length, path: '/admin/khach-hang?trang-thai=open', show: maySeeContacts },
+      { label: `Sinh nhật trong ${birthdayWindow} ngày tới`, value: birthdays.length, path: '/admin/sinh-nhat', show: maySeeContacts },
       { label: 'Sản phẩm sắp hết', value: products.filter(row => row.stock <= 3 && row.price !== null).length, path: '/admin/san-pham#ton-kho', show: inRole(actor, 'owner', 'sales', 'shipping') },
     ]
     body = <><div className="admin-stats">{stats.filter(item => item.show).map(item => <Link key={item.label} href={item.path} className="panel"><span>{item.label}</span><strong>{item.value}</strong><span aria-hidden="true">↗</span></Link>)}</div>
@@ -171,6 +174,20 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
           return <p><Link className="button secondary" href={draft ? '/admin/nhap/' + draft.id : '/admin/nhap/moi?loai=shipping'}>{draft ? 'Mở phiên bản phí giao' : 'Soạn phí giao hàng'}</Link></p>
         })()}</section>}</>
     }
+  } else if (section === 'sinh-nhat' && !id && maySeeContacts) {
+    title = 'Khách hàng sắp sinh nhật'
+    const birthdays = await data.upcomingBirthdays(actor)
+    body = <section>
+      <p>{birthdays.length} khách hàng có sinh nhật từ hôm nay đến {birthdayWindow} ngày tới.</p>
+      {birthdays.length ? <div className="panel table-shell"><table>
+        <thead><tr><th>Khách hàng</th><th>Sinh nhật</th><th>Thời gian còn lại</th></tr></thead>
+        <tbody>{birthdays.map(row => <tr key={row.phone}>
+          <td><strong>{row.name}</strong><small><a href={'tel:' + row.phone.replace(/[^+\d]/g, '')}>{row.phone}</a></small></td>
+          <td>{row.date.split('-').reverse().join('/')}</td>
+          <td><span className="tag">{row.days === 0 ? 'Hôm nay' : row.days === 1 ? 'Ngày mai' : `Còn ${row.days} ngày`}</span></td>
+        </tr>)}</tbody>
+      </table></div> : <Empty>Chưa có khách hàng đăng ký sinh nhật trong khoảng này.</Empty>}
+    </section>
   } else if (section === 'khach-hang' && !id && maySeeContacts) {
     const q = param(query, 'q') ?? ''
     const status = param(query, 'trang-thai') ?? ''
