@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { SqliteStoreDatabase, PostgresStoreDatabase, StoreDatabase } from './store-database.ts'
 import previewBanners from '../data/approved-preview.json' with { type: 'json' }
 import { articleImageUrls } from './article.ts'
-import { kindRights, kinds, normalize, roles, slugify, transitions } from './model.ts'
+import { kindRights, kinds, normalize, roles, slugify, todayInVietnam, transitions } from './model.ts'
 import type { Actor, Content, Kind, Role, Version } from './model.ts'
 
 type Legacy = { id: string; name: string; sku: string; cat: string; spec: string; image?: string; details?: string; colors?: { name: string }[] }
@@ -15,7 +15,7 @@ export type Order = {
   lines: OrderLine[]; rev: number; created_at: string;
 }
 type RevisionRow = Omit<Version, keyof Content> & { data: string }
-export type Contact = { id: string; kind: string; name: string; phone: string; message: string; status: string; assigned: string; tags: string; notes: string; rev: number; created_at: string }
+export type Contact = { id: string; kind: string; name: string; phone: string; birth_date: string | null; message: string; status: string; assigned: string; tags: string; notes: string; rev: number; created_at: string }
 export class StoreError extends Error {
   readonly status: number
   readonly lines?: string[]
@@ -35,6 +35,14 @@ const demoPrice = [399000, 289000, 319000, 549000, 189000, 459000, 159000, 36900
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const text = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const customerPhone = (value: string) => value.replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0')
+function birthDate(value: unknown) {
+  if (value == null || value === '') return null
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      value < '0001-01-01' || value > todayInVietnam() || new Date(value).toJSON()?.slice(0, 10) !== value) {
+    throw new StoreError('Ngày sinh phải là ngày hợp lệ và không được sau hôm nay.')
+  }
+  return value
+}
 function asset(value: unknown) {
   const url = text(value, 500)
   if (!url || /^\/(?!\/)[\w/.-]+$/.test(url)) return url
@@ -115,6 +123,7 @@ const sqliteSchema = `
         fee INTEGER NOT NULL, total INTEGER NOT NULL, data TEXT NOT NULL, rev INTEGER NOT NULL, created_at TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS contacts (
+        birth_date TEXT,
         id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, message TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'open', assigned TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '',
         notes TEXT NOT NULL DEFAULT '', rev INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
@@ -134,7 +143,12 @@ export class Store {
   private readonly db: StoreDatabase
 
   constructor(path: string | StoreDatabase) {
-    this.db = typeof path === 'string' ? new SqliteStoreDatabase(path, sqliteSchema) : path
+    this.db = typeof path === 'string' ? new SqliteStoreDatabase(path, sqliteSchema, database => {
+      const columns = database.prepare('PRAGMA table_info(contacts)').all()
+      if (!columns.some(column => column.name === 'birth_date')) {
+        database.exec('ALTER TABLE contacts ADD COLUMN birth_date TEXT')
+      }
+    }) : path
   }
 
   private async record(actor: Actor, kind: string, id: string, action: string, detail = '') {
@@ -476,9 +490,13 @@ export class Store {
     const name = text(input.name, 120), phone = text(input.phone, 30), message = text(input.message, 2000)
     const kind = input.kind === 'wholesale' ? 'wholesale' : 'support'
     if (!name || !/^[+\d ()-]{8,24}$/.test(phone) || !message) throw new StoreError('Hãy kiểm tra tên, số điện thoại và nội dung.')
-    return this.db.transaction(async () => await this.replay('contact', text(input.key, 100), digest(JSON.stringify([name, phone, message, kind])), async () => {
+    const birthday = kind === 'wholesale' ? birthDate(input.birthDate) : null
+    const fields = [name, phone, message, kind]
+    if (birthday) fields.push(birthday)
+    return this.db.transaction(async () => await this.replay('contact', text(input.key, 100), digest(JSON.stringify(fields)), async () => {
       const id = randomUUID()
-      await this.db.prepare('INSERT INTO contacts(id,kind,name,phone,message,created_at) VALUES(?,?,?,?,?,?)').run(id, kind, name, phone, message, now())
+      await this.db.prepare('INSERT INTO contacts(id,kind,name,phone,message,created_at,birth_date) VALUES(?,?,?,?,?,?,?)')
+        .run(id, kind, name, phone, message, now(), birthday)
       await this.record({ id: 'guest', role: 'support', source: 'web' }, 'contact', id, 'create')
       return { id }
     }))

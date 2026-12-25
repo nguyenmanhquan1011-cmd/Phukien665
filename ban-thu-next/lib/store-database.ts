@@ -27,11 +27,19 @@ export class SqliteStoreDatabase extends StoreDatabase {
   private readonly scope = new AsyncLocalStorage<boolean>()
   private tail: Promise<unknown> = Promise.resolve()
 
-  constructor(path: string, schema: string) {
+  constructor(path: string, schema: string, migrate?: (database: DatabaseSync) => void) {
     super()
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
     this.database = new DatabaseSync(path)
     this.database.exec(schema)
+    this.database.exec('BEGIN IMMEDIATE')
+    try {
+      migrate?.(this.database)
+      this.database.exec('COMMIT')
+    } catch (error) {
+      this.database.exec('ROLLBACK')
+      throw error
+    }
   }
 
   private serialize<T>(fn: () => T | Promise<T>) {

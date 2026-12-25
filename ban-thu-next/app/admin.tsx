@@ -182,7 +182,9 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
         {customers.map(customer => <tr key={customer.phone}><td>{customer.name}</td><td>{customer.phone}</td><td><div className="customer-orders">{customer.orders.map(order => <Link key={order.id} href={'/admin/don-hang/' + order.id}>{order.id} · {orderLabel[order.status]}</Link>)}</div></td></tr>)}
       </tbody></table></div> : <Empty>Chưa có khách mua khớp tìm kiếm.</Empty>}</section>
       <h2>Yêu cầu tư vấn và báo giá</h2>
-      {rows.length ? <div className="admin-columns">{rows.map(row => <article className="panel" key={row.id}><span className="tag">{row.kind === 'wholesale' ? 'Báo giá sỉ' : 'Tư vấn'}</span><h2>{row.name}</h2><p>{row.phone} · {date(row.created_at)}</p><p className="prose">{row.message}</p>
+      {rows.length ? <div className="admin-columns">{rows.map(row => <article className="panel" key={row.id}><span className="tag">{row.kind === 'wholesale' ? 'Báo giá sỉ' : 'Tư vấn'}</span><h2>{row.name}</h2><p>{row.phone} · {date(row.created_at)}</p>
+        {row.birth_date && <p>Ngày sinh: {row.birth_date.split('-').reverse().join('/')}</p>}
+        <p className="prose">{row.message}</p>
         {(related.get(row.id) ?? []).map(order => <p key={order.id}><Link className="text-link" href={'/admin/don-hang/' + order.id}>{order.id} · {orderLabel[order.status]}</Link></p>)}
         {kindRights[actor.role].includes('response') && <Link className="text-link" href={'/admin/nhap/moi?loai=response&slug=phan-hoi-' + row.id}>Soạn phản hồi</Link>}
         <AdminForm key={row.rev} endpoint="admin/contact" fixed={{ id: row.id, version: row.rev }} label="Lưu liên hệ">

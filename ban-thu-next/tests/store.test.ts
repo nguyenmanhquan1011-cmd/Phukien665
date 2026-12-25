@@ -103,6 +103,19 @@ test('contact retries do not duplicate and sales is restricted to wholesale', as
   await assert.rejects(() => store.updateContact(sales, result.id, 1, { status: 'closed' }), status(409))
 })
 
+test('only wholesale contacts can save an optional, valid birth date', async () => {
+  const store = new Store(':memory:')
+  const request = { kind: 'wholesale', name: 'Khách thử', phone: '0900000000', message: 'Cần báo giá', key: randomUUID() }
+  const { id } = await store.contact({ ...request, birthDate: '2000-02-29' })
+  assert.equal((await store.contactById(owner, id)).birth_date, '2000-02-29')
+  await assert.rejects(() => store.contact({ ...request, birthDate: '2000-02-28' }), status(409))
+  for (const birthDate of ['2001-02-29', '2999-01-01', '01/03/2000']) {
+    await assert.rejects(() => store.contact({ ...request, birthDate }), status(400))
+  }
+  const support = await store.contact({ ...request, kind: 'support', key: randomUUID(), birthDate: '2000-02-29' })
+  assert.equal((await store.contactById(owner, support.id)).birth_date, null)
+})
+
 test('CSV preview catches duplicate SKU and invalid stock; repeat imports keep the draft', async () => {
   const store = new Store(':memory:')
   assert.deepEqual(parseCsv('sku,title\r\n1,"a,b"\r\n2,"c""d"'), [['sku', 'title'], ['1', 'a,b'], ['2', 'c"d']])

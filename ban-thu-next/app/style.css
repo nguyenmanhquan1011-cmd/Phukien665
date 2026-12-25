@@ -182,6 +182,13 @@ button:disabled { cursor: default; opacity: .6; }
 .promo h2 { font-size: clamp(1.66rem, 3.4vw, 3.12rem); margin: 7px 0 15px; }
 .promo:hover .button { background: #ffa253; }
 .home-products { padding-block: 27px 38px; }
+.home-products { font-family: "Times New Roman", Times, serif; }
+.home-products h2, .home-products .product-text h3 { letter-spacing: normal; }
+.home-products .product-text h3 { font-size: 1.125rem; line-height: 1.4; }
+.home-products .product-text .eyebrow { font-size: .8rem; }
+.home-products .product-text small { font-size: .875rem; }
+.home-products .card-end { font-size: 1rem; }
+.form-grid label small { color: var(--muted); font-weight: 400; font-size: .875rem; }
 .section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
 .product-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
 .product-media { display: grid; place-items: center; aspect-ratio: 1.24; background: #fff; overflow: hidden; }

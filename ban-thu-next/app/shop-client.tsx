@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { money } from '../lib/model'
+import { money, todayInVietnam } from '../lib/model'
 import type { Product } from '../lib/store'
 
 type CartLine = Pick<Product, 'id' | 'sku' | 'slug'> & { name: string; price: number; quantity: number }
@@ -170,6 +170,10 @@ export function ContactForm({ wholesale }: { wholesale: boolean }) {
   return <form className="panel form-grid" onSubmit={submit} onChange={() => setKey('')}>
     <label>Họ tên<input required name="name" maxLength={120} autoComplete="name" /></label>
     <label>Số điện thoại<input required name="phone" type="tel" minLength={8} maxLength={24} autoComplete="tel" /></label>
+    {wholesale && <label>Ngày sinh (không bắt buộc)
+      <input type="date" name="birthDate" autoComplete="bday" min="0001-01-01" max={todayInVietnam()} />
+      <small>Nhập ngày, tháng, năm sinh để nhận quà sinh nhật từ Phụ Kiện 665.</small>
+    </label>}
     <label>{wholesale ? 'Mã sản phẩm và số lượng cần báo giá' : 'Bạn cần hỗ trợ gì?'}<textarea required name="message" rows={5} maxLength={2000} /></label>
     {error && <p className="error" role="alert">{error}</p>}
     <button className="button primary" disabled={busy}>{busy ? 'Đang gửi…' : wholesale ? 'Gửi yêu cầu báo giá' : 'Gửi yêu cầu tư vấn'}</button>
