@@ -103,7 +103,7 @@ function ProductCard({ product }: { product: Product }) {
 const lensmateImage = '/media/lensmate-do-cutout.webp'
 const nanoTitle = 'Củ sạc Salaman Nano E3C 20W'
 const showcases: Record<string, string> = {
-  'slm-pd65g-01': 'gold', 'slm-ep-edgas': 'earbuds', 'slm-pscl-06': 'cable', 'slm-hf-cf03': 'fan',
+  'slm-hf-cf03': 'fan',
 }
 export async function Home({ preview }: { preview?: Version }) {
   const products = await (await store()).products()
@@ -136,7 +136,7 @@ export async function Home({ preview }: { preview?: Version }) {
   const lensmate = catalogCards.find(item => item.id === 'slm-pb10-02')
   const featured = [
     ...['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06'].map(id => catalogCards.find(item => item.id === id)),
-    nano,
+    nano && { ...nano, title: nanoTitle },
     lensmate && { ...lensmate, title: lensmate.title + ' màu đỏ', image: lensmateImage, href: lensmate.href + '?mau=do' },
     catalogCards.find(item => item.id === 'slm-hf-cf03'),
   ].filter(item => item !== undefined)
