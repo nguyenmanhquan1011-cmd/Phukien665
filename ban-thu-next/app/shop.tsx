@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { CategoryCarousel } from './category-carousel'
+import { HomeProducts } from './home-products'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
 import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation } from './shop-client'
@@ -68,12 +69,27 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     {isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
     {demo() && !isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản thử nghiệm · Giá, tồn kho, phí giao và đơn hàng là dữ liệu thử</div></div>}
     <main id="main">{children}</main>
-    <footer className="shop-footer"><div className="wrap footer-grid">
+    {!section ? <footer className="storefront-footer">
+      <div className="wrap footer-grid">
+        <div><Brand />{contact?.summary && <p>{contact.summary}</p>}</div>
+        <div><b>Mua sắm</b><Link href="/san-pham">Tất cả phụ kiện</Link><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link></div>
+        <div><b>Hỗ trợ khách hàng</b><Link href="/tra-cuu">Tra cứu đơn hàng</Link><Link href="/lien-he">Tư vấn chọn phụ kiện</Link><Link href="/ban-si">Yêu cầu báo giá sỉ</Link></div>
+        <div><b>Liên hệ cửa hàng</b>
+          {contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone =>
+            <a className="footer-phone" key={phone} href={'tel:' + phone.replace(/\D/g, '')}>{phone}</a>)}
+          <Link href="/lien-he">Liên hệ trực tuyến</Link>
+        </div>
+      </div>
+      <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} Phụ Kiện 665</span>
+        {!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}
+      </div>
+    </footer> : <footer className="shop-footer"><div className="wrap footer-grid">
       <div><Brand /><p>Phụ kiện công nghệ và linh kiện điện thoại.</p></div>
       <div><b>Mua sắm</b><Link href="/san-pham">Danh mục phụ kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link></div>
       <div><b>Hỗ trợ</b><Link href="/lien-he">Liên hệ tư vấn</Link><Link href="/ban-si">Yêu cầu báo giá sỉ</Link><Link href="/tra-cuu">Tra cứu đơn hàng</Link></div>
       <div><b>Phụ Kiện 665</b>{!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}</div>
-    </div></footer>
+    </div></footer>}
+    {assistantEnabled() && !isReadOnlyPreview() && <AssistantChat />}
   </>
 }
 export function Crumbs({ title, listing }: { title: string; listing?: boolean }) {
@@ -85,10 +101,13 @@ function ProductCard({ product }: { product: Product }) {
   </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3><small>{product.sku}</small>
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
-const showcases = ['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06', 'slm-pd65-01', 'slm-pb10l-05', 'slm-hf-cf03']
+const showcases: Record<string, string> = {
+  'slm-pd65g-01': 'gold', 'slm-ep-edgas': 'earbuds', 'slm-pscl-06': 'cable',
+  'slm-pd65-01': 'charger', 'slm-pb10l-05': 'powerbank', 'slm-hf-cf03': 'fan',
+}
 export async function Home({ preview }: { preview?: Version }) {
   const products = await (await store()).products()
-  const featured = showcases.flatMap(id => products.filter(product => product.id === id))
+  const featured = Object.keys(showcases).flatMap(id => products.filter(product => product.id === id))
   const approved = await (await store()).publicItems('banner')
   const hero = preview?.slug === 'trang-chu' ? preview : approved.find(item => item.slug === 'trang-chu')
   const showSampleArt = demo() || isReadOnlyPreview()
@@ -109,6 +128,14 @@ export async function Home({ preview }: { preview?: Version }) {
   })
   const categoryShortcuts = Object.keys(orbitProducts).filter(category => categories.includes(category) && !orbitItems.some(item => item.href === categoryLink(category)))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
+  const filters = ['Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
+  const ordered = [...featured, ...products.filter(item => !showcases[item.id])]
+  const cards = [...new Set([...ordered.slice(0, 6), ...filters.flatMap(name =>
+    ordered.filter(item => item.category === name).slice(0, 6))])]
+    .map(({ id, title, slug, sku, category, image, price }) => ({
+      title, slug, sku, category, price, image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
+    }))
+  const more = ['Bộ sạc', 'Kính cường lực', 'Tẩu sạc', 'Phụ kiện khác'].filter(name => productGroups.has(name))
   return <>
     <section className={'hero' + (mobileImage ? ' hero-scene' : '')}>
       <div className={'wrap hero-layout' + (heroImage ? ' hero-with-image' : '')}>
@@ -144,16 +171,25 @@ export async function Home({ preview }: { preview?: Version }) {
       </div>
       <CategoryCarousel items={orbitItems} />
     </section>}
-    <section className="wrap home-products">
-      <div className="section-head"><h2>Phụ kiện nổi bật</h2><Link className="text-link" href="/san-pham">Xem danh mục <span aria-hidden="true">→</span></Link></div>
-      <div className="product-grid">{[...featured, ...products.filter(product => !showcases.includes(product.id))].slice(0, 6).map(product => <ProductCard product={product} key={product.id} />)}</div>
-      {!products.length && <p>Danh mục đang được cập nhật.</p>}
-    </section>
-    <div className="wrap home-promo"><Link className={'promo' + (promo?.image ? ' promo-with-image' : '')} href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
-      {promo?.image && <img src={promo.image} width="1900" height="633" alt="" loading="lazy" />}
-      <div className="promo-copy"><span className="eyebrow">{promo ? 'ƯU ĐÃI' : 'DÀNH CHO CỬA HÀNG & ĐẠI LÝ'}</span><h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2></div>
-      <span className="button primary">{promo ? 'Xem ưu đãi' : 'Yêu cầu báo giá'} <span aria-hidden="true">→</span></span>
+    <HomeProducts products={cards} categories={filters} />
+    <div className="wrap home-promo"><Link className="storefront-offer" href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
+      <div className="offer-copy">
+        <span className="eyebrow">{promo ? 'ƯU ĐÃI' : 'DÀNH CHO CỬA HÀNG & ĐẠI LÝ'}</span>
+        <h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2>
+        <span className="button">{promo ? 'Xem ưu đãi' : 'Yêu cầu báo giá'} <span aria-hidden="true">→</span></span>
+      </div>
+      {promo?.image ? <img className="offer-image" src={promo.image} width="1900" height="633" alt="" loading="lazy" />
+        : <div className="offer-products" aria-hidden="true">
+          {['Bộ sạc GaN', 'Cáp sạc', 'Tai nghe'].map(name => <img key={name} src={categoryImages[name]} alt="" width="180" height="180" loading="lazy" />)}
+        </div>}
     </Link></div>
+    {more.length > 0 && <section className="wrap more-accessories">
+      <h2>Khám phá thêm</h2>
+      <div>{more.map(name => <Link key={name} href={categoryLink(name)}>
+        <div><h3>{name}</h3><span>{productGroups.get(name)?.length} sản phẩm <span aria-hidden="true">→</span></span></div>
+        <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" />
+      </Link>)}</div>
+    </section>}
   </>
 }
 export async function Catalog({ query }: { query: Query }) {
