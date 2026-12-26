@@ -1,0 +1,396 @@
+[
+  {
+    "sku": "SLM-PB10-06C",
+    "slug": "slm-pb10-06c",
+    "image": "/media/salaman/slm-pb10-06c.webp",
+    "body": "Dung lượng cell pin: 10.000mah\nDung lượng pin định mức: \n>6.000mah\nCông suất sạc tối đa: 22,5W\nCông suất sạc không dây: tối đa 15W\nLoại pin: Li-ion\nTính năng khác: Tích hợp cáp sạc nhanh, Led hiển thị % pin, sạc không dây đồng hồ, tai nghe.\nPhiên bản cáp: USB-C sang Lightning hoặc USB-C sang USB-C.",
+    "compatibility": "Màu: Trắng, Đen"
+  },
+  {
+    "sku": "SLM-PB20-04",
+    "slug": "slm-pb20-04",
+    "image": "/media/salaman/slm-pb20-04.webp",
+    "body": "Dung lượng cell pin: 10.000mah / 20000mah\nDung lượng pin định mức: \n>5000 / >10000mah\nCông suất sạc tối đa: 22,5W\nLoại pin: Lipo\nTính năng khác: Tích hợp cáp sạc nhanh Type C và Lightning, Led hiển thị % pin",
+    "compatibility": "Màu: Trắng, đen"
+  },
+  {
+    "sku": "PK665-ARCPOWER",
+    "slug": "pk665-arcpower",
+    "image": "/media/salaman/pk665-arcpower.webp",
+    "body": "Dung lượng cell pin: 10.000mah / 20000mah\nDung lượng pin định mức: \n>5000 / >10000mah\nCông suất sạc tối đa: 22,5W\nLoại pin: Lipo\nTính năng khác: Tích hợp cáp sạc nhanh Type C và Lightning, Led hiển thị % pin",
+    "compatibility": "Màu: Trắng, đen",
+    "title": "Sạc dự phòng Salaman ArcPower 10.000/20.000mAh",
+    "category": "Sạc dự phòng",
+    "summary": "22,5W, hai cáp tích hợp USB-C và Lightning"
+  },
+  {
+    "sku": "SLM-BP10-01",
+    "slug": "slm-bp10-01",
+    "image": "/media/salaman/slm-bp10-01.webp",
+    "body": "Dung lượng cell pin: 10.000mah\nDung lượng pin định mức: \n>6.000mah\nCông suất sạc tối đa: 22,5W\nCông suất sạc không dây: tối đa 15W\nLoại pin: Lipo\nTính năng khác: quạt tản nhiệt, tích hợp giá đỡ điện thoại\nLed hiển thị % pin",
+    "compatibility": "Màu: Đen, Xanh, Trắng"
+  },
+  {
+    "sku": "SLM-PB10-02",
+    "slug": "slm-pb10-02",
+    "image": "/media/salaman/slm-pb10-02.webp",
+    "body": "Dung lượng cell pin: 10.000mah\nDung lượng pin định mức: \n>6.000mah\nCông suất sạc tối đa: 22,5W\nCông suất sạc không dây: tối đa 15W\nLoại pin: Li-ion\nTính năng khác: Tích hợp cáp sạc nhanh Type C và Lightning, Led hiển thị % pin",
+    "compatibility": "Màu: Tím, Xanh, Trắng, Đỏ"
+  },
+  {
+    "sku": "SLM-PB10L-05",
+    "slug": "slm-pb10l-05",
+    "image": "/media/salaman/slm-pb10l-05.webp",
+    "body": "Dung lượng cell pin: 10.000mah\nDung lượng pin định mức: \n>6.000mah\nCông suất sạc tối đa: 22,5W\nCông suất sạc không dây: tối đa 15W\nLoại pin: Li-ion\nTính năng khác: Siêu mỏng, tích hợp cáp sạc nhanh, Led hiển thị % pin, nút bấm cảm ứng\nPhiên bản cáp: Lightning hoặc USB-C.",
+    "compatibility": "Màu: Xám"
+  },
+  {
+    "sku": "SLM-PB-GP30",
+    "slug": "slm-pb-gp30",
+    "image": "/media/salaman/slm-pb-gp30.webp",
+    "body": "Dung lượng cell pin: 30.000mah\nDung lượng pin định mức: \n>18.000mah\nCông suất sạc tối đa: 22,5W",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PDAC20-01",
+    "slug": "slm-pdac20-01",
+    "image": "/media/salaman/slm-pdac20-01.webp",
+    "body": "Công suất tối đa: 20W / 30W / 35W \nSố lượng cổng cắm: 1 Cổng USB + 1 Cổng TypeC\n\nChuẩn sạc hỗ trợ: QC,PD\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC thông minh hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PD20-2A",
+    "slug": "slm-pd20-2a",
+    "image": "/media/salaman/slm-pd20-2a.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/2.22A (Max 20W)\nSố lượng cổng cắm: 1 Type C\n\nChuẩn sạc hỗ trợ: QC,PD\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC thông minh hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PD20-4A",
+    "slug": "slm-pd20-4a",
+    "image": "/media/salaman/slm-pd20-4a.webp",
+    "body": "Công suất tối đa: \n5V/3A - 9V/2.22A - 12V/1.67A (Max 20W);\n5V/3A - 9V/3A - 12V/2.5A - 15V/2A - 20V/1.5A (Max 30W);\n5V/3A - 9V/3A - 12V/2.91A - 15V/2.33A - 20V/1.75A (Max 35W);\n\nSố lượng cổng cắm: 1 Type C\n\nChuẩn sạc hỗ trợ: QC,PD,PPS\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao",
+    "compatibility": "Màu: Đen, Xanh, Trắng, Tím"
+  },
+  {
+    "sku": "SLM-PD18-2A",
+    "slug": "slm-pd18-2a",
+    "image": "/media/salaman/slm-pd18-2a.webp",
+    "body": "Công suất tối đa: 18W\nSố lượng cổng cắm: 1 Cổng USB \nChuẩn sạc hỗ trợ: QC3.0\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC thông minh hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PD12-2A",
+    "slug": "slm-pd12-2a",
+    "image": "/media/salaman/slm-pd12-2a.webp",
+    "body": "Công suất tối đa: 10.5W (5V-2.1A)\nSố lượng cổng cắm: 1 Cổng USB\n\nChuẩn sạc hỗ trợ: 2.1A",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PD20-01",
+    "slug": "slm-pd20-01",
+    "image": "/media/salaman/slm-pd20-01.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/2.22A - 12V/1.67A (Max 20W); 5V/3A - 9V/3A - 12V/2.5A - 15V/2A - 20V/1.5A (Max 30W)\n\nSố lượng cổng cắm: 1 Type C\n\nChuẩn sạc hỗ trợ: QC,PD,PPS\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC GaN cao cấp chuyển đổi năng lượng mãnh mẽ, hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Đen, Trắng, Xanh, Tím"
+  },
+  {
+    "sku": "SLM-PD20-02",
+    "slug": "slm-pd20-02",
+    "image": "/media/salaman/slm-pd20-02.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/2.22A - 12V/1.67A (Max 20W); 5V/3A - 9V/3A - 12V/2.5A - 15V/2A - 20V/1.5A (Max 30W)\n\nSố lượng cổng cắm: 1 Type C\n\nChuẩn sạc hỗ trợ: QC,PD,PPS\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC GaN cao cấp chuyển đổi năng lượng mãnh mẽ, hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PD30-06",
+    "slug": "slm-pd30-06",
+    "image": "/media/salaman/slm-pd30-06.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/3A - 12V/2.5A - 15V/2A - 20V/1.5A (Max 30W), GaN\nSố lượng cổng cắm: 1 Type C\nChuẩn sạc hỗ trợ: QC, PD, PPS\nTính năng bảo vệ: Bảo vệ an toàn 8 lớp (OVP, OCP, OTP, SCP, UVP, OLP, ESD Protection, Surge Protection)\nIC GaNPro chuyển đổi năng lượng cao hạn chế nóng máy điện thoại và nóng củ sạc\nChân gập 90 độ tiện lợi nhỏ gọn, gia công bề mặt cao cấp",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PD65-01",
+    "slug": "slm-pd65-01",
+    "image": "/media/salaman/slm-pd65-01.webp",
+    "body": "Công suất tối đa cổng C1/C2: 65W\nCông suất khi sử dụng đồng thời: C1 + C2: 45W + 20W (65W)\nCông suất khi sử dụng đồng thời: C1 + C2 + USB: 40W +15W + 10W (65W)\nSố lượng cổng cắm: 3 (2 TypeC + 1 USBA)\nChuẩn sạc hỗ trợ: QC, PD, PPS\nTính năng bảo vệ: Bảo vệ an toàn 8 lớp (OVP, OCP, OTP, SCP, UVP, OLP, ESD Protection, Surge Protection)\nIC GaNPro chuyển đổi năng lượng cao hạn chế nóng máy điện thoại và nóng củ sạc\nChân gập 90 độ tiện lợi nhỏ gọn",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PD60-01",
+    "slug": "slm-pd60-01",
+    "image": "/media/salaman/slm-pd60-01.webp",
+    "body": "Công suất theo tên sản phẩm: 60W. Cần xác nhận cấu hình đầu ra theo phiên bản.\nCông suất tối đa: 5V/3A - 9V/2.22A - 12V/1.67A (Max 20W); 5V/3A - 9V/3A - 12V/2.5A - 15V/2A - 20V/1.5A (Max 30W)\nSố lượng cổng cắm: 1 Type C\nChuẩn sạc hỗ trợ: QC,PD,PPS\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC GaN cao cấp chuyển đổi năng lượng mãnh mẽ, hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Trắng, Đen, Cam"
+  },
+  {
+    "sku": "PK665-EG-20W",
+    "slug": "pk665-eg-20w",
+    "image": "/media/salaman/pk665-eg-20w.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/2.22A - 12V/1.67A (Max 20W)\nSố lượng cổng cắm: 1 Type C\n\nChuẩn sạc hỗ trợ: QC,PD\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC thông minh hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Trắng",
+    "title": "Củ sạc Salaman Nano EG GaN 20W",
+    "category": "Củ sạc",
+    "summary": "20W, 1 cổng USB-C, PD và QC"
+  },
+  {
+    "sku": "PK665-EV-35W",
+    "slug": "pk665-ev-35w",
+    "image": "/media/salaman/pk665-ev-35w.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/3A - 12V-2.91A (Max 35W)\nSố lượng cổng cắm: 1 Type C\n\nChuẩn sạc hỗ trợ: QC,PD\n\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\nIC thông minh hạn chế nóng máy điện thoại và củ sạc",
+    "compatibility": "Màu: Trắng",
+    "title": "Củ sạc Salaman Nano EV 35W",
+    "category": "Củ sạc",
+    "summary": "35W, 1 cổng USB-C, PD và QC"
+  },
+  {
+    "sku": "SLM-WC-E3C-W",
+    "slug": "slm-wc-e3c-w",
+    "image": "/media/salaman/slm-wc-e3c-w.webp",
+    "body": "Củ sạc Salaman Nano E3C\nCông suất tối đa: 20W\nCổng sạc: 1 USB-C\nChuẩn sạc: PD 20W\nCông nghệ: IC GaN\nTính năng: Bảo vệ đa lớp",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-CK20-01",
+    "slug": "slm-ck20-01",
+    "image": "/media/salaman/slm-ck20-01.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/2.22A - 12V/1.67A (Max 20W) GaN.\n\nChuẩn sạc hỗ trợ: QC, PD.\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\n\nLoại dây: USB C to Lightning\n\nTốc độ truyền dữ liệu: 480Mbps",
+    "compatibility": "Màu: Xanh, tím, trắng, đen"
+  },
+  {
+    "sku": "SLM-CK30-01",
+    "slug": "slm-ck30-01",
+    "image": "/media/salaman/slm-ck30-01.webp",
+    "body": "Công suất theo tên bộ sạc: 30W.\nĐầu ra: 5V/3A - 9V/2.22A - 12V/1.67A (các mức đầu ra được liệt kê đạt khoảng 20W) GaN.\n\nChuẩn sạc hỗ trợ: QC, PD.\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\n\nLoại dây: USB C to USB C\n\nTốc độ truyền dữ liệu: 480Mbps",
+    "compatibility": "Màu: Xanh, tím, trắng, đen"
+  },
+  {
+    "sku": "SLM-CK20-14PRM",
+    "slug": "slm-ck20-14prm",
+    "image": "/media/salaman/slm-ck20-14prm.webp",
+    "body": "Củ sạc: \nVật liệu: ABS Kích thước (Cm): 5,6 * 3,2 * 2,7 \nCông suất tối đa: 20W \nĐầu vào: 100-240V / 50-60Hz\nĐầu ra TypeC: 5V-3A,9V-2.22A (20W)\n Dây sạc:\nVật liệu vỏ: TPE, bọc dù \nVật liệu lõi: Hợp kim đồng \nĐường kính dây: 3mm\nDòng điện chịu tải: 3A Max \nĐiện áp chịu tải: 9V Max \nCông suất tải tối đa: 27W \nTruyền tải dữ liệu: 480Mbps",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-CT-CK3517-WE",
+    "slug": "slm-ct-ck3517-we",
+    "image": "/media/salaman/slm-ct-ck3517-we.webp",
+    "body": "Thông số: input: 220v - 50hz; output max 35W\n\nHỗ trợ chuẩn sạc PD, PPS,… tương thích cao với iPhone, Samsung,…\n\nKèm theo dây cáp C-C bọc dù 1m",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-CT-35ES-W",
+    "slug": "slm-ct-35es-w",
+    "image": "/media/salaman/slm-ct-35es-w.webp",
+    "body": "Công suất theo tên bộ sạc: 35W. Cần xác nhận cấu hình đầu ra theo phiên bản.\nCông suất tối đa: 5V/3A - 9V/3A - 12V/2.5A - 15V/2A - 20V/1.5A (Max 30W)\n\nChuẩn sạc hỗ trợ: QC, PD, PPS.\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\n\nLoại dây: USB C to USB C\nTốc độ truyền dữ liệu: 480Mbps",
+    "compatibility": "Màu: Trắng, đen"
+  },
+  {
+    "sku": "SLM-CT-EG20CL-W",
+    "slug": "slm-ct-eg20cl-w",
+    "image": "/media/salaman/slm-ct-eg20cl-w.webp",
+    "body": "Công suất tối đa: 5V/3A - 9V/2.22A - 12V/1.67A (Max 20W) PD3.0 (tối ưu cho sạc thiết bị iPhone)\nChuẩn sạc hỗ trợ: PD3.0\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\n\nLoại dây: USB C to USB L\nTốc độ truyền dữ liệu: 480Mbps",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-CK35-2G",
+    "slug": "slm-ck35-2g",
+    "image": "/media/salaman/slm-ck35-2g.webp",
+    "body": "Công suất tối đa:  5V/3A - 9V/2.22A - 12V/2.91A  (Max 35W)\nChuẩn sạc hỗ trợ: PD3.0, PPS, QC\nTính năng bảo vệ: bảo vệ quá nhiệt, quá dòng, hạ công suất khi năng lượng cao\n\nLoại dây: cần xác nhận USB-C sang USB-C hoặc Lightning theo phiên bản.\nTốc độ truyền dữ liệu: 480Mbps",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PD65G-01",
+    "slug": "slm-pd65g-01",
+    "image": "/media/salaman/slm-pd65g-01.webp",
+    "body": "Bộ sạc 65W C - C dây dù tự cuộn, phiên bản đặc biệt với họa tiết vàng đen Hoa sen mang văn hóa và nét đẹp Á Đông\n\nCông suất tối đa cổng C1/C2: 65W\nCông suất khi sử dụng đồng thời: C1 + C2: 45W + 20W (65W)\nCông suất khi sử dụng đồng thời: C1 + C2 + USB: 40W +15W + 10W (65W)\nSố lượng cổng cắm: 3 (2 TypeC + 1 USBA)\nChuẩn sạc hỗ trợ: QC, PD, PPS\nTính năng bảo vệ: Bảo vệ an toàn 8 lớp (OVP, OCP, OTP, SCP, UVP, OLP, ESD Protection, Surge Protection)\nIC GaNPro chuyển đổi năng lượng cao hạn chế nóng máy điện thoại và nóng củ sạc",
+    "compatibility": "Màu: Vàng - đen"
+  },
+  {
+    "sku": "SLM-PD35G-01",
+    "slug": "slm-pd35g-01",
+    "image": "/media/salaman/slm-pd35g-01.webp",
+    "body": "Bộ sạc 35W phiên bản đặc biệt với họa tiết vàng đen Hoa sen mang văn hóa và nét đẹp Á Đông (có hai phiên bản đính kèm dây C-C hoặc dây C-L)\n\nCông suất tối đa: 5V/3A - 9V/3A - 12V/2.91A - 15V/2.33A - 20V/1.75A (Max 35W)\n\nChuẩn sạc hỗ trợ: QC, PD, PPS\nTính năng bảo vệ: Bảo vệ an toàn 8 lớp (OVP, OCP, OTP, SCP, UVP, OLP, ESD Protection, Surge Protection)\nIC GaNPro chuyển đổi năng lượng cao hạn chế nóng máy điện thoại và nóng củ sạc",
+    "compatibility": "Màu: Vàng - đen"
+  },
+  {
+    "sku": "SLM-PSAM-01",
+    "slug": "slm-psam-01",
+    "image": "/media/salaman/slm-psam-01.webp",
+    "body": "Dây USB-Micro Salaman, lõi hợp kim đồng, dòng ra ổn định, tải Max 3A\nVật liệu vỏ: PVC\nVật liệu lõi: Hợp kim đồng, thiếc\nĐường kính dây: 3,0mm\nDòng điện chịu tải: 3A Max\nĐiện áp chịu tải: 5V Max\nCông suất tải tối đa: 15W",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PSCL-E26",
+    "slug": "slm-pscl-e26",
+    "image": "/media/salaman/slm-pscl-e26.webp",
+    "body": "Chiều dài: 1m\nLoại dây: C to L và C to C\nCông suất tối đa: Lightning: 27W và TypeC: 60W\nLoại vỏ dây: TPE, bọc dù",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PSCL-2A",
+    "slug": "slm-pscl-2a",
+    "image": "/media/salaman/slm-pscl-2a.webp",
+    "body": "Chiều dài: 1m\n\nLoại dây: C to L; C to C\n\nCông suất tối đa: Lightning: 27W; TypeC: 60W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: PVC\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PSCL-4A",
+    "slug": "slm-pscl-4a",
+    "image": "/media/salaman/slm-pscl-4a.webp",
+    "body": "Chiều dài: 1m\n\nLoại dây: C to L; C to C\nCông suất tối đa: Lightning: 27W; TypeC: 60W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: Hợp kim đồng",
+    "compatibility": "Màu: Đen, Trắng, Xanh, Tím"
+  },
+  {
+    "sku": "SLM-PSAL-01",
+    "slug": "slm-psal-01",
+    "image": "/media/salaman/slm-psal-01.webp",
+    "body": "Chiều dài: 1m\n\nLoại dây USB to L; USB to C\n\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: PVC\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PSCL-01",
+    "slug": "slm-pscl-01",
+    "image": "/media/salaman/slm-pscl-01.webp",
+    "body": "Loại dây: C to L; C to C\n\nCông suất tối đa: 27W; TypeC: 60W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-PSCL-03",
+    "slug": "slm-pscl-03",
+    "image": "/media/salaman/slm-pscl-03.webp",
+    "body": "2 loại: 1m, 2m\n\nLoại dây: C to L; C to C\n\nCông suất tối đa: Lightning: 27W; TypeC: 60W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Đen, Trắng, Xanh, Tím nhạt, Tím"
+  },
+  {
+    "sku": "SLM-PSCL-05",
+    "slug": "slm-pscl-05",
+    "image": "/media/salaman/slm-pscl-05.webp",
+    "body": "Loại dây: USB C to USB C\n\nCông suất theo mô tả: 65W. Cần xác nhận công suất theo phiên bản dây.\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù, nam châm N34\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PSCC100-02",
+    "slug": "slm-pscc100-02",
+    "image": "/media/salaman/slm-pscc100-02.webp",
+    "body": "2 loại: 1m, 2m\n\nLoại dây: USB C to USB C\n\nCông suất tối đa: 100W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PSCCL100-01",
+    "slug": "slm-psccl100-01",
+    "image": "/media/salaman/slm-psccl100-01.webp",
+    "body": "Loại dây: USB C to USB C + Lightning\n\nCông suất tối đa: Type C 100W, Lightning 27W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PSCCL60-01",
+    "slug": "slm-psccl60-01",
+    "image": "/media/salaman/slm-psccl60-01.webp",
+    "body": "Loại dây: USB C to USB C + Lightning\n\nCông suất tối đa: Type C 60W, Lightning 27W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PSCC100-01",
+    "slug": "slm-pscc100-01",
+    "image": "/media/salaman/slm-pscc100-01.webp",
+    "body": "2 loại: 1m, 2m\n\nLoại dây: USB C to USB C\n\nCông suất tối đa: 100W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-PSCL-06",
+    "slug": "slm-pscl-06",
+    "image": "/media/salaman/slm-pscl-06.webp",
+    "body": "Loại dây: C to L; C to C\n\nCông suất tối đa: 27W; TypeC: 65W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: TPE, bọc dù\nLoại lõi dây: đồng nguyên chất",
+    "compatibility": "Màu: Trắng, Đen, Cam"
+  },
+  {
+    "sku": "SLM-CL-CLE08",
+    "slug": "slm-cl-cle08",
+    "image": "/media/salaman/slm-cl-cle08.webp",
+    "body": "Chiều dài: 1m\n\nLoại dây: C to L\nCông suất tối đa: Lightning: 27W\nTruyền dữ liệu: 480Mbps\n\nLoại vỏ dây: Cao su non (silicon)\nLoại lõi dây: Hợp kim đồng",
+    "compatibility": "Màu: Trắng"
+  },
+  {
+    "sku": "SLM-TWS-SN02",
+    "slug": "slm-tws-sn02",
+    "image": "/media/salaman/slm-tws-sn02.webp",
+    "body": "1. Chip và kết nối \n* Chipset: 73D4\n* Phiên bản Bluetooth: V5.3\n* Kích thước loa: 13mm\n* Công nghệ loa: Màng loa vòng đồng\n* Dung lượng pin tai nghe: 30mAh\n* Phạm vi kết nối Bluetooth: 12m\n2. Pin và sạc \n* Thời gian phát nhạc: 5 giờ (ở mức âm lượng 70%)\n* Dung lượng pin hộp sạc: Chuẩn thực 200mAh\n* Thời gian sạc đầy: 1-1.5 giờ\n* Cổng sạc: Type-C\n3. Trải nghiệm \n* Sạc không dây \n* Đổi tên mong muốn \n* Định vị tai nghe \n* Kết nối thủ công Bluetooth \n* Hiển thị pin và tên khi mở nắp tai nghe",
+    "compatibility": "Màu: Trắng (theo ảnh)"
+  },
+  {
+    "sku": "SLM-TWS-SN01",
+    "slug": "slm-tws-sn01",
+    "image": "/media/salaman/slm-tws-sn01.webp",
+    "body": "1. Chip và kết nối \n* Chipset: 73D4\n* Phiên bản Bluetooth: V5.3\n* Kích thước loa: 13mm\n* Công nghệ loa: Màng loa vòng đồng\n* Dung lượng pin tai nghe: 30mAh\n* Phạm vi kết nối Bluetooth: 12m\n2. Pin và sạc \n* Thời gian phát nhạc: 5 giờ (ở mức âm lượng 70%)\n* Dung lượng pin hộp sạc: Chuẩn thực 200mAh\n* Thời gian sạc đầy: 1-1.5 giờ\n* Cổng sạc: Type-C\n* Sạc không dây",
+    "compatibility": "Màu: Trắng (theo ảnh)"
+  },
+  {
+    "sku": "SLM-TWS-SN02INC",
+    "slug": "slm-tws-sn02inc",
+    "image": "/media/salaman/slm-tws-sn02inc.webp",
+    "body": "1. Chip và kết nối \n* Chipset: 70003D4 ANC/ENC\n* Phiên bản Bluetooth: V5.4\n* Kích thước loa: 13mm\n* Công nghệ loa: Màng loa vòng đồng\n* Dung lượng pin tai nghe: 30mAh\n* Phạm vi kết nối Bluetooth: 10m\n2. Pin và sạc \n* Thời gian phát nhạc: 5 giờ ( khi sử dụng 1 trong 2 chế độ xuyên âm và chế độ chống ồn)\n* Dung lượng pin hộp sạc: Chuẩn thực 200mAh\n* Thời gian sạc đầy: 1-1.5 giờ\n* Cổng sạc: Type-C\n* Sạc không dây\n- Tự động kết nối lại\n- Thiết kế full chức năng đầy đủ như xuyên âm, khử ồn với tính năng Stereo hoá giả lập âm thanh vòm 3D sống động\n- Kèm dây sạc và 6 núm cao su theo từng kích thước size của mỗi khách\n- Chế độ nhớ bluetooth 5.4 tự động kết nối sau lần đầu tiên. \n- Hỗ trợ sạc không dây \n- 1 điểm chạm giúp ae chuyển đổi mượt mà mà không cần dùng tới điện thoại\n- Phân khúc tầm trung với chip 70003D4 ANC/ENC cho trải nghiệm chân thật nhất",
+    "compatibility": "Màu: Trắng (theo ảnh)"
+  },
+  {
+    "sku": "SLM-TWS-SE01",
+    "slug": "slm-tws-se01",
+    "image": "/media/salaman/slm-tws-se01.webp",
+    "body": "Chipset: JL70003D4, hỗ trợ ANC + ENC\nPhiên bản Bluetooth: 5.4\nĐường kính loa: Φ10 mm\nTrở kháng loa: 32Ω ±15%\nDải tần đáp ứng: 20Hz – 20kHz\nKhoảng cách kết nối: ≥ 10 m\nDung lượng pin tai nghe: 35 mAh\nThời gian sạc: khoảng 1 giờ\nThời gian nghe nhạc: khoảng 10 giờ (ở mức âm lượng 40%)\nChuẩn kháng nước: IPX4\nHệ thống micro: Mic kép, hỗ trợ ANC (chống ồn chủ động) và ENC (khử ồn cuộc gọi)\nHộp sạc (Charging Case)\nDung lượng pin: 400 mAh\nThời gian sạc: 1,5 – 2 giờ\nCổng sạc: USB Type-C\nCảm biến: Hall sensor (cảm biến đóng/mở nắp)",
+    "compatibility": "Màu: Be và Đen"
+  },
+  {
+    "sku": "SLM-EP-EDGAS",
+    "slug": "slm-ep-edgas",
+    "image": "/media/salaman/slm-ep-edgas.webp",
+    "body": "Chipset : AB5736F\nPhiên bản Bluetooth: V6.0 , hỗ trợ ENC\nHệ thống micro: Mic kép, hỗ trợ ANC (chống ồn chủ động) và ENC (khử ồn cuộc gọi)\nĐường kính loa: Φ13 mm\nDung lượng pin tai nghe: 50mAh\nDung lượng pin hộp sạc: 400mAh\nPhạm vi kết nối Bluetooth: 15m (điều kiện không có vật cản)\nThời gian phát nhạc: 12 giờ (Âm lượng 50%)\nThời gian sạc đầy: 1 giờ - 1 giờ 15 phút\nCổng sạc: Type-C\nChuẩn kháng nước: IPX5\nCảm biến: Hall sensor (cảm biến đóng/mở nắp)",
+    "compatibility": "Màu: Vàng Sa Mạc và Đen - Navy"
+  },
+  {
+    "sku": "SLM-EP-SN02INCF",
+    "slug": "slm-ep-sn02incf",
+    "image": "/media/salaman/slm-ep-sn02incf.webp",
+    "body": "Chipset: 7013A ANC + ENC\nPhiên bản Bluetooth: V6.0\nDung lượng pin tai nghe: 30mAh\nDung lượng pin hộp sạc: 200mAh\nPhạm vi kết nối Bluetooth: 13m\nThời gian phát nhạc: 5 giờ với ANC âm lượng 50%\nThời gian sạc đầy: 1-1.5 giờ\nCổng sạc: Type-C",
+    "compatibility": "Màu: Trắng (theo ảnh)"
+  },
+  {
+    "sku": "SLM-TWS-SN01INCF",
+    "slug": "slm-tws-sn01incf",
+    "image": "/media/salaman/slm-tws-sn01incf.webp",
+    "body": "Chipset: 7013A ANC + ENC\nPhiên bản Bluetooth: V6.0\nDung lượng pin tai nghe: 30mAh\nDung lượng pin hộp sạc: 200mAh\nPhạm vi kết nối Bluetooth: 13m\nThời gian phát nhạc: 5 giờ với ANC âm lượng 50%\nThời gian sạc đầy: 1-1.5 giờ\nCổng sạc: Type-C",
+    "compatibility": "Màu: Trắng (theo ảnh)"
+  },
+  {
+    "sku": "SLM-TGDM",
+    "slug": "slm-tgdm",
+    "image": "/media/salaman/slm-tgdm.webp",
+    "body": "Viền siêu mỏng ôm sát màn hình\n\nKính cường lực cao cấp hạn chế nứt vỡ viền\n\nBề mặt chống trầy xước & bám vân tay\n\nGiữ nguyên cảm giác vuốt chạm",
+    "compatibility": ""
+  },
+  {
+    "sku": "SLM-HF-CFP02",
+    "slug": "slm-hf-cfp02",
+    "image": "/media/salaman/slm-hf-cfp02.webp",
+    "body": "1. Mức gió từ 0-100 . tối đa tương đương 11m/s\n2. Có sò làm lạnh nhanh\n3. Màn hình Led theo dõi mức gió, pin , bật tắt sò lạnh \n4. Nút điều chỉnh dễ dàng sử dụng\n5. Trên quạt có lỗ đeo dây treo ,có tặng dây treo, dây sạc thuận tiện mang theo khi đi ra ngoài\n6. Cổ gập 180 độ, linh hoạt cho các tình huống\n7. Có móc treo kim loại tiện lợi \n8. Sạc đầy trong vòng 2h15-2h30\n9. Dung lượng pin 4000mAh - Cổng sạc type C 5V-2A, \n10. sử dụng mức gió 100 lên tới 2h45p-3h\n11. sử dụng mức gió 50 lên tới 4h15-4h30\n12. Thời gian sử dụng 1.5h - 22h (tùy thuộc vào các cấp độ/kịch bản sử dụng khác nhau)\nVỏ quạt: Kim loại.",
+    "compatibility": "Màu: Đen và Bạc Trắng"
+  },
+  {
+    "sku": "SLM-PH-01",
+    "slug": "slm-ph-01",
+    "image": "/media/salaman/slm-ph-01.webp",
+    "body": "Loại sản phẩn: Giá đỡ điện thoại từ tình\n\nHoạt động: Hoạt động tốt nhất trên các thiết bị có ốp magsafe hoặc có trang bị vòng từ tính\n\nNam châm: N52 2300G\n\nĐặc điểm sản phẩm: Xoay linh hoạt 360 độ\nCơ chế cố định: Hút chân không.",
+    "compatibility": "Màu: Đen, Trắng"
+  },
+  {
+    "sku": "SLM-CCCA-01",
+    "slug": "slm-ccca-01",
+    "image": "/media/salaman/slm-ccca-01.webp",
+    "body": "Loại sản phẩm: Tẩu sạc xe hơi 2 cổng: USB A + Type C\n\nĐầu vào: các loại xe hơi có vị trí cổng kết nối với tẩu sạc 12-24V\n\nĐầu ra: Type C: 5V/3A; 9V3A; 12V-2.92A (35W)/ USB: 5V/3A; 9V2A; 12V-1.67A (20W)",
+    "compatibility": "Màu: Đen"
+  },
+  {
+    "sku": "SLM-CCCA-02",
+    "slug": "slm-ccca-02",
+    "image": "/media/salaman/slm-ccca-02.webp",
+    "body": "Loại sản phẩm: Tẩu sạc xe hơi 2 cổng: USB A + Type C\n\nĐầu vào: các loại xe hơi có vị trí cổng kết nối với tẩu sạc 12-24V\n\nĐầu ra: Type C: 5V/3A; 9V3A; 12V-2.92A (35W)/ USB: 5V/3A; 9V2A; 12V-1.67A (20W)",
+    "compatibility": "Màu: Xám"
+  }
+]
