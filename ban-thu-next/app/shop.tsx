@@ -100,13 +100,13 @@ function ProductCard({ product }: { product: Product }) {
   </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3><small>{product.sku}</small>
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
+const lensmateImage = '/media/lensmate-do.webp'
+const nanoTitle = 'Củ sạc Salaman Nano E3C 20W'
 const showcases: Record<string, string> = {
-  'slm-pd65g-01': 'gold', 'slm-ep-edgas': 'earbuds', 'slm-pscl-06': 'cable',
-  'slm-pd65-01': 'charger', 'slm-pb10l-05': 'powerbank', 'slm-hf-cf03': 'fan',
+  'slm-pd65g-01': 'gold', 'slm-ep-edgas': 'earbuds', 'slm-pscl-06': 'cable', 'slm-hf-cf03': 'fan',
 }
 export async function Home({ preview }: { preview?: Version }) {
   const products = await (await store()).products()
-  const featured = Object.keys(showcases).flatMap(id => products.filter(product => product.id === id))
   const approved = await (await store()).publicItems('banner')
   const hero = preview?.slug === 'trang-chu' ? preview : approved.find(item => item.slug === 'trang-chu')
   const showSampleArt = demo() || isReadOnlyPreview()
@@ -128,12 +128,24 @@ export async function Home({ preview }: { preview?: Version }) {
   const categoryShortcuts = Object.keys(orbitProducts).filter(category => categories.includes(category) && !orbitItems.some(item => item.href === categoryLink(category)))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   const filters = ['Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
-  const ordered = [...featured, ...products.filter(item => !showcases[item.id])]
+  const catalogCards = products.map(({ id, title, slug, sku, category, image, price }) => ({
+    id, title, sku, category, price, href: '/san-pham/' + slug,
+    image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
+  }))
+  const nano = catalogCards.find(item => /\bE3C\b/i.test(item.title) && item.category === 'Củ sạc')
+  const lensmate = catalogCards.find(item => item.id === 'slm-pb10-02')
+  const featured = [
+    ...['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06'].map(id => catalogCards.find(item => item.id === id)),
+    {
+      id: nano?.id ?? 'nano-e3c-20w', title: nanoTitle, category: 'Củ sạc', image: '/media/nano-e3c-20w.webp',
+      sku: nano?.sku ?? 'PD 20W · GaN', price: nano?.price ?? null, href: nano?.href ?? '/lien-he?san-pham=nano-e3c-20w',
+    },
+    lensmate && { ...lensmate, title: lensmate.title + ' màu đỏ', image: lensmateImage, href: lensmate.href + '?mau=do' },
+    catalogCards.find(item => item.id === 'slm-hf-cf03'),
+  ].filter(item => item !== undefined)
+  const ordered = [...featured, ...catalogCards.filter(item => !featured.some(card => card.id === item.id))]
   const cards = [...new Set([...ordered.slice(0, 6), ...filters.flatMap(name =>
     ordered.filter(item => item.category === name).slice(0, 6))])]
-    .map(({ id, title, slug, sku, category, image, price }) => ({
-      title, slug, sku, category, price, image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
-    }))
   const more = ['Bộ sạc', 'Kính cường lực', 'Tẩu sạc', 'Phụ kiện khác'].filter(name => productGroups.has(name))
   return <>
     <section className={'hero' + (mobileImage ? ' hero-scene' : '')}>
@@ -223,7 +235,10 @@ export async function Catalog({ query }: { query: Query }) {
     </div></div>
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
-export async function ProductDetail({ product }: { product: Product }) {
+export async function ProductDetail({ product, query }: { product: Product; query: Query }) {
+  const redLensmate = product.id === 'slm-pb10-02' && param(query, 'mau') === 'do'
+  const image = redLensmate ? lensmateImage : product.image
+  const title = redLensmate ? product.title + ' màu đỏ' : product.title
   const currentUrl = siteOrigin() + '/san-pham/' + product.slug
   const variants = product.family ? (await (await store()).products()).filter(item => item.family === product.family) : []
   const jsonLd = {
@@ -233,13 +248,13 @@ export async function ProductDetail({ product }: { product: Product }) {
     ...(!demo() && product.price !== null && { offers: { '@type': 'Offer', url: currentUrl, price: product.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (product.stock ? 'InStock' : 'OutOfStock') } }),
   }
   return <div className="wrap inner"><Crumbs title={product.title} listing /><div className="detail-grid">
-    <div className="detail-photo">{product.image ? <img src={product.image} alt={product.title} width="760" height="650" /> : <span className="missing-image">Đang cập nhật ảnh</span>}</div>
-    <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{product.title}</h1><p>{product.summary}</p>
+    <div className="detail-photo">{image ? <img src={image} alt={title} width="760" height="650" /> : <span className="missing-image">Đang cập nhật ảnh</span>}</div>
+    <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p>{product.summary}</p>
       {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
         <Link className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
       <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
       {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
-      <div className="compatibility"><b>Tương thích và phân loại</b><p>{product.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href="/lien-he">Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
+      <div className="compatibility"><b>Tương thích và phân loại</b><p>{redLensmate ? 'Màu đỏ' : product.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href="/lien-he">Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
       <AddToCart product={product} />
       <Link className="text-link" href="/ban-si">Yêu cầu báo giá sỉ</Link>
     </div>
@@ -266,7 +281,10 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
   if (isReadOnlyPreview() && ['gio-hang','thanh-toan','tra-cuu','ban-si','lien-he'].includes(section)) {
     content = <div className="panel"><p>Liên hệ và giao dịch tại cửa hàng đang hoạt động.</p><a className="button primary" href="https://phukien665.vercel.app">Mở cửa hàng ↗</a></div>
   } else if (section === 'gio-hang' || section === 'thanh-toan') content = <Cart areas={await data.areas()} checkout={section === 'thanh-toan'} />
-  else if (section === 'lien-he' || section === 'ban-si') content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} /><aside className="panel"><h2>{section === 'ban-si' ? 'Đặt theo số lượng' : 'Tra đúng phụ kiện'}</h2><p>{section === 'ban-si' ? 'Gửi danh sách mã hàng và số lượng. Nhân viên có thể tiếp nhận và phản hồi theo yêu cầu.' : 'Thêm mã phụ kiện hoặc dòng máy để cửa hàng xác định sản phẩm bạn đang tìm.'}</p></aside></div>
+  else if (section === 'lien-he' || section === 'ban-si') {
+    const inquiry = section === 'lien-he' && param(query, 'san-pham') === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : ''
+    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} /><aside className="panel"><h2>{section === 'ban-si' ? 'Đặt theo số lượng' : 'Tra đúng phụ kiện'}</h2><p>{section === 'ban-si' ? 'Gửi danh sách mã hàng và số lượng. Nhân viên có thể tiếp nhận và phản hồi theo yêu cầu.' : 'Thêm mã phụ kiện hoặc dòng máy để cửa hàng xác định sản phẩm bạn đang tìm.'}</p></aside></div>
+  }
   else if (section === 'linh-kien') content = <div className="panel"><h2>Tìm linh kiện theo đời máy</h2><p>Gửi đời máy và mã linh kiện, nếu có, để được tư vấn.</p><Link className="button primary" href="/lien-he">Hỏi về linh kiện</Link></div>
   else if (section === 'tra-cuu') {
     const order = token ? await data.tracking(token) : undefined

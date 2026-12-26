@@ -149,7 +149,7 @@ export function Cart({ areas, checkout }: { areas: Record<string, number>; check
     </aside>
   </form>
 }
-export function ContactForm({ wholesale }: { wholesale: boolean }) {
+export function ContactForm({ wholesale, inquiry }: { wholesale: boolean; inquiry?: string }) {
   const [key, setKey] = useState('')
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
@@ -174,7 +174,7 @@ export function ContactForm({ wholesale }: { wholesale: boolean }) {
       <input type="date" name="birthDate" autoComplete="bday" min="0001-01-01" max={todayInVietnam()} />
       <small>Nhập ngày, tháng, năm sinh để nhận quà sinh nhật từ Phụ Kiện 665.</small>
     </label>}
-    <label>{wholesale ? 'Mã sản phẩm và số lượng cần báo giá' : 'Bạn cần hỗ trợ gì?'}<textarea required name="message" rows={5} maxLength={2000} /></label>
+    <label>{wholesale ? 'Mã sản phẩm và số lượng cần báo giá' : 'Bạn cần hỗ trợ gì?'}<textarea required name="message" rows={5} maxLength={2000} defaultValue={inquiry} /></label>
     {error && <p className="error" role="alert">{error}</p>}
     <button className="button primary" disabled={busy}>{busy ? 'Đang gửi…' : wholesale ? 'Gửi yêu cầu báo giá' : 'Gửi yêu cầu tư vấn'}</button>
   </form>

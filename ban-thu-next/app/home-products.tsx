@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { money } from '../lib/model'
 import type { Product } from '../lib/store'
 
-type Card = Pick<Product, 'title' | 'slug' | 'sku' | 'category' | 'image' | 'price'>
+type Card = Pick<Product, 'title' | 'sku' | 'category' | 'image' | 'price'> & { href: string }
 
 export function HomeProducts({ products, categories }: { products: Card[]; categories: string[] }) {
   const [category, setCategory] = useState('')
@@ -23,7 +23,7 @@ export function HomeProducts({ products, categories }: { products: Card[]; categ
     <p role="status" className="sr-only">{visible.length} sản phẩm {category || 'nổi bật'}</p>
     {visible.length ? <div className="product-grid">{visible.map(item =>
       <article className="product-card" key={item.sku}>
-        <Link className="featured-card" href={'/san-pham/' + item.slug}>
+        <Link className="featured-card" href={item.href}>
           <div className="product-media">
             {item.image ? <img src={item.image} alt="" width="200" height="200" loading="lazy" />
               : <span className="missing-image">Đang cập nhật ảnh</span>}

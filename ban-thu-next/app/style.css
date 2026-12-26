@@ -195,6 +195,9 @@ button:disabled { cursor: default; opacity: .6; }
   background: linear-gradient(#f4f6f8, #fafbfc);
 }
 .featured-card .product-media img { mix-blend-mode: multiply; transition: transform .22s ease; }
+.featured-card .product-media:has(img[src="/media/nano-e3c-20w.webp"]) { padding: 6%; }
+.featured-card .product-media:has(img[src="/media/lensmate-do.webp"]) { padding: 0; grid-template-rows: minmax(0, 1fr); }
+.featured-card .product-media img[src="/media/lensmate-do.webp"] { object-fit: cover; object-position: center 68%; }
 .featured-card:hover .product-media img { transform: scale(1.06); }
 .featured-card .product-text { padding: 15px; gap: 8px; }
 .featured-category { color: #94501e; font-size: .8rem; font-weight: 600; }
