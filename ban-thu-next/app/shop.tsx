@@ -100,7 +100,7 @@ function ProductCard({ product }: { product: Product }) {
   </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3><small>{product.sku}</small>
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
-const lensmateImage = '/media/lensmate-do.webp'
+const lensmateImage = '/media/lensmate-do-cutout.webp'
 const nanoTitle = 'Củ sạc Salaman Nano E3C 20W'
 const showcases: Record<string, string> = {
   'slm-pd65g-01': 'gold', 'slm-ep-edgas': 'earbuds', 'slm-pscl-06': 'cable', 'slm-hf-cf03': 'fan',
@@ -132,12 +132,12 @@ export async function Home({ preview }: { preview?: Version }) {
     id, title, sku, category, price, href: '/san-pham/' + slug,
     image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
   }))
-  const nano = catalogCards.find(item => /\bE3C\b/i.test(item.title) && item.category === 'Củ sạc')
+  const nano = catalogCards.find(item => item.sku === 'SLM-WC-E3C-W')
   const lensmate = catalogCards.find(item => item.id === 'slm-pb10-02')
   const featured = [
     ...['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06'].map(id => catalogCards.find(item => item.id === id)),
     {
-      id: nano?.id ?? 'nano-e3c-20w', title: nanoTitle, category: 'Củ sạc', image: '/media/nano-e3c-20w.webp',
+      id: nano?.id ?? 'nano-e3c-20w', title: nanoTitle, category: 'Củ sạc', image: '/media/nano-e3c-20w-cutout.webp',
       sku: nano?.sku ?? 'PD 20W · GaN', price: nano?.price ?? null, href: nano?.href ?? '/lien-he?san-pham=nano-e3c-20w',
     },
     lensmate && { ...lensmate, title: lensmate.title + ' màu đỏ', image: lensmateImage, href: lensmate.href + '?mau=do' },
@@ -282,7 +282,10 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
     content = <div className="panel"><p>Liên hệ và giao dịch tại cửa hàng đang hoạt động.</p><a className="button primary" href="https://phukien665.vercel.app">Mở cửa hàng ↗</a></div>
   } else if (section === 'gio-hang' || section === 'thanh-toan') content = <Cart areas={await data.areas()} checkout={section === 'thanh-toan'} />
   else if (section === 'lien-he' || section === 'ban-si') {
-    const inquiry = section === 'lien-he' && param(query, 'san-pham') === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : ''
+    const requested = section === 'lien-he' ? param(query, 'san-pham') : undefined
+    const item = requested && (await data.products()).find(product => product.slug === requested)
+    const inquiry = item ? 'Tôi muốn hỏi giá ' + item.title + ' (' + item.sku + ').'
+      : requested === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : ''
     content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} /><aside className="panel"><h2>{section === 'ban-si' ? 'Đặt theo số lượng' : 'Tra đúng phụ kiện'}</h2><p>{section === 'ban-si' ? 'Gửi danh sách mã hàng và số lượng. Nhân viên có thể tiếp nhận và phản hồi theo yêu cầu.' : 'Thêm mã phụ kiện hoặc dòng máy để cửa hàng xác định sản phẩm bạn đang tìm.'}</p></aside></div>
   }
   else if (section === 'linh-kien') content = <div className="panel"><h2>Tìm linh kiện theo đời máy</h2><p>Gửi đời máy và mã linh kiện, nếu có, để được tư vấn.</p><Link className="button primary" href="/lien-he">Hỏi về linh kiện</Link></div>

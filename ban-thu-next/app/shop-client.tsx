@@ -67,7 +67,7 @@ export function ContactTicker({ address, hotline }: { address: string; hotline: 
 }
 export function AddToCart({ product }: { product: Pick<Product, 'id' | 'sku' | 'slug' | 'title' | 'price' | 'stock'> }) {
   const [message, setMessage] = useState('')
-  if (product.price === null) return <Link className="button primary" href="/lien-he">Hỏi giá sản phẩm</Link>
+  if (product.price === null) return <Link className="button primary" href={'/lien-he?san-pham=' + encodeURIComponent(product.slug)}>Hỏi giá sản phẩm</Link>
   return <div className="buy-action"><button className="button primary" disabled={product.stock < 1} onClick={() => {
     const cart = linesFrom(cartSnapshot())
     const existing = cart.find(line => line.id === product.id)
