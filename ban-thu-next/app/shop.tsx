@@ -136,10 +136,7 @@ export async function Home({ preview }: { preview?: Version }) {
   const lensmate = catalogCards.find(item => item.id === 'slm-pb10-02')
   const featured = [
     ...['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06'].map(id => catalogCards.find(item => item.id === id)),
-    {
-      id: nano?.id ?? 'nano-e3c-20w', title: nanoTitle, category: 'Củ sạc', image: '/media/nano-e3c-20w-cutout.webp',
-      sku: nano?.sku ?? 'PD 20W · GaN', price: nano?.price ?? null, href: nano?.href ?? '/lien-he?san-pham=nano-e3c-20w',
-    },
+    nano,
     lensmate && { ...lensmate, title: lensmate.title + ' màu đỏ', image: lensmateImage, href: lensmate.href + '?mau=do' },
     catalogCards.find(item => item.id === 'slm-hf-cf03'),
   ].filter(item => item !== undefined)

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { contactBarSlug, kindLabel, statusLabel } from '../lib/model'
+import { contactBarSlug, kindLabel, money, statusLabel } from '../lib/model'
 import type { Content, Kind, Version } from '../lib/model'
 import { post } from './shop-client'
 import { ArticleBody } from './article-body'
@@ -208,6 +208,8 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug,
       </form>
       {latest && !source && <div className="panel workflow">
         <h2>Quy trình duyệt</h2>
+        {kind === 'product' && latest.status === 'pending' && owner && <p>Kiểm tra ảnh, mã hàng và giá trước khi duyệt. Sau khi duyệt, chọn Xuất bản để đưa sản phẩm lên website.</p>}
+        {kind === 'product' && latest.status === 'approved' && owner && <p>{latest.scheduledAt ? 'Sản phẩm sẽ lên website theo lịch đã duyệt.' : 'Chọn Xuất bản để đưa sản phẩm lên website.'}</p>}
         {dirty && <p>Lưu các thay đổi trước khi chuyển trạng thái.</p>}
         {latest.status === 'draft' && <button className="button primary" disabled={busy || dirty} onClick={() => void transition('submit')}>Gửi chủ cửa hàng duyệt</button>}
         {latest.status === 'pending' && owner && <>
@@ -233,7 +235,9 @@ export function DraftEditor({ kind, current, source, owner, images, initialSlug,
         const image = device === 'mobile' && isHomeBanner && payload.mobileImage ? payload.mobileImage : payload.image
         return image && /^(\/(?!\/)|https:\/\/)/.test(image) ? <img src={image} alt={kind === 'article' ? payload.imageAlt || payload.title : ''} width="560" height="315" /> : null
       })()}
-      <small>{kindLabel[kind]}{kind === 'social' ? ' · ' + payload.target : ''}</small><h3>{payload.title || 'Tiêu đề'}</h3><p>{payload.summary}</p>{kind === 'article' ? <ArticleBody body={payload.body} /> : <p className="prose">{payload.body}</p>}
+      <small>{kindLabel[kind]}{kind === 'social' ? ' · ' + payload.target : ''}</small><h3>{payload.title || 'Tiêu đề'}</h3>
+      {kind === 'product' && <><p>{payload.category} · {payload.sku}</p><strong>{payload.price === null ? 'Liên hệ để nhận giá' : money(payload.price)}</strong></>}
+      <p>{payload.summary}</p>{kind === 'article' ? <ArticleBody body={payload.body} /> : <p className="prose">{payload.body}</p>}
     </div></aside>
   </div>
 }

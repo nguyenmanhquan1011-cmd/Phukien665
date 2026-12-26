@@ -83,6 +83,7 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     const birthdays = maySeeContacts ? await data.upcomingBirthdays(actor) : []
     const stats = [
       { label: 'Chờ duyệt', value: pending.length, path: '#cho-duyet', show: allowedKinds.length > 0 },
+      { label: 'Sản phẩm chờ duyệt', value: pending.filter(item => item.kind === 'product').length, path: '/admin/san-pham?trang-thai=pending', show: owner },
       { label: 'Đơn chờ xác nhận', value: orders.filter(row => row.status === 'pending').length, path: '/admin/don-hang?trang-thai=pending', show: maySeeOrders },
       { label: 'Liên hệ mới', value: contacts.filter(row => row.status === 'open').length, path: '/admin/khach-hang?trang-thai=open', show: maySeeContacts },
       { label: `Sinh nhật trong ${birthdayWindow} ngày tới`, value: birthdays.length, path: '/admin/sinh-nhat', show: maySeeContacts },
@@ -104,7 +105,7 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     body = <>
       {!!kinds.length && <><div className="section-head admin-tools"><form className="inline-form"><label className="sr-only" htmlFor="draft-query">Tìm nội dung</label><input id="draft-query" name="q" placeholder="Tìm tiêu đề hoặc SKU" defaultValue={q} />
         <select name="trang-thai" aria-label="Trạng thái duyệt" defaultValue={status}><option value="">Mọi trạng thái</option>{Object.entries(statusLabel).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select><button className="button secondary">Lọc</button></form>
-        <div className="actions">{section === 'noi-dung' && <>
+        <div className="actions">{section === 'san-pham' && owner && <Link className="button secondary" href="/admin/san-pham?trang-thai=pending" aria-current={status === 'pending' ? 'page' : undefined}>Chờ duyệt ({drafts.filter(item => item.kind === 'product' && item.status === 'pending').length})</Link>}{section === 'noi-dung' && <>
           {!drafts.some(row => row.kind === 'banner' && row.slug === 'trang-chu') && <Link className="button secondary" href="/admin/nhap/moi?loai=banner&slug=trang-chu">Soạn banner trang chủ</Link>}
           {!drafts.some(row => row.kind === 'banner' && row.slug === contactBarSlug) && <Link className="button secondary" href={'/admin/nhap/moi?loai=banner&slug=' + contactBarSlug}>Soạn thanh thông tin</Link>}
         </>}{kinds.map(kind => <Link key={kind} className="button primary" href={'/admin/nhap/moi?loai=' + kind}>+ {kindLabel[kind]}</Link>)}</div></div>
