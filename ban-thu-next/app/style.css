@@ -261,11 +261,13 @@ button:disabled { cursor: default; opacity: .6; }
 @media (max-width: 1110px) {
   .featured-head { justify-content: space-between; }
   .featured-head .text-link { order: 0; }
-  .featured-filters { margin: 0; width: 100%; overflow-x: auto; padding: 4px; }
+  .featured-filters { margin: 0; width: 100%; flex-wrap: wrap; }
   .more-accessories > div, .storefront-footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 730px) {
   .featured-head { gap: 12px 6px; margin-bottom: 12px; }
+  .featured-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .featured-filters button { min-height: 44px; padding-inline: 3px; font-size: clamp(.75rem, 3.6vw, .875rem); }
   .featured-card .product-text { padding: 12px; }
   .featured-card .product-text h3 { font-size: 1rem; }
   .featured-card .card-end { font-size: .9rem; }
