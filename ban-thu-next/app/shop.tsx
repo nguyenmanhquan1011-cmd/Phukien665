@@ -89,7 +89,6 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
       <div><b>Hỗ trợ</b><Link href="/lien-he">Liên hệ tư vấn</Link><Link href="/ban-si">Yêu cầu báo giá sỉ</Link><Link href="/tra-cuu">Tra cứu đơn hàng</Link></div>
       <div><b>Phụ Kiện 665</b>{!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}</div>
     </div></footer>}
-    {assistantEnabled() && !isReadOnlyPreview() && <AssistantChat />}
   </>
 }
 export function Crumbs({ title, listing }: { title: string; listing?: boolean }) {
