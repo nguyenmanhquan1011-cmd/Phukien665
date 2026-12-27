@@ -5,6 +5,7 @@ import previewBanners from '../data/approved-preview.json' with { type: 'json' }
 import { articleImageUrls } from './article.ts'
 import { kindRights, kinds, normalize, roles, slugify, todayInVietnam, transitions } from './model.ts'
 import type { Actor, Content, Kind, Role, Version } from './model.ts'
+import { productReviewInfo } from './product-review.ts'
 
 type Legacy = { id: string; name: string; sku: string; cat: string; spec: string; image?: string; details?: string; colors?: { name: string }[] }
 export type Product = Version & { stock: number }
@@ -306,23 +307,62 @@ export class Store {
   async review(actor: Actor, id: string, expected: number, action: string, note = '') {
     return this.db.transaction(async () => {
       const row = await this.revision(id)
-      this.canEdit(actor, row.kind)
       if (row.version !== expected) throw new StoreError('Phiên bản đã thay đổi.', 409)
-      const ownerWeb = actor.role === 'owner' && actor.source === 'web'
-      const choices: Record<string, { from: string; to: string }> = {
-        submit: { from: 'draft', to: 'pending' }, approve: { from: 'pending', to: 'approved' },
-        changes: { from: 'pending', to: 'changes' }, publish: { from: 'approved', to: 'published' },
-      }
-      const choice = choices[action]
-      if (!choice || (action !== 'submit' && !ownerWeb)) throw new StoreError('Chỉ chủ cửa hàng được thực hiện thao tác này trong quản trị web.', 403)
-      if (row.status !== choice.from) throw new StoreError('Trạng thái phiên bản đã thay đổi.', 409)
-      if (action === 'changes' && !note.trim()) throw new StoreError('Hãy nhập nội dung cần sửa.')
-      if (action === 'publish') return await this.publish(row, actor)
-      await this.db.prepare('UPDATE versions SET status=?, approved_by=?, note=?, updated_at=? WHERE id=? AND version=?')
-        .run(choice.to, action === 'approve' ? actor.id : null, text(note, 1200), now(), id, expected)
-      await this.record(actor, row.kind, id, action, String(expected))
-      return await this.revision(id)
+      return this.applyReview(actor, row, action, note)
     })
+  }
+
+  async publishPendingProducts(actor: Actor, selection: unknown) {
+    if (actor.role !== 'owner' || actor.source !== 'web') {
+      throw new StoreError('Chỉ chủ cửa hàng được duyệt và xuất bản sản phẩm trong quản trị web.', 403)
+    }
+    if (!Array.isArray(selection) || selection.length < 1 || selection.length > 100) {
+      throw new StoreError('Chọn từ 1 đến 100 sản phẩm.')
+    }
+    const ids = new Set<string>()
+    for (const item of selection) {
+      if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) ||
+          !Number.isSafeInteger(item.version) || item.version < 1) {
+        throw new StoreError('Danh sách sản phẩm hoặc phiên bản không hợp lệ.')
+      }
+      ids.add(item.id)
+    }
+    return this.db.transaction(async () => {
+      const rows: Version[] = []
+      for (const { id, version } of selection) {
+        const row = await this.revision(id)
+        if (row.kind !== 'product' || row.status !== 'pending' || row.version !== version) {
+          throw new StoreError('Danh sách đã thay đổi. Tải lại trang và chọn lại sản phẩm.', 409)
+        }
+        const { reason } = productReviewInfo(row)
+        if (reason) throw new StoreError(row.sku + ': ' + reason, 409)
+        rows.push(row)
+      }
+      for (const row of rows) {
+        const approved = await this.applyReview(actor, row, 'approve')
+        await this.applyReview(actor, approved, 'publish')
+      }
+      return { count: rows.length }
+    })
+  }
+
+  private async applyReview(actor: Actor, row: Version, action: string, note = '') {
+    const { id, version: expected } = row
+    this.canEdit(actor, row.kind)
+    const ownerWeb = actor.role === 'owner' && actor.source === 'web'
+    const choices: Record<string, { from: string; to: string }> = {
+      submit: { from: 'draft', to: 'pending' }, approve: { from: 'pending', to: 'approved' },
+      changes: { from: 'pending', to: 'changes' }, publish: { from: 'approved', to: 'published' },
+    }
+    const choice = choices[action]
+    if (!choice || (action !== 'submit' && !ownerWeb)) throw new StoreError('Chỉ chủ cửa hàng được thực hiện thao tác này trong quản trị web.', 403)
+    if (row.status !== choice.from) throw new StoreError('Trạng thái phiên bản đã thay đổi.', 409)
+    if (action === 'changes' && !note.trim()) throw new StoreError('Hãy nhập nội dung cần sửa.')
+    if (action === 'publish') return await this.publish(row, actor)
+    await this.db.prepare('UPDATE versions SET status=?, approved_by=?, note=?, updated_at=? WHERE id=? AND version=?')
+      .run(choice.to, action === 'approve' ? actor.id : null, text(note, 1200), now(), id, expected)
+    await this.record(actor, row.kind, id, action, String(expected))
+    return await this.revision(id)
   }
   private async publish(row: Version, actor: Actor) {
     if (row.status !== 'approved' || !row.approved_by) throw new StoreError('Phiên bản cần được chủ cửa hàng duyệt.', 409)

@@ -404,6 +404,12 @@ textarea { resize: vertical; }
 .inline-form select { width: auto; max-width: 100%; }
 .admin-tools.section-head { margin-bottom: 0; justify-content: space-between; }
 .table-shell { padding: 0; overflow: auto; }
+.product-review { display: grid; gap: 12px; min-width: 0; }
+.product-review .notice p { margin-top: 8px; line-height: 1.5; }
+.product-review .notice a { color: inherit; font-weight: 700; text-decoration: underline; }
+.product-review th:first-child, .product-review td:first-child { min-width: 0; width: 52px; }
+.product-review-item { display: flex; align-items: center; gap: 12px; min-width: 210px; }
+.product-review-item img { object-fit: contain; flex-shrink: 0; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86rem; }
 th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; min-width: 90px; }
 th { color: var(--muted); background: #fdfdfe; white-space: nowrap; }

@@ -9,6 +9,7 @@ import type { Actor, Kind, Version } from '../lib/model'
 import { demo, resource, store } from '../lib/runtime'
 import { birthdayWindow, StoreError } from '../lib/store'
 import { AdminForm, CsvImport, DraftEditor, Login } from './admin-client'
+import { ProductReview } from './product-review'
 import { Brand, Home, ShopFrame, param } from './shop'
 import type { Query } from './shop'
 
@@ -109,7 +110,12 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
           {!drafts.some(row => row.kind === 'banner' && row.slug === 'trang-chu') && <Link className="button secondary" href="/admin/nhap/moi?loai=banner&slug=trang-chu">Soạn banner trang chủ</Link>}
           {!drafts.some(row => row.kind === 'banner' && row.slug === contactBarSlug) && <Link className="button secondary" href={'/admin/nhap/moi?loai=banner&slug=' + contactBarSlug}>Soạn thanh thông tin</Link>}
         </>}{kinds.map(kind => <Link key={kind} className="button primary" href={'/admin/nhap/moi?loai=' + kind}>+ {kindLabel[kind]}</Link>)}</div></div>
-        <DraftList rows={rows} />{section === 'san-pham' && <details className="panel"><summary>Nhập và xuất CSV</summary><CsvImport /></details>}</>}
+        {section === 'san-pham' && owner && status === 'pending' && rows.length
+          ? <ProductReview key={JSON.stringify(rows.map(row => [row.id, row.version]))}
+              rows={rows.map(({ id, version, title, sku, image, price, actor, archived, scheduledAt }) =>
+                ({ id, version, title, sku, image, price, actor, archived, scheduledAt }))} />
+          : <DraftList rows={rows} />}
+        {section === 'san-pham' && <details className="panel"><summary>Nhập và xuất CSV</summary><CsvImport /></details>}</>}
       {section === 'san-pham' && <section id="ton-kho"><h2>Tồn kho đang bán</h2>{products.length ? <div className="panel table-shell"><table><thead><tr><th>Sản phẩm</th><th>SKU</th><th>Tồn</th>{inRole(actor, 'owner', 'shipping') && <th>Điều chỉnh</th>}</tr></thead><tbody>{products.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.sku}</td><td>{item.stock}</td>{inRole(actor, 'owner', 'shipping') && <td><AdminForm key={item.stock} endpoint="admin/stock" fixed={{ id: item.id, before: item.stock }} label="Cập nhật" confirm={'Xác nhận thay đổi tồn của ' + item.sku + '?'}><input name="after" type="number" min="0" max="1000000" aria-label={'Tồn mới ' + item.sku} defaultValue={item.stock} required /></AdminForm></td>}</tr>)}</tbody></table></div> : <Empty>Chưa có sản phẩm được xuất bản.</Empty>}</section>}
       {section === 'seo' && <section><h2>Trang thiếu mô tả SEO</h2>{seoMissing.length ? <ul className="panel audit-list">{seoMissing.map(item => <li key={item.id}>{item.title} · <Link href={'/admin/nhap/moi?loai=seo&slug=' + encodeURIComponent(item.slug)}>Soạn SEO</Link></li>)}</ul> : <Empty>Không có trang công khai thiếu mô tả SEO.</Empty>}</section>}
       {section === 'mang-xa-hoi' && <section><h2>Liên kết kênh</h2><p>Địa chỉ kênh dùng trong quản trị để đăng nội dung đã được duyệt.</p>{Object.entries(await data.channels()).map(([key, url]) => <p key={key}><a href={url} target="_blank" rel="noreferrer">{key} ↗</a></p>)}

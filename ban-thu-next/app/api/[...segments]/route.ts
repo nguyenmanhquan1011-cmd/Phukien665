@@ -135,6 +135,7 @@ export async function POST(request: Request, context: Context) {
       case 'admin/draft':
         if (!input.content || typeof input.content !== 'object' || Array.isArray(input.content)) throw new StoreError('Thiếu nội dung.')
         return json(await data.save(actor, input.kind as Kind, input.content as Record<string, unknown>, id || undefined, version))
+      case 'admin/publish-products': return json(await data.publishPendingProducts(actor, input.products))
       case 'admin/review': return json(await data.review(actor, id, version, String(input.action), String(input.note ?? '')))
       case 'admin/social': return json(await data.manualSocial(actor, id, version))
       case 'admin/stock': await data.stock(actor, id, Number(input.before), Number(input.after)); break

@@ -210,3 +210,34 @@ test('the desktop and mobile banner images publish together for the approved hom
   assert.equal(await store.includesAsset(replacement), false)
   assert.equal(await store.includesAsset(mobileImage), true)
 })
+
+test('bulk review publishes only selected pending versions and rolls back conflicts', async () => {
+  const store = new Store(':memory:')
+  const submit = async (sku: string, slug: string) => {
+    const row = await store.save({ ...mcp, id: 'salaman-2026-12-26' }, 'product', { ...values, sku, slug })
+    await store.review({ ...mcp, id: 'salaman-2026-12-26' }, row.id, row.version, 'submit')
+    return { id: row.id, version: row.version }
+  }
+  const first = await submit('A-1', 'first')
+  const second = await submit('A-2', 'second')
+  const conflict = await submit('SLM-PD60-01', 'sk-60w')
+  const duplicate = await submit('A-3', 'first')
+  await assert.rejects(store.publishPendingProducts(mcp, [first]), status(403))
+  await assert.rejects(store.publishPendingProducts(editor, [first]), status(403))
+  await assert.rejects(store.publishPendingProducts(owner, [first, first]), status(400))
+  await assert.rejects(store.publishPendingProducts(owner, [first, { ...second, version: 2 }]), status(409))
+  await assert.rejects(store.publishPendingProducts(owner, [first, conflict]), status(409))
+  await assert.rejects(store.publishPendingProducts(owner, [first, duplicate]), status(409))
+  assert.equal((await store.products()).length, 0)
+  assert.equal((await store.drafts(owner)).filter(row => row.status === 'pending').length, 4)
+  assert.deepEqual(await store.publishPendingProducts(owner, [first, second]), { count: 2 })
+  assert.equal((await store.products()).length, 2)
+  assert.equal((await store.drafts(owner)).find(row => row.id === conflict.id)?.status, 'pending')
+  const audit = await store.audit(owner)
+  for (const product of [first, second]) {
+    const actions = audit.filter(row => row.item === product.id && row.actor === owner.id)
+    assert.deepEqual(actions.map(row => row.action).sort(), ['approve', 'publish'])
+    assert.ok(actions.every(row => row.source === 'web' && row.detail === '1'))
+  }
+  await assert.rejects(store.publishPendingProducts(owner, [first]), status(409))
+})
