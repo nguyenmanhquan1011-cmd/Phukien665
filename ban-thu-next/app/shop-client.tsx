@@ -46,7 +46,14 @@ export async function post(path: string, body: Record<string, unknown>) {
 export function CartNav() {
   const cart = useCart()
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
-  return <Link className="cart-nav" href="/gio-hang"><span aria-hidden="true">◫</span> Giỏ hàng <b>{count}</b></Link>
+  return <Link className="cart-nav" href="/gio-hang">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 3h3l3 13h11l3-9H6" />
+      <circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+    Giỏ hàng <b>{count}</b>
+  </Link>
 }
 export function ContactTicker({ address, hotline }: { address: string; hotline: string }) {
   const [paused, setPaused] = useState(false)
