@@ -11,29 +11,58 @@ import { articleImageMarkdown } from '../lib/article'
 
 export function Login({ demo }: { demo: boolean }) {
   const [sent, setSent] = useState(false)
-  const [useCode, setUseCode] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [cooldown, setCooldown] = useState(0)
+  const code = useRef<HTMLInputElement>(null)
   const router = useRouter()
+  useEffect(() => {
+    if (!cooldown) return
+    const timer = window.setTimeout(() => setCooldown(cooldown - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [cooldown])
+  useEffect(() => {
+    if (sent && !busy) code.current?.focus()
+  }, [sent, busy])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy) return
+    const resend = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'resend'
+    const action = demo ? 'demo' : sent && !resend ? 'verify' : 'start'
+    if (action === 'start' && cooldown) return
     setError('')
     setBusy(true)
     try {
       const fields = Object.fromEntries(new FormData(event.currentTarget))
-      const value = await post('login', { ...fields, action: demo ? 'demo' : useCode ? 'verify' : 'start' })
+      const value = await post('login', { ...fields, action })
       if (value.signedIn) router.refresh()
-      else setSent(true)
+      else {
+        setSent(true)
+        setCooldown(60)
+        if (code.current) code.current.value = ''
+      }
     } catch (problem) { setError((problem as Error).message) } finally { setBusy(false) }
   }
   return <form className="panel form-grid" onSubmit={submit}>
     <h1>Đăng nhập quản trị</h1>
     {demo ? <label>Mật khẩu thử nghiệm<input name="password" required type="password" autoComplete="current-password" /></label> :
-      <><label>Email<input name="email" required type="email" autoComplete="email" /></label>{useCode && <label>Mã gửi qua email<input name="code" required autoComplete="one-time-code" inputMode="numeric" /></label>}
-      {sent && !useCode && <p className="notice">Đã yêu cầu liên kết đăng nhập. Hãy mở email và bấm Sign in bằng chính trình duyệt này. Bạn không cần nhập mã.</p>}
-      {sent && <button type="button" className="button secondary" onClick={() => setUseCode(!useCode)}>{useCode ? 'Dùng liên kết đăng nhập' : 'Email có mã OTP?'}</button>}</>}
+      <><label>Email<input name="email" required type="email" autoComplete="email" readOnly={sent || busy} /></label>
+        {sent && <>
+          <p role="status" className="notice">Mở email của anh và nhập mã OTP để đăng nhập.</p>
+          <label>Mã OTP<input ref={code} name="code" required autoComplete="one-time-code" inputMode="numeric"
+            pattern="[0-9]{6,10}" maxLength={10} placeholder="Nhập mã trong email" readOnly={busy} /></label>
+        </>}
+      </>}
     {error && <p role="alert" className="error">{error}</p>}
-    <button className="button primary" disabled={busy}>{busy ? 'Đang xử lý…' : demo || useCode ? 'Đăng nhập' : sent ? 'Gửi lại liên kết' : 'Gửi liên kết đăng nhập'}</button>
+    <button className="button primary" disabled={busy || (!demo && !sent && cooldown > 0)}>
+      {busy ? 'Đang xử lý…' : demo || sent ? 'Đăng nhập' : cooldown ? 'Gửi lại sau ' + cooldown + ' giây' : 'Gửi mã OTP'}
+    </button>
+    {sent && <div className="actions">
+      <button className="button secondary" value="resend" formNoValidate disabled={busy || cooldown > 0}>
+        {cooldown ? 'Gửi lại sau ' + cooldown + ' giây' : 'Gửi lại mã'}
+      </button>
+      <button className="button secondary" type="button" disabled={busy} onClick={() => { setSent(false); setError('') }}>Đổi email</button>
+    </div>}
   </form>
 }
 
