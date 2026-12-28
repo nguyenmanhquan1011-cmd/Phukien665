@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual } from 'node:crypto'
 import { digest, StoreError } from './store.ts'
 import { demo, resource, siteOrigin, store } from './runtime.ts'
 import type { Actor } from './model.ts'
@@ -42,34 +42,6 @@ async function authRequest(path: string, payload: Record<string, unknown>) {
     body: JSON.stringify(payload), signal: AbortSignal.timeout(10000),
   })
 }
-const pkceName = 'pk665_pkce'
-export function magicVerifierCookie(verifier: string) {
-  const secure = siteOrigin().startsWith('https:') ? '; Secure' : ''
-  return `${pkceName}=${verifier}; Path=/api/auth/callback; HttpOnly; SameSite=Lax; Max-Age=${verifier ? 3600 : 0}${secure}`
-}
-export async function startMagicLink(input: Record<string, unknown>) {
-  const email = loginEmail(input.email)
-  const verifier = randomBytes(32).toString('base64url')
-  const challenge = createHash('sha256').update(verifier).digest('base64url')
-  const redirect = new URL('/api/auth/callback', siteOrigin()).toString()
-  const response = await authRequest('otp?' + new URLSearchParams({ redirect_to: redirect }), {
-    email, create_user: false, code_challenge: challenge, code_challenge_method: 's256',
-  })
-  if (response.status === 429) throw new StoreError('Hãy đợi trước khi yêu cầu liên kết mới.', 429)
-  if (response.status >= 500) throw new StoreError('Dịch vụ đăng nhập đang bận.', 503)
-  // Preserve a uniform response for email addresses that are not registered.
-  return verifier
-}
-export async function finishMagicLink(request: Request) {
-  const code = new URL(request.url).searchParams.get('code') ?? ''
-  const verifier = request.headers.get('cookie')?.match(/(?:^|;\s*)pk665_pkce=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1]
-  if (!verifier || !/^[A-Za-z0-9_-]{20,128}$/.test(code)) throw new StoreError('Liên kết hết hạn hoặc được mở ở trình duyệt khác. Hãy gửi lại liên kết.', 401)
-  const response = await authRequest('token?grant_type=pkce', { auth_code: code, code_verifier: verifier })
-  if (!response.ok) throw new StoreError('Liên kết hết hạn hoặc không hợp lệ.', 401)
-  const { user } = await response.json()
-  if (!user?.id || !user.email_confirmed_at) throw new StoreError('Chưa xác minh email.', 401)
-  return await (await store()).session(user.id)
-}
 export async function login(input: Record<string, unknown>) {
   if (demo() && input.action === 'demo') {
     const secret = process.env.PK665_DEMO_PASSWORD || ''
@@ -77,10 +49,18 @@ export async function login(input: Record<string, unknown>) {
     if (typeof input.password !== 'string' || !safeEqual(input.password, secret)) throw new StoreError('Mật khẩu thử nghiệm không đúng.', 401)
     return await (await store()).session('local-owner')
   }
-  if (input.action !== 'verify') throw new StoreError('Thao tác đăng nhập không hợp lệ.')
   const email = loginEmail(input.email)
-  if (!/^\d{6,10}$/.test(String(input.code))) throw new StoreError('Mã email không hợp lệ.')
-  const response = await authRequest('verify', { email, token: input.code, type: 'email' })
+  if (!['start', 'verify'].includes(String(input.action))) throw new StoreError('Thao tác đăng nhập không hợp lệ.')
+  const verify = input.action === 'verify'
+  if (verify && !/^\d{6,10}$/.test(String(input.code))) throw new StoreError('Mã email không hợp lệ.')
+  const response = await authRequest(verify ? 'verify' : 'otp', verify
+    ? { email, token: input.code, type: 'email' }
+    : { email, create_user: false })
+  if (!verify) {
+    if (response.status === 429) throw new StoreError('Hãy đợi trước khi yêu cầu mã mới.', 429)
+    if (!response.ok && response.status !== 422) throw new StoreError('Chưa gửi được mã. Hãy thử lại sau.', 503)
+    return ''
+  }
   if (!response.ok) throw new StoreError('Mã hết hạn hoặc không đúng.', 401)
   const { user } = await response.json()
   if (!user?.id || !user.email_confirmed_at || user.email?.toLowerCase() !== email) throw new StoreError('Chưa xác minh email.', 401)
