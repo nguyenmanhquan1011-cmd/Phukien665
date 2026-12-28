@@ -1,13 +1,31 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createClient, type OAuthAuthorizationDetails } from '@supabase/supabase-js'
 
 type Props = { id: string; url: string; publishableKey: string; clientId: string; ownerId: string }
 
+// An email link can open in a new tab. Only the PKCE verifier needs to cross tabs.
+function consentStorage() {
+  const memory = new Map<string, string>()
+  const shared = (key: string) => typeof window !== 'undefined' && key.endsWith('-code-verifier')
+  return {
+    getItem: (key: string) => shared(key) ? localStorage.getItem(key) : memory.get(key) ?? null,
+    setItem(key: string, value: string) {
+      if (shared(key)) localStorage.setItem(key, value)
+      else memory.set(key, value)
+    },
+    removeItem(key: string) {
+      if (shared(key)) localStorage.removeItem(key)
+      else memory.delete(key)
+    },
+  }
+}
+
 export function Consent({ id, url, publishableKey, clientId, ownerId }: Props) {
   const [supabase] = useState(() => createClient(url, publishableKey, { auth: {
-    persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
+    flowType: 'pkce', storageKey: 'pk665-consent-' + id, storage: consentStorage(),
+    autoRefreshToken: false, detectSessionInUrl: false,
   } }))
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
@@ -15,7 +33,8 @@ export function Consent({ id, url, publishableKey, clientId, ownerId }: Props) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [details, setDetails] = useState<OAuthAuthorizationDetails | null>(null)
-  async function authorizationDetails(userId?: string) {
+  const handled = useRef(false)
+  const authorizationDetails = useCallback(async (userId?: string) => {
     if (userId !== ownerId) throw new Error('Email này chưa có quyền chủ cửa hàng.')
     const authorization = await supabase.auth.oauth.getAuthorizationDetails(id)
     if (authorization.error || !authorization.data) throw new Error('Yêu cầu OAuth đã hết hạn hoặc không hợp lệ.')
@@ -25,7 +44,24 @@ export function Consent({ id, url, publishableKey, clientId, ownerId }: Props) {
     }
     if (authorization.data.client.id !== clientId) throw new Error('Ứng dụng này chưa được cấp quyền cho MCP.')
     setDetails(authorization.data)
-  }
+  }, [supabase, id, clientId, ownerId])
+
+  useEffect(() => {
+    if (handled.current) return
+    handled.current = true
+    const url = new URL(window.location.href)
+    const authCode = url.searchParams.get('code')
+    if (!authCode) return
+    const flowId = url.searchParams.get('sb_flow_id') ?? undefined
+    url.searchParams.delete('code')
+    url.searchParams.delete('sb_flow_id')
+    window.history.replaceState(null, '', url)
+    setBusy(true)
+    supabase.auth.exchangeCodeForSession(authCode, { flowId }).then(async ({ data, error }) => {
+      if (error) throw new Error('Liên kết đã hết hạn hoặc được mở trong trình duyệt khác. Hãy yêu cầu email mới.')
+      await authorizationDetails(data.user?.id)
+    }).catch(error => setMessage(error.message)).finally(() => setBusy(false))
+  }, [supabase, authorizationDetails])
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,10 +69,14 @@ export function Consent({ id, url, publishableKey, clientId, ownerId }: Props) {
     setMessage('')
     try {
       if (!sent) {
-        const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+        const callback = new URL('/oauth/consent', window.location.origin)
+        callback.searchParams.set('authorization_id', id)
+        const { error } = await supabase.auth.signInWithOtp({
+          email, options: { shouldCreateUser: false, emailRedirectTo: callback.href },
+        })
         if (error) throw error
         setSent(true)
-        setMessage('Kiểm tra email quản trị và nhập mã OTP.')
+        setMessage('Mở liên kết trong cùng trình duyệt hoặc nhập mã OTP trong email quản trị.')
         return
       }
       const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
@@ -75,7 +115,7 @@ export function Consent({ id, url, publishableKey, clientId, ownerId }: Props) {
     </> : <form onSubmit={signIn} style={{ display: 'grid', gap: '1rem' }}>
       <p>Xác minh email chủ cửa hàng để cấp quyền MCP.</p>
       <label>Email quản trị<input type="email" required autoComplete="email" value={email} readOnly={sent} onChange={event => setEmail(event.target.value)} /></label>
-      {sent && <label>Mã OTP<input value={code} onChange={event => setCode(event.target.value)} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" required /></label>}
+      {sent && <label>Mã OTP (nếu có)<input value={code} onChange={event => setCode(event.target.value)} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" required /></label>}
       <button disabled={busy}>{sent ? 'Xác minh mã OTP' : 'Gửi email xác minh'}</button>
       {sent && <button type="button" disabled={busy} onClick={() => { setSent(false); setCode('') }}>Gửi lại email</button>}
     </form>}
