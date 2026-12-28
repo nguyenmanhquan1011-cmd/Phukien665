@@ -13,6 +13,11 @@ const config: NextConfig = {
         { key: 'Referrer-Policy', value: 'no-referrer' },
         { key: 'Cache-Control', value: 'private, no-store' },
       ] },
+      { source: '/oauth/:path*', headers: [
+        { key: 'Cache-Control', value: 'private, no-store' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+      ] },
       { source: '/admin/:path*', headers: [
         { key: 'Cache-Control', value: 'private, no-store' },
         { key: 'X-Frame-Options', value: 'DENY' },

@@ -1,4 +1,4 @@
-import { mcpActor } from './auth.ts'
+import { mcpActor, mcpScopes } from './auth.ts'
 import { store, siteOrigin } from './runtime.ts'
 import { StoreError } from './store.ts'
 import { kindRights, kinds } from './model.ts'
@@ -114,4 +114,4 @@ export async function mcp(request: Request, input: Record<string, unknown>) {
     return respond({ result: { isError: true, content: [{ type: 'text', text: error.message }] } })
   }
 }
-export const authChallenge = () => 'Bearer resource_metadata="' + siteOrigin() + '/.well-known/oauth-protected-resource/api/mcp", scope="store:read store:drafts store:operations"'
+export const authChallenge = () => 'Bearer resource_metadata="' + siteOrigin() + '/.well-known/oauth-protected-resource/api/mcp", scope="' + mcpScopes().join(' ') + '"'
