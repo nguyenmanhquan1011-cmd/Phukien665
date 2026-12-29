@@ -56,8 +56,15 @@ export function CartNav() {
   </Link>
 }
 export function ContactTicker({ address, hotline }: { address: string; hotline: string }) {
+  const [paused, setPaused] = useState(false)
   const hotlineParts = hotline.split(/(\b0(?:[ .]?\d){9}\b)/g)
-  return <div className="contact-static"><span className="contact-address">{address}</span>{hotline && <span className="contact-hotline">{hotlineParts.map((part, index) => index % 2 === 0 ? part : <a key={index} href={'tel:' + part.replace(/\D/g, '')}>{part}</a>)}</span>}</div>
+  return <div className={'contact-ticker' + (paused ? ' paused' : '')}>
+    <div className="ticker-window"><div className="ticker-track">
+      <div className="ticker-entry"><span>{address}</span>{hotline && <><span aria-hidden="true">·</span><span className="contact-hotline">{hotlineParts.map((part, index) => index % 2 === 0 ? part : <a key={index} href={'tel:' + part.replace(/\D/g, '')}>{part}</a>)}</span></>}</div>
+      <div className="ticker-entry" aria-hidden="true"><span>{address}</span>{hotline && <><span>·</span><span className="contact-hotline">{hotline}</span></>}</div>
+    </div></div>
+    <button type="button" className="ticker-toggle" aria-label={paused ? 'Chạy dòng thông tin liên hệ' : 'Tạm dừng dòng thông tin liên hệ'} onClick={() => setPaused(value => !value)}>{paused ? '▶' : 'Ⅱ'}</button>
+  </div>
 }
 export function FilterDisclosure({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
