@@ -37,3 +37,9 @@ export function colorPhoto(product: Pick<Product, 'id'>, key?: string) {
   if (product.id === 'slm-bp10-01' && key === 'xanh') return '/media/category-cutouts/airfan-blue.webp'
   return undefined
 }
+
+// The shop owner asked to remove the white Lensmate catalogue artwork from public display.
+// Retain its saved record and use the approved original cutout in storefront surfaces.
+export function displayProductPhoto(product: Pick<Product,'id'|'image'>) {
+  return product.id === 'slm-pb10-02' ? '/media/lensmate-do-cutout.webp' : product.image
+}

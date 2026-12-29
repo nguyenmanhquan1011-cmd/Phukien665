@@ -12,7 +12,7 @@ import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
 import { contactBarSlug, isOfferBanner, money, orderLabel } from '../lib/model'
 import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
-import { colorHref, colorPhoto, productColorOptions } from '../lib/product-colors'
+import { colorHref, colorPhoto, displayProductPhoto, productColorOptions } from '../lib/product-colors'
 import { sectionNames } from '../lib/public-site'
 
 const mobileHeroMedia = '(max-width: 860px)'
@@ -48,7 +48,7 @@ export function Search({ query = '', compact = false }: { query?: string; compac
 export async function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
   const contact = contactPreview ?? (await (await store()).publicItems('banner')).find(item => item.slug === contactBarSlug)
   const publishedProducts = await (await store()).products()
-  const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:product.image||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
+  const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:displayProductPhoto(product)||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
   const approvedMenu = (await (await store()).publicItems('menu')).flatMap(item => {
     try {
       const url = new URL(item.body, siteOrigin())
@@ -104,7 +104,7 @@ export function Crumbs({ title, listing }: { title: string; listing?: boolean })
   return <nav className="crumbs" aria-label="Đường dẫn trang"><Link href="/">Trang chủ</Link><span aria-hidden="true">›</span>{listing && <><Link href="/san-pham">Phụ kiện</Link><span aria-hidden="true">›</span></>}<span aria-current="page">{title}</span></nav>
 }
 function ProductCard({ product }: { product: Product }) {
-  return <ProductTile item={{ title:product.title,sku:product.sku,category:product.category,summary:cleanSummary(product.summary,product.sku),price:product.price,image:product.image,href:'/san-pham/'+product.slug,colors:productColorOptions(product) }}/>
+  return <ProductTile item={{ title:product.title,sku:product.sku,category:product.category,summary:cleanSummary(product.summary,product.sku),price:product.price,image:displayProductPhoto(product),href:'/san-pham/'+product.slug,colors:productColorOptions(product) }}/>
 }
 const lensmateImage = '/media/lensmate-do-cutout.webp'
 const nanoTitle = 'Củ sạc Salaman Nano E3C 20W'
@@ -157,7 +157,7 @@ export async function Home({ preview }: { preview?: Version }) {
   const filters = ['Bộ sạc', 'Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
   const catalogCards = products.map(({ id, title, slug, sku, category, image, price, summary, compatibility }) => ({
     id, title, sku, category, price, summary: cleanSummary(summary,sku), colors: productColorOptions({ id, sku, compatibility }), href: '/san-pham/' + slug,
-    image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
+    image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : displayProductPhoto({id,image}),
     art: id === 'slm-pd30-06' ? 'white30' as const : id === 'slm-hf-cfp02' ? 'fan-original' as const : undefined,
   }))
   const nano = catalogCards.find(item => item.sku === 'SLM-WC-E3C-W')
@@ -272,7 +272,7 @@ export async function Catalog({ query }: { query: Query }) {
         <label className="check"><input type="checkbox" name="ton" value="1" defaultChecked={stock} /> Chỉ hiện còn hàng</label>
         <button className="button primary">Áp dụng</button><Link href="/san-pham">Xóa bộ lọc</Link>
       </form></FilterDisclosure>
-      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(product=>({title:product.title,sku:product.sku,slug:product.slug,category:product.category,price:product.price,summary:cleanSummary(product.summary,product.sku),compatibility:product.compatibility,image:product.image,colors:productColorOptions(product),specs:compareSpecs(product.body)}))} /><div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div></> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
+      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(product=>({title:product.title,sku:product.sku,slug:product.slug,category:product.category,price:product.price,summary:cleanSummary(product.summary,product.sku),compatibility:product.compatibility,image:displayProductPhoto(product),colors:productColorOptions(product),specs:compareSpecs(product.body)}))} /><div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div></> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
     </div></div>
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
@@ -281,9 +281,13 @@ export async function ProductDetail({ product, query }: { product: Product; quer
   const selected = colors.find(color => color.key === param(query, 'mau'))
   const selectedColor = selected?.name.toLowerCase() || ''
   const selectedPhoto = colorPhoto(product, selected?.key)
-  const originalPhoto = product.image
+  const isLensmate = product.id === 'slm-pb10-02'
+  const originalPhoto = displayProductPhoto(product)
   const image = selectedPhoto || originalPhoto
-  const photos = [...new Map([{src:image||'',label:selectedPhoto&&selected?'Màu '+selected.name:'Ảnh catalogue'},{src:originalPhoto||'',label:'Ảnh catalogue'}].filter(photo=>photo.src).map(photo=>[photo.src,photo])).values()]
+  const approvedLensmatePhotos = [{src:'/media/lensmate-do-cutout.webp',label:'Màu đỏ'},{src:'/media/category-cutouts/lensmate-purple.webp',label:'Màu tím'}]
+  const photos = isLensmate
+    ? selectedPhoto && selected ? [{src:selectedPhoto,label:'Màu '+selected.name}] : approvedLensmatePhotos
+    : [...new Map([{src:image||'',label:selectedPhoto&&selected?'Màu '+selected.name:'Ảnh sản phẩm'},{src:originalPhoto||'',label:'Ảnh sản phẩm'}].filter(photo=>photo.src).map(photo=>[photo.src,photo])).values()]
   const specs=specRows(product.body)
   const compatibilityText = product.compatibility.replace(/(?:^|[\n;])\s*Màu(?: sắc)?\s*:[^\n;]*/gi,'').trim()
   const title = selectedColor ? product.title + ' màu ' + selectedColor : product.title
@@ -297,15 +301,15 @@ export async function ProductDetail({ product, query }: { product: Product; quer
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: product.title, sku: product.sku,
     ...(product.summary && { description: product.summary }),
-    ...(product.image && { image: new URL(product.image, siteOrigin()).toString() }),
+    ...(image && { image: new URL(image, siteOrigin()).toString() }),
     ...(!demo() && product.price !== null && { offers: { '@type': 'Offer', url: currentUrl, price: product.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (product.stock ? 'InStock' : 'OutOfStock') } }),
   }
   return <div className="wrap inner"><Crumbs title={product.title} listing /><div className="detail-grid">
-    <ProductGallery key={product.id+selectedColor} photos={photos} title={title}/>
+    <ProductGallery key={product.id+selectedColor} photos={photos} title={isLensmate && !selectedPhoto ? product.title : title}/>
     <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p className="detail-summary">{cleanSummary(product.summary,product.sku)}</p>{compareSpecs(product.body).length>0&&<div className="detail-key-specs">{compareSpecs(product.body).slice(0,3).map(spec=><div key={spec.label}><small>{spec.label}</small><b>{spec.value}</b></div>)}</div>}
       {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
         <Link className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
-      {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(color => <Link className="button secondary" key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} aria-current={selected?.key === color.key ? 'page' : undefined}><span className="swatch" style={{ background: color.swatch }} aria-hidden="true" />{color.name}</Link>)}</nav>{selected && !selectedPhoto && <p className="color-photo-note">Ảnh catalogue minh họa mẫu sản phẩm; liên hệ xác nhận ảnh và tồn kho màu đã chọn.</p>}</div>}
+      {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(color => <Link className="button secondary" key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} aria-current={selected?.key === color.key ? 'page' : undefined}><span className="swatch" style={{ background: color.swatch }} aria-hidden="true" />{color.name}</Link>)}</nav>{selected && !selectedPhoto && <p className="color-photo-note">{isLensmate ? 'Ảnh màu đã chọn đang được cập nhật. Ảnh màu đỏ và tím chỉ để tham khảo mẫu sản phẩm.' : 'Ảnh minh họa mẫu sản phẩm; liên hệ xác nhận ảnh và tồn kho màu đã chọn.'}</p>}</div>}
       <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
       {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
       <div className="compatibility"><b>Tương thích và phân loại</b>{colors.length>0&&<p>Màu catalogue: {colors.map(color=>color.name).join(', ')}{selected?' · Đã chọn: '+selected.name:''}</p>}<p>{compatibilityText||'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
@@ -344,7 +348,7 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
     const color = selectedColor ? ' màu ' + selectedColor.name.toLowerCase() : ''
     const inquiry = item ? 'Tôi muốn hỏi giá ' + item.title + color + ' (' + item.sku + ').' : requested === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : param(query, 'noi-dung') ?? ''
     const contact = (await data.publicItems('banner')).find(item => item.slug === contactBarSlug)
-    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(product=>({sku:product.sku,title:product.title,slug:product.slug,image:product.image,colors:productColorOptions(product)})) : []} initialSku={item?.sku} initialColor={selectedColor?.key} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button secondary" href={"https://zalo.me/" + phone.replace(/\D/g, "")}>Zalo</a></div>)}</aside></div>
+    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(product=>({sku:product.sku,title:product.title,slug:product.slug,image:displayProductPhoto(product),colors:productColorOptions(product)})) : []} initialSku={item?.sku} initialColor={selectedColor?.key} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button secondary" href={"https://zalo.me/" + phone.replace(/\D/g, "")}>Zalo</a></div>)}</aside></div>
   }
   else if (section === 'linh-kien') {
     const groups=['Pin điện thoại','Màn hình','Kính ép','Cảm ứng','Cụm chân sạc','Loa điện thoại']

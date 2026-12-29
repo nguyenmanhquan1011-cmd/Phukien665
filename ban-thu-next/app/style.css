@@ -880,14 +880,17 @@ body { line-height:1.45; }
 }
 
 
-/* Uniform carousel artwork: identical long-edge sizes at every orbital position.
-   Maintain proportions and depth through the ellipse and lighting, not scaling. */
+/* Uniform source size with gentle perspective scaling applied by the carousel. */
 .home-categories .category-orbit { height:clamp(230px,32vw,410px); }
-.home-categories .category-orbit-item { width:clamp(80px,15%,175px); top:72%; }
+.home-categories .category-orbit-item { width:clamp(86px,16%,190px); top:70%; }
 .home-categories .category-orbit-link { width:100%; aspect-ratio:1; }
 .home-categories .category-orbit-link > .category-art,
 .home-categories .category-orbit-link > img[src$="charger-30w-black.webp"] { width:95%; height:95%; }
 @media(max-width:730px) {
   .home-categories .category-orbit { height:clamp(155px,46vw,240px); }
-  .home-categories .category-orbit-item { width:clamp(48px,21%,110px); top:72%; }
+  .home-categories .category-orbit-item { width:clamp(51px,22.5%,117px); top:70%; }
 }
+
+/* Featured product artwork uses consistent breathing room, without changing cards elsewhere. */
+.home-products .product-tile .product-media { padding:11%; }
+@media(max-width:730px) { .home-products .product-tile .product-media { padding:11%; } }

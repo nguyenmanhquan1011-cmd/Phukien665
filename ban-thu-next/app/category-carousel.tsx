@@ -20,7 +20,7 @@ function orbitStyle(index: number, phase: number, total: number) {
   return {
     '--orbit-x': Math.sin(angle) * 39,
     '--orbit-y': `${(1 - depth) * -100}%`,
-    '--orbit-scale': 1,
+    '--orbit-scale': .72 + depth * .28,
     '--orbit-opacity': .37 + depth * .63,
     zIndex: Math.round(depth * 100),
   }
