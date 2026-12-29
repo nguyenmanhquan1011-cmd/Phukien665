@@ -7,18 +7,12 @@ import type { CategoryArtKind } from './category-art'
 import { money } from '../lib/model'
 import type { Product } from '../lib/store'
 
-type Card = Pick<Product, 'title' | 'sku' | 'category' | 'image' | 'price'> & { href: string; art?: CategoryArtKind }
+type Card = Pick<Product, 'title' | 'sku' | 'category' | 'image' | 'price' | 'summary'> & { href: string; art?: CategoryArtKind }
 
 export function HomeProducts({ products, categories }: { products: Card[]; categories: string[] }) {
   const [category, setCategory] = useState('')
   const visible = products.filter(item => !category || item.category === category).slice(0, 6)
   const catalog = category ? '/san-pham?loai=' + encodeURIComponent(category) : '/san-pham'
-  const shortcuts: { name: string; image?: string; art?: CategoryArtKind }[] = [
-    { name: 'Bộ sạc', art: 'white30' },
-    { name: 'Củ sạc', image: '/media/category-cutouts/gold.webp' },
-    { name: 'Sạc dự phòng', art: 'lensmate-red' },
-    { name: 'Cáp sạc', image: '/media/category-cutouts/cable.webp' },
-  ]
   return <section className="wrap home-products" aria-labelledby="featured-heading">
     <div className="featured-head">
       <h2 id="featured-heading">Phụ kiện nổi bật</h2>
@@ -27,15 +21,6 @@ export function HomeProducts({ products, categories }: { products: Card[]; categ
         {['', ...categories].map(name => <button type="button" key={name} aria-pressed={category === name}
           onClick={() => setCategory(name)}>{name || 'Tất cả'}</button>)}
       </div>}
-    </div>
-    <div className="featured-shortcuts" aria-label="Chọn nhóm phụ kiện">
-      {shortcuts.filter(item => categories.includes(item.name)).map(item => <button className="featured-shortcut" key={item.name} type="button"
-        onClick={() => setCategory(item.name)} aria-pressed={category === item.name}>
-        <span className="featured-shortcut-art">
-          {item.art ? <CategoryArt kind={item.art} /> : <img src={item.image} alt="" width="160" height="160" loading="lazy" />}
-        </span>
-        <span><strong>{item.name}</strong><small>Xem danh mục</small></span>
-      </button>)}
     </div>
     <p role="status" className="sr-only">{visible.length} sản phẩm {category || 'nổi bật'}</p>
     {visible.length ? <div className="product-grid">{visible.map(item =>
@@ -47,7 +32,7 @@ export function HomeProducts({ products, categories }: { products: Card[]; categ
           </div>
           <div className="product-text">
             <span className="featured-category">{item.category}</span>
-            <h3>{item.title}</h3>
+            <h3>{item.title}</h3>{item.summary && <p className="card-summary">{item.summary}</p>}
             <small>{item.sku}</small>
             <div className="card-end"><strong>{item.price === null ? 'Liên hệ' : money(item.price)}</strong>
               <span aria-hidden="true">↗</span>
