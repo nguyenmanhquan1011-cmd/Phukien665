@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { CategoryArt } from './category-art'
+import type { CategoryArtKind } from './category-art'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 
-export type CategoryItem = { name: string; href: string; image?: string; count?: number }
+export type CategoryItem = { name: string; href: string; image?: string; art?: CategoryArtKind; count?: number }
 
 const millisecondsPerItem = 2400
 const touchResumeDelay = 700
@@ -16,10 +18,10 @@ function orbitStyle(index: number, phase: number, total: number) {
   const angle = (index - phase) * 2 * Math.PI / total
   const depth = (1 + Math.cos(angle)) / 2
   return {
-    '--orbit-x': Math.sin(angle) * 36,
-    '--orbit-y': `${(1 - depth) * -56}%`,
+    '--orbit-x': Math.sin(angle) * 37.5,
+    '--orbit-y': `${(1 - depth) * -33}%`,
     '--orbit-scale': .48 + depth * .52,
-    '--orbit-opacity': .24 + depth * .76,
+    '--orbit-opacity': .37 + depth * .63,
     zIndex: Math.round(depth * 100),
   }
 }
@@ -173,11 +175,11 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
         resumeAfterTouch(swiped)
       }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch(true) }}>
       <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
-        ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href}>
+        ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href + ':' + index}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
             aria-label={item.count === undefined ? item.name : `${item.name}, ${item.count} sản phẩm`}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) selectIndex(index) }}>
-            {item.image ? <img src={item.image} alt="" width="512" height="512" loading="lazy" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
+            {item.art ? <CategoryArt kind={item.art} /> : item.image ? <img src={item.image} alt="" width="512" height="512" loading="lazy" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
           </Link>
         </li>)}</ul>
       {total > 1 && <>
@@ -190,7 +192,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       <Link href={selected.href}><strong>{selected.name}</strong><span>{selected.count !== undefined && `${selected.count} sản phẩm · `}<span aria-hidden="true">{selected.count === undefined ? 'Xem sản phẩm' : 'Xem danh mục'} →</span></span></Link>
     </div>
     {total > 1 && <div className="category-orbit-controls">
-      <div className="category-orbit-dots" aria-label="Chọn danh mục">{items.map((item, index) => <button key={item.href} type="button" aria-label={`Hiện ${item.name}`} aria-pressed={index === current} onClick={() => selectIndex(index)} />)}</div>
+      <div className="category-orbit-dots" aria-label="Chọn danh mục">{items.map((item, index) => <button key={item.href + ':' + index} type="button" aria-label={`Hiện ${item.name}`} aria-pressed={index === current} onClick={() => selectIndex(index)} />)}</div>
       {!reducedMotion && <button className="category-orbit-pause" type="button" onClick={() => { setTarget(null); setPaused(value => !value) }} aria-label={paused ? 'Tiếp tục tự xoay' : 'Tạm dừng tự xoay'}>{paused ? '▶' : 'Ⅱ'}</button>}
     </div>}
   </div>

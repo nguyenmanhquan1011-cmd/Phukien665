@@ -524,3 +524,48 @@ td .admin-form input { max-width: 85px; }
 .article-edit-tools { display: grid; gap: .6em; }
 .preview-frame.mobile .article-body h2 { font-size: 1.18rem; }
 .preview-frame.mobile .article-body h3 { font-size: 1rem; }
+
+
+/* Approved Gold Edition homepage. Product photographs are reused, not recreated. */
+.home-categories { isolation:isolate; overflow:hidden; border-color:#584323; background:radial-gradient(ellipse at 24% 0,#625030 0%,transparent 36%),radial-gradient(ellipse at 90% 100%,#302615 0%,transparent 46%),linear-gradient(145deg,#15120e,#080808 65%,#18140e); }
+.home-categories::before,.home-categories::after { content:""; position:absolute; z-index:-1; bottom:0; width:clamp(95px,18vw,220px); aspect-ratio:1; pointer-events:none; background-size:cover; background-repeat:no-repeat; opacity:.9; }
+.home-categories::before { left:0; background-image:url('/media/category-cutouts/gold-lotus-left.webp'); mask-image:linear-gradient(to top,#000 56%,transparent),linear-gradient(100deg,#000 65%,transparent); mask-composite:intersect; }
+.home-categories::after { right:0; background-image:url('/media/category-cutouts/gold-lotus-right.webp'); mask-image:linear-gradient(to top,#000 56%,transparent),linear-gradient(260deg,#000 65%,transparent); mask-composite:intersect; }
+.category-brand-watermark { position:absolute; z-index:-1; left:0; right:0; top:17%; text-align:center; white-space:nowrap; font-family:Georgia,serif; font-style:italic; font-weight:700; font-size:clamp(3.2rem,10vw,10.5rem); color:#8e6c37; opacity:.25; pointer-events:none; animation:category-watermark-drift 16s ease-in-out infinite alternate; }
+@keyframes category-watermark-drift { from { transform:translateX(-3%); } to { transform:translateX(3%); } }
+.home-categories .category-heading { position:relative; z-index:1; }
+.home-categories .category-heading h2 { font-family:Arial,Helvetica,sans-serif; letter-spacing:-.035em; font-size:clamp(1.7rem,3.1vw,3.45rem); }
+.home-categories .category-heading h2::before { background:#d9a749; }
+.home-categories .category-all { color:#e5b757; }
+.home-categories .category-shortcut { color:#f9ead0; }
+.home-categories .category-carousel { max-width:1320px; }
+.home-categories .category-orbit { height:clamp(240px,34vw,470px); }
+.home-categories .category-orbit::before { inset:62% 7% 6%; border:1px solid #b98c43; background:radial-gradient(ellipse,#b8833019,transparent 72%); box-shadow:0 8px 36px #d9a7491c; }
+.home-categories .category-orbit-item { top:52%; width:clamp(115px,29%,365px); opacity:1; filter:brightness(var(--orbit-opacity)); will-change:transform,filter; }
+.home-categories .category-orbit-link::after { background:#0008; }
+.home-categories .category-orbit-link img { filter:drop-shadow(0 16px 14px #0008); }
+.home-categories .category-orbit-link.is-active img { filter:drop-shadow(0 16px 14px #0008); }
+.home-categories .category-orbit-link:hover img,.home-categories .category-orbit-link:focus-visible img { filter:drop-shadow(0 13px 14px #0008) drop-shadow(0 0 9px #d9a74966); }
+.home-categories .category-orbit-nav,.home-categories .category-orbit-pause { background:#13100bdf; border-color:#8c7040; }
+.home-categories .category-orbit-nav:hover,.home-categories .category-orbit-pause:hover { background:#47351a; }
+.home-categories .category-orbit-caption a { background:#a78b5830; border:1px solid #bd98522a; padding:10px 20px; }
+.home-categories .category-orbit-caption strong { font-size:clamp(1.4rem,2.7vw,2.75rem); }
+.home-categories .category-orbit-caption a > span { color:#f1c16c; }
+.home-categories .category-orbit-dots button::before { background:#9b9995; }
+.home-categories .category-orbit-dots button[aria-pressed="true"]::before { background:#efbd65; }
+.category-art { display:grid; place-items:center; width:100%; height:100%; min-width:0; min-height:0; container-type:size; }
+.category-art-crop { display:block; background-repeat:no-repeat; max-height:100%; }
+.category-art-white30 .category-art-crop { aspect-ratio:320/298; width:min(100%,107.38255cqh); background-image:url('/media/salaman/slm-pd30-06.webp'); background-size:200.00000% 322.14765%; background-position:49.37500% 96.22356%;  }
+.category-art-fan-original .category-art-crop { aspect-ratio:565/1430; width:min(100%,39.51049cqh); background-image:url('/media/category-cutouts/fan-original-gold.webp'); background-size:353.98230% 139.86014%; background-position:50.17422% 50.00000%; clip-path:polygon(evenodd,49.204% 0.210%,58.053% 0.420%,67.611% 1.259%,77.699% 2.937%,86.195% 5.524%,92.920% 8.462%,97.345% 12.238%,98.761% 16.084%,98.584% 18.601%,96.991% 21.259%,94.690% 23.427%,94.690% 92.797%,94.159% 93.846%,92.920% 94.615%,93.982% 95.804%,93.982% 96.783%,91.858% 97.832%,86.549% 98.601%,78.938% 99.161%,64.779% 99.650%,51.504% 99.860%,38.761% 99.650%,25.487% 99.091%,16.637% 98.322%,10.265% 97.343%,7.434% 96.294%,7.080% 95.105%,7.965% 94.056%,7.788% 93.007%,7.434% 26.993%,3.717% 24.056%,1.416% 21.469%,0.531% 18.182%,0.885% 15.035%,2.655% 11.399%,6.372% 8.252%,12.035% 5.524%,19.292% 3.217%,28.850% 1.329%,39.115% 0.420%,49.204% 0.210%,33.097% 34.196%,38.584% 34.895%,45.133% 35.315%,51.504% 35.315%,58.407% 34.965%,66.372% 34.196%,65.487% 35.315%,62.478% 36.993%,58.230% 38.671%,53.805% 39.860%,49.558% 40.000%,45.133% 39.231%,40.708% 37.902%,36.283% 36.224%,33.097% 34.196%,49.204% 0.210%); }
+.category-art-lensmate-red .category-art-crop { aspect-ratio:690/553; width:min(100%,124.77396cqh); background-image:url('/media/category-cutouts/lensmate-red-original-gold.webp'); background-size:142.89855% 237.79385%; background-position:51.01351% 56.43045%; clip-path:polygon(evenodd,1.304% 54.973%,1.594% 40.868%,2.899% 31.465%,5.072% 24.774%,6.957% 20.796%,8.406% 15.913%,10.435% 10.307%,13.913% 5.787%,18.551% 2.712%,24.203% 0.904%,32.174% 0.542%,42.899% 1.627%,55.072% 2.893%,61.884% 2.712%,64.928% 1.989%,67.826% 3.074%,69.710% 5.425%,70.435% 8.680%,69.710% 12.297%,68.406% 15.552%,66.957% 16.456%,75.942% 17.541%,83.913% 18.987%,90.145% 22.242%,94.493% 27.667%,97.101% 33.273%,98.696% 41.410%,98.696% 58.047%,97.681% 73.599%,95.797% 84.629%,92.319% 92.405%,88.696% 97.107%,83.043% 99.096%,74.058% 99.277%,60.000% 99.096%,46.812% 98.553%,32.029% 98.192%,20.145% 98.011%,11.304% 96.926%,7.101% 94.213%,3.623% 89.512%,2.029% 84.268%,1.014% 77.034%,1.304% 54.973%,13.188% 18.626%,15.507% 13.020%,19.420% 9.403%,24.928% 7.776%,31.449% 7.414%,39.710% 8.499%,49.275% 10.307%,57.971% 12.658%,63.043% 15.009%,62.029% 15.732%,54.203% 14.828%,45.217% 14.286%,35.507% 14.105%,27.391% 13.924%,20.725% 15.009%,16.377% 16.456%,13.188% 18.626%,1.304% 54.973%); }
+.home-categories .category-orbit-link .category-art { filter:drop-shadow(0 16px 14px #0008); }
+.featured-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.featured-shortcut { width:100%; min-width:0; display:flex; align-items:center; gap:5px; text-align:left; color:#171510; background:linear-gradient(125deg,#fff,#f4eee4); border:1px solid #e4dacb; border-radius:14px; padding:10px; cursor:pointer; }
+.featured-shortcut:hover,.featured-shortcut[aria-pressed=true] { border-color:#c59649; box-shadow:0 6px 20px #59432116; }
+.featured-shortcut-art { width:55%; height:clamp(90px,11vw,150px); flex:none; display:grid; place-items:center; min-width:0; }
+.featured-shortcut-art img { display:block; width:100%; height:100%; object-fit:contain; }
+.featured-shortcut strong { display:block; font-size:clamp(.92rem,1.5vw,1.35rem); line-height:1.2; }
+.featured-shortcut small { display:block; margin-top:7px; color:#8a6426; font-size:.8rem; }
+.featured-shortcut:focus-visible { outline:3px solid #d9a749; outline-offset:2px; }
+@media (max-width:760px) { .home-categories .category-orbit { height:clamp(220px,58vw,320px); } .home-categories .category-orbit-item { width:clamp(98px,41%,200px); } .category-brand-watermark { top:24%; font-size:clamp(3.1rem,15vw,6.5rem); } .featured-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .featured-shortcut { padding:7px; } .featured-shortcut-art { height:clamp(74px,20vw,102px); } .featured-shortcut small { font-size:.72rem; } }
+@media (prefers-reduced-motion:reduce) { .category-brand-watermark { animation:none; } }

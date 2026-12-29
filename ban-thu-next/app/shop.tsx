@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { CategoryCarousel } from './category-carousel'
+import type { CategoryItem } from './category-carousel'
+import type { CategoryArtKind } from './category-art'
 import { HomeProducts } from './home-products'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
@@ -115,29 +117,48 @@ export async function Home({ preview }: { preview?: Version }) {
   const productGroups = Map.groupBy(products, product => product.category)
   const categories = [...new Set([...Object.keys(categoryImages), ...productGroups.keys()])]
     .filter(category => productGroups.has(category))
-  const orbitProducts: Record<string, { id: string; name: string; image: string }> = {
-    'Củ sạc': { id: 'slm-pb10-02', name: 'SDP Lensmate tím', image: '/media/category-cutouts/lensmate-purple.webp' },
-    'Sạc dự phòng': { id: 'slm-bp10-01', name: 'SDP AirFan PRO xanh', image: '/media/category-cutouts/airfan-blue.webp' },
+  // Homepage presentation only: leave the product catalogue, inventory and URLs intact.
+  const categoryOrbit = (category: string): CategoryItem | undefined =>
+    productGroups.has(category) ? { name: category, href: categoryLink(category), image: categoryImages[category], count: productGroups.get(category)?.length ?? 0 } : undefined
+  const productOrbit = (id: string, name: string, category: string, image?: string, art?: CategoryArtKind, query = ''): CategoryItem | undefined => {
+    const product = products.find(item => item.id === id || item.slug === id)
+    if (!product && !productGroups.has(category)) return undefined
+    return { name, href: product ? '/san-pham/' + product.slug + query : categoryLink(category), image, art }
   }
-  const orbitItems = categories.map(category => {
-    const orbitProduct = orbitProducts[category]
-    const product = orbitProduct && products.find(item => item.id === orbitProduct.id)
-    if (product) return { name: orbitProduct.name, href: '/san-pham/' + product.slug, image: orbitProduct.image }
-    return { name: category, href: categoryLink(category), image: categoryImages[category], count: productGroups.get(category)?.length ?? 0 }
-  })
-  const categoryShortcuts = Object.keys(orbitProducts).filter(category => categories.includes(category) && !orbitItems.some(item => item.href === categoryLink(category)))
+  const orbitItems = [
+    categoryOrbit('Bộ sạc GaN'),
+    productOrbit('slm-hf-cfp02', 'Quạt cầm tay', 'Quạt cầm tay', undefined, 'fan-original'),
+    categoryOrbit('Cáp sạc'),
+    productOrbit('slm-pb10-02', 'SDP Lensmate tím', 'Sạc dự phòng', '/media/category-cutouts/lensmate-purple.webp'),
+    categoryOrbit('Tai nghe'),
+    productOrbit('slm-bp10-01', 'SDP AirFan PRO xanh', 'Sạc dự phòng', '/media/category-cutouts/airfan-blue.webp'),
+    categoryOrbit('Kính cường lực'),
+    productOrbit('slm-hf-cf03', 'Quạt cầm tay Salaman', 'Quạt cầm tay', '/media/category-cutouts/fan.webp'),
+    productOrbit('slm-pd30-06', 'Củ sạc 30W trắng', 'Củ sạc', undefined, 'white30'),
+    productOrbit('slm-pb10-02', 'SDP Lensmate đỏ', 'Sạc dự phòng', undefined, 'lensmate-red', '?mau=do'),
+  ].filter((item): item is CategoryItem => item !== undefined)
+  // Additional catalogue groups can still be discovered without returning removed display items.
+  const represented = new Set(['Bộ sạc GaN', 'Bộ sạc', 'Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Kính cường lực', 'Quạt cầm tay', 'Tẩu sạc', 'Phụ kiện khác'])
+  for (const category of categories) {
+    if (!represented.has(category)) {
+      const item = categoryOrbit(category)
+      if (item) orbitItems.push(item)
+    }
+  }
+  const categoryShortcuts = ['Củ sạc', 'Sạc dự phòng'].filter(category => categories.includes(category))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
-  const filters = ['Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
+  const filters = ['Bộ sạc', 'Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
   const catalogCards = products.map(({ id, title, slug, sku, category, image, price }) => ({
     id, title, sku, category, price, href: '/san-pham/' + slug,
     image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
+    art: id === 'slm-pd30-06' ? 'white30' as const : id === 'slm-hf-cfp02' ? 'fan-original' as const : undefined,
   }))
   const nano = catalogCards.find(item => item.sku === 'SLM-WC-E3C-W')
   const lensmate = catalogCards.find(item => item.id === 'slm-pb10-02')
   const featured = [
     ...['slm-pd65g-01', 'slm-ep-edgas', 'slm-pscl-06'].map(id => catalogCards.find(item => item.id === id)),
     nano && { ...nano, title: nanoTitle },
-    lensmate && { ...lensmate, title: lensmate.title + ' màu đỏ', image: lensmateImage, href: lensmate.href + '?mau=do' },
+    lensmate && { ...lensmate, title: lensmate.title + ' màu đỏ', image: lensmateImage, art: 'lensmate-red' as const, href: lensmate.href + '?mau=do' },
     catalogCards.find(item => item.id === 'slm-hf-cf03'),
   ].filter(item => item !== undefined)
   const ordered = [...featured, ...catalogCards.filter(item => !featured.some(card => card.id === item.id))]
@@ -170,7 +191,8 @@ export async function Home({ preview }: { preview?: Version }) {
       <Link href="/lien-he"><span aria-hidden="true">◇</span><b>Tư vấn tương thích</b><small>Hỗ trợ chọn theo dòng máy</small></Link>
       <Link href="/ban-si"><span aria-hidden="true">▦</span><b>Báo giá bán sỉ</b><small>Gửi yêu cầu theo số lượng</small></Link>
     </div></section>
-    {categories.length > 0 && <section className="wrap home-categories" id="danh-muc" aria-labelledby="category-heading">
+    {orbitItems.length > 0 && <section className="wrap home-categories" id="danh-muc" aria-labelledby="category-heading">
+      <span className="category-brand-watermark" aria-hidden="true">Phụ Kiện 665</span>
       <div className="category-heading"><h2 id="category-heading">Mua theo danh mục</h2>
         <div className="category-heading-actions">
           {categoryShortcuts.map(category => <Link key={category} className="category-all category-shortcut" href={categoryLink(category)}>{category}</Link>)}
