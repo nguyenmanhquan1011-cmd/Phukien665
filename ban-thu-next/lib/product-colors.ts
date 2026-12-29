@@ -31,6 +31,7 @@ export function colorHref(href: string, key: string) {
   return href.split('?')[0] + '?mau=' + encodeURIComponent(key)
 }
 export function colorPhoto(product: Pick<Product, 'id'>, key?: string) {
+  if (product.id === 'slm-pd30-06' && key === 'den') return '/media/category-cutouts/charger-30w-black.webp'
   if (product.id === 'slm-pb10-02' && key === 'do') return '/media/lensmate-do-cutout.webp'
   if (product.id === 'slm-pb10-02' && key === 'tim') return '/media/category-cutouts/lensmate-purple.webp'
   if (product.id === 'slm-bp10-01' && key === 'xanh') return '/media/category-cutouts/airfan-blue.webp'

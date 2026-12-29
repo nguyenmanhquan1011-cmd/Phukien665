@@ -174,7 +174,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
         swipeStart.current = null
         resumeAfterTouch(swiped)
       }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch(true) }}>
-      <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
+      <ul className="category-orbit-items">{items.map((item, index) => <li className={'category-orbit-item' + (item.art === 'lensmate-red' || item.image === '/media/category-cutouts/charger-30w-black.webp' ? ' orbit-compact' : '')}
         ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href + ':' + index}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
             aria-label={item.count === undefined ? item.name : `${item.name}, ${item.count} sản phẩm`}

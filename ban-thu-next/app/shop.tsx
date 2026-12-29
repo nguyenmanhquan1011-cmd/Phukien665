@@ -138,7 +138,7 @@ export async function Home({ preview }: { preview?: Version }) {
     productOrbit('slm-bp10-01', 'SDP AirFan PRO xanh', 'Sạc dự phòng', '/media/category-cutouts/airfan-blue.webp'),
     categoryOrbit('Kính cường lực'),
     productOrbit('slm-hf-cf03', 'Quạt cầm tay Salaman', 'Quạt cầm tay', '/media/category-cutouts/fan.webp'),
-    productOrbit('slm-pd30-06', 'Củ sạc 30W trắng', 'Củ sạc', undefined, 'white30'),
+    productOrbit('slm-pd30-06', 'Củ sạc 30W đen', 'Củ sạc', '/media/category-cutouts/charger-30w-black.webp', undefined, '?mau=den'),
     productOrbit('slm-pb10-02', 'SDP Lensmate đỏ', 'Sạc dự phòng', undefined, 'lensmate-red', '?mau=do'),
   ].filter((item): item is CategoryItem => item !== undefined)
   // Additional catalogue groups can still be discovered without returning removed display items.

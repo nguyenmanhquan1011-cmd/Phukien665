@@ -878,3 +878,7 @@ body { line-height:1.45; }
   .quote-line-product { gap:4px; }
   .quote-line-product img { display:none; }
 }
+
+/* Scale just the adjacent Lensmate red and original black 30W charger for more breathing room. */
+.home-categories .category-orbit-item.orbit-compact { width:clamp(62px,15%,185px); }
+@media(max-width:730px) { .home-categories .category-orbit-item.orbit-compact { width:clamp(52px,21%,108px); } }
