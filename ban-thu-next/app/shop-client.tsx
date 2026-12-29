@@ -6,6 +6,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { money, todayInVietnam } from '../lib/model'
 import type { Product } from '../lib/store'
+import type { ColorOption } from '../lib/product-colors'
+import { matchesSearch, searchRank } from '../lib/product-ui'
+import type { SearchEntry, Spec } from '../lib/product-ui'
 
 type CartLine = Pick<Product, 'id' | 'sku' | 'slug'> & { name: string; price: number; quantity: number }
 const cartEvent = 'pk665-cart-change'
@@ -66,22 +69,56 @@ export function ContactTicker({ address, hotline }: { address: string; hotline: 
     <button type="button" className="ticker-toggle" aria-label={paused ? 'Chạy dòng thông tin liên hệ' : 'Tạm dừng dòng thông tin liên hệ'} onClick={() => setPaused(value => !value)}>{paused ? '▶' : 'Ⅱ'}</button>
   </div>
 }
+export function SmartSearch({ entries, query = '' }: { entries: SearchEntry[]; query?: string }) {
+  const [value,setValue]=useState(query)
+  const [focused,setFocused]=useState(false)
+  const [active,setActive]=useState(-1)
+  const router=useRouter()
+  const results=value.trim().length>=2 ? entries.map(item=>({item,score:searchRank(item,value)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.item) : []
+  const show=focused&&value.trim().length>=2
+  return <form className="search compact smart-search" action="/san-pham" role="search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}} onSubmit={e=>{if(show&&active>=0&&results[active]){e.preventDefault();setFocused(false);router.push(results[active].href)}}}>
+    <label className="sr-only" htmlFor="search-top">Tìm phụ kiện</label>
+    <input id="search-top" name="q" type="search" autoComplete="off" value={value} placeholder="Tìm sản phẩm, SKU, công suất…" aria-expanded={show} aria-controls={show?'smart-results':undefined} onFocus={()=>setFocused(true)} onChange={e=>{setValue(e.target.value);setActive(-1);setFocused(true)}} onKeyDown={e=>{if(e.key==='Escape'){setFocused(false);setActive(-1)}else if(e.key==='ArrowDown'&&results.length){e.preventDefault();setFocused(true);setActive(i=>(i+1)%results.length)}else if(e.key==='ArrowUp'&&results.length){e.preventDefault();setActive(i=>(i<=0?results.length-1:i-1))}}}/>
+    <button aria-label="Tìm kiếm" type="submit"><span className="search-icon" aria-hidden="true"/></button>
+    {show&&<div className="smart-results" id="smart-results"><div className="smart-heading">Gợi ý sản phẩm</div>{results.length?results.map((item,i)=><Link key={item.sku} className={'smart-result'+(active===i?' active':'')} href={item.href} onClick={()=>setFocused(false)}>{item.image&&<img src={item.image} alt="" width="48" height="48"/>}<span><b>{item.title}</b><small>{item.sku} · {item.category}</small></span></Link>):<p>Chưa có kết quả phù hợp. Thử tên hoặc mã sản phẩm khác.</p>}<Link className="smart-all" href={'/san-pham?q='+encodeURIComponent(value)} onClick={()=>setFocused(false)}>Xem tất cả kết quả →</Link></div>}
+  </form>
+}
+export function ProductGallery({ photos, title }: { photos: {src:string;label:string}[]; title:string }) {
+  const [active,setActive]=useState(0)
+  const item=photos[active]||photos[0]
+  return <div className="detail-gallery"><div className="detail-photo">{item?<img src={item.src} alt={title+' – '+item.label} width="760" height="650"/>:<span className="missing-image">Đang cập nhật ảnh</span>}</div>{photos.length>1&&<div className="gallery-thumbs" aria-label="Ảnh sản phẩm">{photos.map((photo,i)=><button key={photo.src} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}><img src={photo.src} alt="" width="64" height="64"/><span>{photo.label}</span></button>)}</div>}</div>
+}
+export function PartFinder({ categories }: { categories:string[] }) {
+  const [group,setGroup]=useState(categories[0]||'')
+  const [model,setModel]=useState('')
+  const router=useRouter()
+  return <form className="panel parts-finder form-grid" onSubmit={e=>{e.preventDefault();router.push('/lien-he?noi-dung='+encodeURIComponent('Tôi cần tư vấn '+group+' cho dòng máy: '+model.trim()))}}><label>Loại linh kiện<select value={group} onChange={e=>setGroup(e.target.value)}>{categories.map(name=><option key={name}>{name}</option>)}</select></label><label>Dòng máy<input value={model} onChange={e=>setModel(e.target.value)} required placeholder="Ví dụ: iPhone 13 Pro Max"/></label><button className="button primary">Tìm linh kiện & hỏi giá</button></form>
+}
+
 export function FilterDisclosure({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return <div className={'filter-disclosure' + (open ? ' is-open' : '')}><button className="button secondary mobile-filter-toggle" type="button" aria-expanded={open} aria-controls="catalog-filter-panel" onClick={() => setOpen(value => !value)}>{open ? 'Ẩn bộ lọc' : 'Lọc sản phẩm'} <span aria-hidden="true">{open ? '−' : '+'}</span></button><div id="catalog-filter-panel">{children}</div></div>
 }
-type CompareItem = Pick<Product, 'title' | 'sku' | 'slug' | 'category' | 'price' | 'summary' | 'compatibility'>
+type CompareItem = Pick<Product,'title'|'sku'|'slug'|'category'|'price'|'summary'|'compatibility'|'image'> & { colors:ColorOption[]; specs:Spec[] }
 export function CatalogCompare({ products }: { products: CompareItem[] }) {
-  const [open, setOpen] = useState(false)
-  const [first, setFirst] = useState('')
-  const [second, setSecond] = useState('')
-  if (products.length < 2) return null
-  const one = products.find(p => p.slug === first)
-  const two = products.find(p => p.slug === second)
+  const [open,setOpen]=useState(false)
+  const [first,setFirst]=useState('')
+  const [second,setSecond]=useState('')
+  const [differences,setDifferences]=useState(false)
+  if(products.length<2)return null
+  const one=products.find(p=>p.slug===first),two=products.find(p=>p.slug===second)
+  const value=(p:CompareItem,label:string)=>p.specs.find(s=>s.label===label)?.value||'Chưa có thông tin'
+  const rows=one&&two?[
+    ['Nhóm',one.category,two.category],['Mã sản phẩm',one.sku,two.sku],
+    ...[...new Set([...one.specs.map(s=>s.label),...two.specs.map(s=>s.label)])].map(label=>[label,value(one,label),value(two,label)]),
+    ['Màu sắc',one.colors.map(c=>c.name).join(', '),two.colors.map(c=>c.name).join(', ')],
+    ['Tóm tắt',one.summary,two.summary],['Giá',one.price===null?'Liên hệ':money(one.price),two.price===null?'Liên hệ':money(two.price)]
+  ]:[]
   return <section className="compare-panel panel" aria-label="So sánh sản phẩm">
-    <div className="compare-header"><div><b>Chọn đúng sản phẩm</b><p>Đối chiếu thông số của 2 mẫu.</p></div><button type="button" className="button secondary" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? 'Đóng so sánh' : 'So sánh sản phẩm'}</button></div>
-    {open && <div className="compare-body"><div className="compare-selects"><label>Sản phẩm 1<select value={first} onChange={e => { setFirst(e.target.value); if (e.target.value === second) setSecond('') }}><option value="">Chọn mẫu</option>{products.map(p => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label><label>Sản phẩm 2<select value={second} onChange={e => setSecond(e.target.value)}><option value="">Chọn mẫu</option>{products.filter(p => p.slug !== first).map(p => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label></div>
-    {one && two && <div className="compare-table-wrap"><table className="compare-table"><thead><tr><th>Tiêu chí</th><th>{one.title}</th><th>{two.title}</th></tr></thead><tbody>{[['Nhóm',one.category,two.category],['Thông số',one.summary,two.summary],['Tương thích',one.compatibility,two.compatibility],['Giá',one.price === null ? 'Liên hệ' : money(one.price),two.price === null ? 'Liên hệ' : money(two.price)]].map(([label,a,b]) => <tr key={label}><th scope="row">{label}</th><td>{a || 'Đang cập nhật'}</td><td>{b || 'Đang cập nhật'}</td></tr>)}<tr><th>Chi tiết</th><td><Link className="text-link" href={'/san-pham/' + one.slug}>Xem mẫu →</Link></td><td><Link className="text-link" href={'/san-pham/' + two.slug}>Xem mẫu →</Link></td></tr></tbody></table></div>}</div>}
+    <div className="compare-header"><div><b>So sánh để chọn đúng mẫu</b><p>Đối chiếu thông số, màu sắc và giá của hai sản phẩm.</p></div><button type="button" className="button secondary" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?'Đóng so sánh':'So sánh sản phẩm'}</button></div>
+    {open&&<div className="compare-body"><div className="compare-selects"><label>Sản phẩm 1<select value={first} onChange={e=>{setFirst(e.target.value);if(e.target.value===second)setSecond('')}}><option value="">Chọn mẫu</option>{products.map(p=><option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label><label>Sản phẩm 2<select value={second} onChange={e=>setSecond(e.target.value)}><option value="">Chọn mẫu</option>{products.filter(p=>p.slug!==first).map(p=><option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label></div>
+      {one&&two&&<><div className="compare-guide"><p>Ô được tô nền là thông số khác nhau. Chọn theo công suất, kết nối và nhu cầu của anh/chị; giá và tồn kho cần được cửa hàng xác nhận nếu chưa niêm yết.</p><label className="check"><input type="checkbox" checked={differences} onChange={e=>setDifferences(e.target.checked)}/> Chỉ hiện điểm khác biệt</label></div><div className="compare-table-wrap"><table className="compare-table"><thead><tr><th>Tiêu chí</th>{[one,two].map(p=><th key={p.slug}>{p.image&&<img src={p.image} alt="" width="100" height="100"/>}{p.title}</th>)}</tr></thead><tbody>{rows.filter(([,a,b])=>!differences||a!==b).map(([label,a,b])=><tr key={label} className={a!==b?'compare-diff':undefined}><th scope="row">{label}</th><td>{a||'Chưa có thông tin'}</td><td>{b||'Chưa có thông tin'}</td></tr>)}<tr><th>Chi tiết</th>{[one,two].map(p=><td key={p.slug}><Link className="text-link" href={'/san-pham/'+p.slug}>Xem mẫu →</Link></td>)}</tr></tbody></table></div></>}
+    </div>}
   </section>
 }
 export function AddToCart({ product, preview = false }: { product: Pick<Product, 'id' | 'sku' | 'slug' | 'title' | 'price' | 'stock'>; preview?: boolean }) {
@@ -168,7 +205,7 @@ export function Cart({ areas, checkout, preview = false }: { areas: Record<strin
     </aside>
   </form>
 }
-type QuoteProduct = { sku: string; title: string; slug: string }
+type QuoteProduct = { sku: string; title: string; slug: string; colors: ColorOption[]; image: string }
 type QuoteLine = QuoteProduct & { quantity: number; color?: string }
 export function ContactForm({ wholesale, inquiry, preview = false, products = [], initialSku, initialColor }: { wholesale: boolean; inquiry?: string; preview?: boolean; products?: QuoteProduct[]; initialSku?: string; initialColor?: string }) {
   const [key, setKey] = useState('')
@@ -178,29 +215,33 @@ export function ContactForm({ wholesale, inquiry, preview = false, products = []
   const [search, setSearch] = useState('')
   const [choice, setChoice] = useState('')
   const [quantity, setQuantity] = useState(1)
+  const [chosenColor,setChosenColor]=useState('')
   const [lines, setLines] = useState<QuoteLine[]>(() => {
     const found = products.find(item => item.sku === initialSku)
     return wholesale && found ? [{ ...found, quantity: 1, color: initialColor }] : []
   })
   const normalized = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
-  const choices = products.filter(item => normalized(item.title + ' ' + item.sku).includes(normalized(search)))
+  const choices = products.filter(item => normalized(item.title + ' ' + item.sku).split(/\s+/).length>0 && matchesSearch(normalized(item.title+' '+item.sku),search)).sort((a,b)=>a.title.localeCompare(b.title,'vi'))
+  const picked=products.find(item=>item.sku===choice)
+  const colorLabel=(product:QuoteProduct,key:string)=>product.colors.find(color=>color.key===key)?.name
   function add() {
     const product = products.find(item => item.sku === choice)
     if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 9999) return
     setLines(previous => {
-      const exists = previous.find(item => item.sku === product.sku && !item.color)
-      return exists ? previous.map(item => item === exists ? { ...item, quantity: Math.min(9999, item.quantity + quantity) } : item) : [...previous, { ...product, quantity }]
+      const exists = previous.find(item => item.sku === product.sku && (item.color||'') === chosenColor)
+      return exists ? previous.map(item => item === exists ? { ...item, quantity: Math.min(9999, item.quantity + quantity) } : item) : [...previous, { ...product, quantity, color:chosenColor }]
     })
-    setChoice(''); setQuantity(1); setKey('')
+    setChoice(''); setChosenColor(''); setQuantity(1); setKey('')
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (preview || busy) return
+    if (busy) return
     const fields = Object.fromEntries(new FormData(event.currentTarget))
     const notes = String(fields.message ?? '').trim()
-    const message = wholesale && lines.length ? lines.map(line => line.sku + ' — ' + line.title + (line.color || '') + ' × ' + line.quantity).join('\n') + (notes ? '\nGhi chú: ' + notes : '') : notes
+    const message = wholesale && lines.length ? lines.map(line => line.sku + ' — ' + line.title + (colorLabel(line,line.color||'') ? ' – màu '+colorLabel(line,line.color||'') : '') + ' × ' + line.quantity).join('\n') + (notes ? '\nGhi chú: ' + notes : '') : notes
     if (!message.trim()) { setError('Vui lòng chọn sản phẩm hoặc nhập yêu cầu.'); return }
     if (message.length > 2000) { setError('Danh sách quá dài. Vui lòng chia thành nhiều yêu cầu báo giá.'); return }
+    if(preview){setResult('MÔ PHỎNG');return}
     const requestKey = key || crypto.randomUUID()
     setKey(requestKey)
     setBusy(true)
@@ -210,21 +251,21 @@ export function ContactForm({ wholesale, inquiry, preview = false, products = []
       setResult(response.id)
     } catch (problem) { setError((problem as Error).message) } finally { setBusy(false) }
   }
-  if (result) return <div className="notice" role="status"><b>Đã tiếp nhận yêu cầu.</b><br />Mã liên hệ: {result}</div>
+  if (result) return <div className="notice" role="status"><b>{preview?'Kiểm thử hoàn tất – chưa gửi yêu cầu thật.':'Đã tiếp nhận yêu cầu.'}</b>{!preview&&<><br/>Mã liên hệ: {result}</>}<div className="actions"><Link className="button secondary" href="/san-pham">Tiếp tục xem sản phẩm</Link>{preview&&<button type="button" className="button secondary" onClick={()=>setResult('')}>Quay lại biểu mẫu</button>}</div></div>
   return <form className="panel form-grid" onSubmit={submit} onChange={() => setKey('')}>
     <label>Họ tên<input required name="name" maxLength={120} autoComplete="name" placeholder="Tên người liên hệ" /></label>
     <label>Số điện thoại<input required name="phone" type="tel" minLength={8} maxLength={24} autoComplete="tel" placeholder="Số điện thoại hoặc Zalo" /></label>
     {wholesale && products.length > 0 && <div className="quote-builder"><h2>Chọn sản phẩm cần báo giá</h2>
-      <label>Tìm tên, mã hàng<input type="search" value={search} onChange={e => { setSearch(e.target.value); setChoice('') }} placeholder="Ví dụ: Lensmate hoặc SLM-PB10-02" /></label>
-      <div className="quote-pick"><label>Sản phẩm<select value={choice} onChange={e => setChoice(e.target.value)}><option value="">Chọn sản phẩm</option>{choices.map(p => <option value={p.sku} key={p.sku}>{p.title} ({p.sku})</option>)}</select></label><label>Số lượng<input type="number" min="1" max="9999" value={quantity} onChange={e => setQuantity(Number(e.target.value))} /></label><button type="button" className="button primary" onClick={add} disabled={!choice || quantity < 1 || quantity > 9999 || !Number.isInteger(quantity)}>Thêm</button></div>
-      {lines.length > 0 && <ul className="quote-lines">{lines.map((line,index) => <li key={line.sku + ':' + index}><div><strong>{line.title}{line.color}</strong><small>{line.sku}</small></div><label><span className="sr-only">Số lượng {line.title}</span><input type="number" min="1" max="9999" value={line.quantity} onChange={e => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 9999) setLines(prev => prev.map((v,i) => i === index ? { ...v, quantity: n } : v)) }} /></label><button type="button" className="button secondary" aria-label={'Xóa ' + line.title} onClick={() => {setLines(prev => prev.filter((_,i) => i !== index)); setKey('')}}>Xóa</button></li>)}</ul>}
+      <label>Tìm tên, mã hàng<input type="search" value={search} onChange={e => { setSearch(e.target.value); setChoice('');setChosenColor('') }} placeholder="Ví dụ: Lensmate hoặc SLM-PB10-02" /></label>
+      <div className="quote-pick"><label>Sản phẩm<select value={choice} onChange={e => {setChoice(e.target.value);setChosenColor('')}}><option value="">Chọn sản phẩm</option>{choices.map(p => <option value={p.sku} key={p.sku}>{p.title} ({p.sku})</option>)}</select></label>{!!picked?.colors.length&&<label>Màu sắc<select value={chosenColor} onChange={e=>setChosenColor(e.target.value)}><option value="">Chưa chọn / tư vấn</option>{picked.colors.map(color=><option key={color.key} value={color.key}>{color.name}</option>)}</select></label>}<label>Số lượng<input type="number" min="1" max="9999" value={quantity} onChange={e => setQuantity(Number(e.target.value))} /></label><button type="button" className="button primary" onClick={add} disabled={!choice || quantity < 1 || quantity > 9999 || !Number.isInteger(quantity)}>Thêm</button></div>
+      {lines.length > 0 && <ul className="quote-lines">{lines.map((line,index) => <li key={line.sku + ':' + index}><div className="quote-line-product">{line.image&&<img src={line.image} alt="" width="54" height="54"/>}<div><strong>{line.title}</strong><small>{line.sku}</small>{line.colors.length>0&&<label className="quote-line-color"><span>Màu sắc</span><select aria-label={'Màu sắc '+line.title+' '+(index+1)} value={line.color||''} onChange={e=>setLines(prev=>prev.map((v,i)=>i===index?{...v,color:e.target.value}:v))}><option value="">Chưa chọn</option>{line.colors.map(color=><option key={color.key} value={color.key}>{color.name}</option>)}</select></label>}</div></div><label><span className="sr-only">Số lượng {line.title}</span><input type="number" min="1" max="9999" value={line.quantity} onChange={e => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 9999) setLines(prev => prev.map((v,i) => i === index ? { ...v, quantity: n } : v)) }} /></label><button type="button" className="button secondary" aria-label={'Xóa ' + line.title} onClick={() => {setLines(prev => prev.filter((_,i) => i !== index)); setKey('')}}>Xóa</button></li>)}</ul>}
       <p className="quote-count" role="status">{lines.length} mẫu · {lines.reduce((sum,line) => sum + line.quantity,0)} sản phẩm</p>
     </div>}
     <label>{wholesale ? 'Ghi chú / mã hàng khác' : 'Bạn cần hỗ trợ gì?'}<textarea required={!wholesale || !lines.length} name="message" rows={5} maxLength={2000} defaultValue={wholesale && lines.length ? '' : inquiry} placeholder={wholesale ? 'Yêu cầu thêm về màu, số lượng hoặc giao hàng...' : 'Mô tả sản phẩm hoặc dòng máy cần tư vấn'} /></label>
     {wholesale && <details className="birth-option"><summary>Thông tin nhận quà sinh nhật (không bắt buộc)</summary><label>Ngày sinh<input type="date" name="birthDate" autoComplete="bday" min="0001-01-01" max={todayInVietnam()} /></label></details>}
     {error && <p className="error" role="alert">{error}</p>}
-    {preview && <p className="notice">Đây là bản xem trước. Dữ liệu thử không được gửi đến cửa hàng.</p>}
-    <button className="button primary" disabled={busy || preview}>{busy ? 'Đang gửi…' : wholesale ? 'Gửi yêu cầu báo giá' : 'Gửi yêu cầu tư vấn'}</button>
+    {preview && <p className="notice">Bản xem trước: nút gửi chỉ mô phỏng, không gửi dữ liệu đến cửa hàng.</p>}
+    <button className="button primary" disabled={busy}>{busy ? 'Đang gửi…' : preview ? 'Kiểm thử gửi yêu cầu' : wholesale ? 'Gửi yêu cầu báo giá' : 'Gửi yêu cầu tư vấn'}</button>
   </form>
 }
 export function LegacyNavigation() {

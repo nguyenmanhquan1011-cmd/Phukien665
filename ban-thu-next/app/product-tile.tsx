@@ -1,0 +1,23 @@
+import Link from 'next/link'
+import { CategoryArt } from './category-art'
+import type { ProductTileData } from '../lib/product-ui'
+
+export function ProductTile({ item }: { item: ProductTileData }) {
+  const base=item.href.split('?')[0]
+  const selected=new URLSearchParams(item.href.split('?')[1] || '').get('mau')
+  const inquiry='/lien-he?san-pham='+encodeURIComponent(base.split('/').at(-1) || '')+(selected?'&mau='+encodeURIComponent(selected):'')
+  return <article className="product-card product-tile">
+    <Link className="product-media" href={item.href} aria-label={'Xem '+item.title}>
+      {item.art ? <CategoryArt kind={item.art} /> : item.image ? <img src={item.image} alt={item.title} width="320" height="260" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>}
+    </Link>
+    <div className="product-text tile-text">
+      <span className="eyebrow muted">{item.category}</span>
+      <h3><Link href={item.href}>{item.title}</Link></h3>
+      <p className="card-summary">{item.summary || 'Liên hệ để được tư vấn thông số.'}</p>
+      <small className="tile-sku">Mã: {item.sku}</small>
+      <div className="tile-color-area">{item.colors.length>0 && <div className="card-colors" aria-label={'Màu sắc '+item.title}>{item.colors.map(color=><Link key={color.key} className={'card-swatch'+(selected===color.key?' selected':'')} href={base+'?mau='+encodeURIComponent(color.key)} aria-label={'Chọn màu '+color.name} title={color.name} aria-current={selected===color.key?'true':undefined}><span style={{background:color.swatch}} /></Link>)}</div>}</div>
+      <div className="tile-price">{item.price===null?'Giá theo yêu cầu':new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(item.price)}</div>
+      <div className="tile-actions"><Link className="button primary" href={item.price===null?inquiry:item.href}>{item.price===null?'Hỏi giá':'Xem & mua'}</Link><Link className="button secondary tile-detail" href={item.href} aria-label={'Chi tiết '+item.title}>Chi tiết</Link></div>
+    </div>
+  </article>
+}

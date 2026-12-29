@@ -2,13 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { CategoryArt } from './category-art'
-import type { CategoryArtKind } from './category-art'
-import { money } from '../lib/model'
-import type { Product } from '../lib/store'
-import type { ColorOption } from '../lib/product-colors'
+import { ProductTile } from './product-tile'
+import type { ProductTileData } from '../lib/product-ui'
 
-type Card = Pick<Product, 'title' | 'sku' | 'category' | 'image' | 'price' | 'summary'> & { href: string; art?: CategoryArtKind; colors?: ColorOption[] }
+type Card = ProductTileData
 
 export function HomeProducts({ products, categories }: { products: Card[]; categories: string[] }) {
   const [category, setCategory] = useState('')
@@ -25,23 +22,7 @@ export function HomeProducts({ products, categories }: { products: Card[]; categ
     </div>
     <p role="status" className="sr-only">{visible.length} sản phẩm {category || 'nổi bật'}</p>
     {visible.length ? <div className="product-grid">{visible.map(item =>
-      <article className="product-card" key={item.sku}>
-        <Link className="featured-card" href={item.href}>
-          <div className="product-media">
-            {item.art ? <CategoryArt kind={item.art} /> : item.image ? <img src={item.image} alt="" width="200" height="200" loading="lazy" />
-              : <span className="missing-image">Đang cập nhật ảnh</span>}
-          </div>
-          <div className="product-text">
-            <span className="featured-category">{item.category}</span>
-            <h3>{item.title}</h3>{item.summary && <p className="card-summary">{item.summary}</p>}
-            <small>{item.sku}</small>
-            <div className="card-end"><strong>{item.price === null ? 'Liên hệ' : money(item.price)}</strong>
-              <span aria-hidden="true">↗</span>
-            </div>
-          </div>
-        </Link>
-        {item.colors?.length ? <div className="card-colors featured-colors" aria-label={'Màu sắc ' + item.title}>{item.colors.map(color => <Link key={color.key} href={item.href.split('?')[0] + '?mau=' + encodeURIComponent(color.key)} className="card-swatch" aria-label={'Chọn màu ' + color.name} title={color.name}><span style={{ background: color.swatch }} /></Link>)}</div> : null}
-      </article>
+      <ProductTile key={item.href} item={item} />
     )}</div> : <p>Danh mục đang được cập nhật.</p>}
   </section>
 }

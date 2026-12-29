@@ -3,11 +3,13 @@ import { CategoryCarousel } from './category-carousel'
 import type { CategoryItem } from './category-carousel'
 import type { CategoryArtKind } from './category-art'
 import { HomeProducts } from './home-products'
+import { ProductTile } from './product-tile'
+import { cleanSummary, compareSpecs, matchesSearch, normalizedSearch, searchRank, searchText, specRows } from '../lib/product-ui'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
-import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare } from './shop-client'
+import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare, SmartSearch, ProductGallery, PartFinder } from './shop-client'
 import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
-import { contactBarSlug, isOfferBanner, money, normalize, orderLabel } from '../lib/model'
+import { contactBarSlug, isOfferBanner, money, orderLabel } from '../lib/model'
 import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
 import { colorHref, colorPhoto, productColorOptions } from '../lib/product-colors'
@@ -45,6 +47,8 @@ export function Search({ query = '', compact = false }: { query?: string; compac
 }
 export async function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
   const contact = contactPreview ?? (await (await store()).publicItems('banner')).find(item => item.slug === contactBarSlug)
+  const publishedProducts = await (await store()).products()
+  const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:product.image||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
   const approvedMenu = (await (await store()).publicItems('menu')).flatMap(item => {
     try {
       const url = new URL(item.body, siteOrigin())
@@ -65,7 +69,7 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
           : <span>Phụ kiện điện thoại · Bán lẻ & bán sỉ</span>}
         <div className="topline-links"><Link href="/lien-he">Hỗ trợ</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div>
       </div></div>
-      <div className="head-main wrap"><Brand /><Search compact /><div className="header-actions"><CartNav /></div></div>
+      <div className="head-main wrap"><Brand /><SmartSearch entries={entries}/><div className="header-actions"><CartNav /><details className="mobile-menu"><summary aria-label="Mở menu">☰</summary><div className="mobile-menu-panel">{navigation.map(item=><Link key={item.href+item.label} href={item.href}>{item.label}</Link>)}</div></details></div></div>
       <div className="nav-border"><nav className="navigation wrap" aria-label="Điều hướng cửa hàng">
         {navigation.map(item => <Link key={item.href + item.label} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label}</Link>)}
       </nav></div>
@@ -100,11 +104,7 @@ export function Crumbs({ title, listing }: { title: string; listing?: boolean })
   return <nav className="crumbs" aria-label="Đường dẫn trang"><Link href="/">Trang chủ</Link><span aria-hidden="true">›</span>{listing && <><Link href="/san-pham">Phụ kiện</Link><span aria-hidden="true">›</span></>}<span aria-current="page">{title}</span></nav>
 }
 function ProductCard({ product }: { product: Product }) {
-  const colors = productColorOptions(product)
-  return <article className="product-card"><Link className="product-media" href={'/san-pham/' + product.slug} tabIndex={-1} aria-hidden="true">
-    {product.image ? <img src={product.image} alt="" width="320" height="260" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>}
-  </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3>{product.summary && <p className="card-summary">{product.summary}</p>}<small>{product.sku}</small>{colors.length > 0 && <div className="card-colors" aria-label="Chọn màu sản phẩm">{colors.map(color => <Link key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} className="card-swatch" aria-label={'Chọn màu ' + color.name} title={color.name}><span style={{ background: color.swatch }} /></Link>)}</div>}
-    <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
+  return <ProductTile item={{ title:product.title,sku:product.sku,category:product.category,summary:cleanSummary(product.summary,product.sku),price:product.price,image:product.image,href:'/san-pham/'+product.slug,colors:productColorOptions(product) }}/>
 }
 const lensmateImage = '/media/lensmate-do-cutout.webp'
 const nanoTitle = 'Củ sạc Salaman Nano E3C 20W'
@@ -153,7 +153,7 @@ export async function Home({ preview }: { preview?: Version }) {
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   const filters = ['Bộ sạc', 'Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
   const catalogCards = products.map(({ id, title, slug, sku, category, image, price, summary, compatibility }) => ({
-    id, title, sku, category, price, summary, colors: productColorOptions({ id, sku, compatibility }), href: '/san-pham/' + slug,
+    id, title, sku, category, price, summary: cleanSummary(summary,sku), colors: productColorOptions({ id, sku, compatibility }), href: '/san-pham/' + slug,
     image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
     art: id === 'slm-pd30-06' ? 'white30' as const : id === 'slm-hf-cfp02' ? 'fan-original' as const : undefined,
   }))
@@ -237,13 +237,21 @@ export async function Catalog({ query }: { query: Query }) {
   const feature = param(query, 'tinh-nang') ?? ''
   const stock = param(query, 'ton') === '1'
   const sort = param(query, 'xep') ?? ''
-  const raw = normalize(q.trim())
-  const searchable = (product: Product) => normalize([product.title, product.category, product.sku, product.compatibility, product.summary, product.body, product.variant].join(' '))
+  const shade = param(query,'mau') ?? ''
+  const power = param(query,'cong-suat') ?? ''
+  const capacity = param(query,'dung-luong') ?? ''
+  const indexed = new Map(products.map(product=>[product.id,searchText(product,productColorOptions(product))]))
+  const searchable = (product:Product)=>indexed.get(product.id)||''
+  const allColors = [...new Map(products.flatMap(product=>productColorOptions(product)).map(color=>[color.key,color])).values()]
+  const powerOptions = ['10W','18W','20W','22,5W','27W','30W','35W','55W','60W','65W','100W'].filter(v=>products.some(p=>hasUnit(searchable(p),v)))
+  const capacityOptions = ['10000mAh','20000mAh','30000mAh'].filter(v=>products.some(p=>hasUnit(searchable(p),v)))
+  function hasUnit(text:string,value:string){return text.includes(normalizedSearch(value).toLowerCase()) && new RegExp('(^|[^0-9])'+normalizedSearch(value).replace(/[.,]/g,'[.,]')+'(?![a-z0-9])','i').test(text)}
   const categories = [...new Set(products.map(product => product.category))].sort((a, b) => a.localeCompare(b, 'vi'))
   const shown = products.filter(product =>
-    (!cat || product.category === cat) && (!device || searchable(product).includes(normalize(device))) && (!feature || searchable(product).includes(normalize(feature.trim()))) &&
+    (!cat || product.category === cat) && matchesSearch(searchable(product),device) && matchesSearch(searchable(product),feature) && (!shade||productColorOptions(product).some(color=>color.key===shade)) && (!power||(powerOptions.includes(power)&&hasUnit(searchable(product),power))) && (!capacity||(capacityOptions.includes(capacity)&&hasUnit(searchable(product),capacity))) &&
     (!stock || product.stock > 0) && (!max || (product.price !== null && product.price <= Number(max))) &&
-    (!raw || raw.split(/\s+/).every(word => searchable(product).includes(word))))
+    matchesSearch(searchable(product),q))
+  if(q&&!sort) shown.sort((a,b)=>searchRank({title:b.title,sku:b.sku,category:b.category,text:searchable(b)},q)-searchRank({title:a.title,sku:a.sku,category:a.category,text:searchable(a)},q))
   if (hasPrices && sort === 'asc') shown.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))
   if (hasPrices && sort === 'desc') shown.sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
   return <div className="wrap inner"><Crumbs title="Phụ kiện" /><div className="page-heading"><h1>{cat || 'Tất cả phụ kiện'}</h1><p>{shown.length} sản phẩm{q ? ' cho “' + q + '”' : ''}</p></div>
@@ -253,12 +261,15 @@ export async function Catalog({ query }: { query: Query }) {
         <label>Tìm phụ kiện<input name="q" type="search" defaultValue={q} placeholder="Tên, SKU, dòng máy" /></label>
         <label>Loại phụ kiện<select name="loai" defaultValue={cat}><option value="">Tất cả</option>{categories.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Dòng máy<input name="may" placeholder="Ví dụ iPhone" defaultValue={device} /></label>
-        <label>Đặc tính<input name="tinh-nang" placeholder="Ví dụ: 65W, USB-C, 10000mAh" defaultValue={feature} /></label>
+        <label>Đặc tính<input name="tinh-nang" placeholder="Ví dụ: USB-C, GaN" defaultValue={feature} /></label>
+        <label>Màu sắc<select name="mau" defaultValue={shade}><option value="">Tất cả màu</option>{allColors.map(color=><option key={color.key} value={color.key}>{color.name}</option>)}</select></label>
+        <label>Công suất<select name="cong-suat" defaultValue={power}><option value="">Tất cả công suất</option>{powerOptions.map(value=><option key={value}>{value}</option>)}</select></label>
+        <label>Dung lượng<select name="dung-luong" defaultValue={capacity}><option value="">Tất cả dung lượng</option>{capacityOptions.map(value=><option key={value} value={value}>{Number.parseInt(value).toLocaleString('vi-VN')} mAh</option>)}</select></label>
         {hasPrices ? <><label>Giá tối đa<select name="gia" defaultValue={max}><option value="">Tất cả</option><option value="200000">200.000 ₫</option><option value="400000">400.000 ₫</option><option value="600000">600.000 ₫</option></select></label><label>Sắp xếp<select name="xep" defaultValue={sort}><option value="">Mặc định</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option></select></label></> : <p className="filter-note">Giá đang được cung cấp theo yêu cầu. <Link className="text-link" href="/ban-si">Nhận báo giá</Link></p>}
         <label className="check"><input type="checkbox" name="ton" value="1" defaultChecked={stock} /> Chỉ hiện còn hàng</label>
         <button className="button primary">Áp dụng</button><Link href="/san-pham">Xóa bộ lọc</Link>
       </form></FilterDisclosure>
-      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(({ title, sku, slug, category, price, summary, compatibility }) => ({ title, sku, slug, category, price, summary, compatibility }))} /><div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div></> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
+      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(product=>({title:product.title,sku:product.sku,slug:product.slug,category:product.category,price:product.price,summary:cleanSummary(product.summary,product.sku),compatibility:product.compatibility,image:product.image,colors:productColorOptions(product),specs:compareSpecs(product.body)}))} /><div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div></> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
     </div></div>
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
@@ -267,7 +278,11 @@ export async function ProductDetail({ product, query }: { product: Product; quer
   const selected = colors.find(color => color.key === param(query, 'mau'))
   const selectedColor = selected?.name.toLowerCase() || ''
   const selectedPhoto = colorPhoto(product, selected?.key)
-  const image = selectedPhoto || product.image
+  const originalPhoto = product.image
+  const image = selectedPhoto || originalPhoto
+  const photos = [...new Map([{src:image||'',label:selectedPhoto&&selected?'Màu '+selected.name:'Ảnh catalogue'},{src:originalPhoto||'',label:'Ảnh catalogue'}].filter(photo=>photo.src).map(photo=>[photo.src,photo])).values()]
+  const specs=specRows(product.body)
+  const compatibilityText = product.compatibility.replace(/(?:^|[\n;])\s*Màu(?: sắc)?\s*:[^\n;]*/gi,'').trim()
   const title = selectedColor ? product.title + ' màu ' + selectedColor : product.title
   const colorQuery = selected ? '&mau=' + encodeURIComponent(selected.key) : ''
   const inquiryHref = '/lien-he?san-pham=' + encodeURIComponent(product.slug) + colorQuery
@@ -283,19 +298,19 @@ export async function ProductDetail({ product, query }: { product: Product; quer
     ...(!demo() && product.price !== null && { offers: { '@type': 'Offer', url: currentUrl, price: product.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (product.stock ? 'InStock' : 'OutOfStock') } }),
   }
   return <div className="wrap inner"><Crumbs title={product.title} listing /><div className="detail-grid">
-    <div className="detail-photo">{image ? <img src={image} alt={title} width="760" height="650" /> : <span className="missing-image">Đang cập nhật ảnh</span>}</div>
-    <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p>{product.summary}</p>
+    <ProductGallery key={product.id+selectedColor} photos={photos} title={title}/>
+    <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p className="detail-summary">{cleanSummary(product.summary,product.sku)}</p>{compareSpecs(product.body).length>0&&<div className="detail-key-specs">{compareSpecs(product.body).slice(0,3).map(spec=><div key={spec.label}><small>{spec.label}</small><b>{spec.value}</b></div>)}</div>
       {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
         <Link className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
       {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(color => <Link className="button secondary" key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} aria-current={selected?.key === color.key ? 'page' : undefined}><span className="swatch" style={{ background: color.swatch }} aria-hidden="true" />{color.name}</Link>)}</nav>{selected && !selectedPhoto && <p className="color-photo-note">Ảnh catalogue minh họa mẫu sản phẩm; liên hệ xác nhận ảnh và tồn kho màu đã chọn.</p>}</div>}
       <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
       {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
-      <div className="compatibility"><b>Tương thích và phân loại</b><p>{selectedColor ? 'Màu ' + selectedColor + '. ' : ''}{product.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
+      <div className="compatibility"><b>Tương thích và phân loại</b>{colors.length>0&&<p>Màu catalogue: {colors.map(color=>color.name).join(', ')}{selected?' · Đã chọn: '+selected.name:''}</p>}<p>{compatibilityText||'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
       <div className="detail-actions">{product.price === null || selected ? <Link className="button primary" href={inquiryHref}>{product.price === null ? 'Hỏi giá sản phẩm' : 'Xác nhận màu đã chọn'}</Link> : <AddToCart product={product} preview={isDraft()} />}<Link className="button secondary" href={wholesaleHref}>Báo giá sỉ</Link></div>
-      <div className="detail-assurance"><b>Hỗ trợ chọn đúng mẫu</b><p>Liên hệ để xác nhận tồn kho, tương thích và chính sách bảo hành theo sản phẩm.</p></div>
+      <div className="detail-assurance"><b>Hỗ trợ trực tiếp tại Phụ Kiện 665</b><div className="assurance-links"><Link href={inquiryHref}>Tư vấn tương thích</Link><Link href={inquiryHref}>Hỏi chính sách bảo hành</Link><Link href="/tra-cuu">Tra cứu đơn hàng</Link></div><p>Giá, tồn kho, vận chuyển và bảo hành cần được xác nhận theo từng mẫu.</p></div>
     </div>
   </div>
-  {product.body && <article className="panel description"><h2>Thông tin sản phẩm</h2><div className="spec-list">{product.body.split(/\r?\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div></article>}
+  {specs.length>0&&<article className="panel description"><h2>Thông tin sản phẩm</h2><dl className="spec-table">{specs.map((row,index)=><div key={index}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></article>}
   {related.length > 0 && <section className="related-products"><div className="section-head"><h2>Sản phẩm cùng nhóm</h2><Link className="text-link" href={categoryLink(product.category)}>Xem thêm →</Link></div><div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div></section>}
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema(jsonLd) }} />
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Trang chủ', item: siteOrigin() }, { '@type': 'ListItem', position: 2, name: 'Phụ kiện', item: siteOrigin() + '/san-pham' }, { '@type': 'ListItem', position: 3, name: product.title, item: currentUrl }] }) }} />
@@ -326,9 +341,12 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
     const color = selectedColor ? ' màu ' + selectedColor.name.toLowerCase() : ''
     const inquiry = item ? 'Tôi muốn hỏi giá ' + item.title + color + ' (' + item.sku + ').' : requested === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : param(query, 'noi-dung') ?? ''
     const contact = (await data.publicItems('banner')).find(item => item.slug === contactBarSlug)
-    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(({ sku, title, slug }) => ({ sku, title, slug })) : []} initialSku={item?.sku} initialColor={color} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button secondary" href={"https://zalo.me/" + phone.replace(/\D/g, "")}>Zalo</a></div>)}</aside></div>
+    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(product=>({sku:product.sku,title:product.title,slug:product.slug,image:product.image,colors:productColorOptions(product)})) : []} initialSku={item?.sku} initialColor={selectedColor?.key} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button secondary" href={"https://zalo.me/" + phone.replace(/\D/g, "")}>Zalo</a></div>)}</aside></div>
   }
-  else if (section === 'linh-kien') content = <><div className="panel"><h2>Tìm linh kiện theo đời máy</h2><p>Chọn nhóm linh kiện cần tư vấn. Danh mục và tồn kho sẽ được cửa hàng xác nhận.</p></div><div className="parts-grid">{["Pin điện thoại","Màn hình","Kính ép","Cảm ứng","Cụm chân sạc","Loa điện thoại"].map(name => <Link className="panel" key={name} href={"/lien-he?noi-dung=" + encodeURIComponent("Tôi cần tư vấn " + name + " cho dòng máy: ")}><h2>{name}</h2><span className="text-link">Hỏi về linh kiện →</span></Link>)}</div></>
+  else if (section === 'linh-kien') {
+    const groups=['Pin điện thoại','Màn hình','Kính ép','Cảm ứng','Cụm chân sạc','Loa điện thoại']
+    content=<><div className="content-intro"><h2>Tìm linh kiện theo đời máy</h2><p>Chọn nhóm linh kiện và nhập đúng đời máy. Nhân viên sẽ xác nhận loại linh kiện phù hợp, giá và tồn kho.</p></div><PartFinder categories={groups}/><div className="parts-grid">{groups.map(name=><Link className="panel" key={name} href={'/lien-he?noi-dung='+encodeURIComponent('Tôi cần tư vấn '+name+' cho dòng máy: ')}><h2>{name}</h2><span className="text-link">Hỏi về linh kiện →</span></Link>)}</div></>
+  }
   else if (section === 'tra-cuu') {
     const order = token ? await data.tracking(token) : undefined
     if (token && !order) notFound()
@@ -338,7 +356,15 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
     } else content = <div className="panel"><h2>Dùng liên kết tra cứu riêng</h2><p>Liên kết xuất hiện trên trang xác nhận sau khi bạn đặt hàng.</p><Link className="text-link" href="/lien-he">Liên hệ nếu cần trợ giúp</Link></div>
   } else {
     const items = (await data.publicItems(section === 'bai-viet' ? 'article' : 'banner')).filter(item => section === 'bai-viet' || isOfferBanner(item.slug))
-    content = items.length ? <div className="article-grid">{items.map(item => <article className="panel" key={item.id}>{item.image && <img src={item.image} alt="" width="320" height="200" loading="lazy" />}<h2><Link href={'/' + section + '/' + item.slug}>{item.title}</Link></h2><p>{item.summary}</p></article>)}</div> : <div className="empty"><h2>{section === 'bai-viet' ? 'Bài viết đang được cập nhật' : 'Chưa có ưu đãi đang công khai'}</h2><div className="actions"><Link className="button primary" href="/san-pham">Xem phụ kiện</Link><Link className="button secondary" href={section === "bai-viet" ? "/lien-he" : "/ban-si"}>{section === "bai-viet" ? "Hỏi đáp sản phẩm" : "Hỏi ưu đãi hiện hành"}</Link></div></div>
+    const guides = [
+      {title:'Chọn củ sạc theo thiết bị',image:categoryImages['Củ sạc'],text:'Kiểm tra công suất thiết bị hỗ trợ, số cổng và chuẩn sạc trước khi chọn. Công suất trên củ sạc là công suất tối đa, không phải thiết bị nào cũng nhận được mức đó.',category:'Củ sạc'},
+      {title:'Chọn sạc dự phòng theo nhu cầu',image:categoryImages['Sạc dự phòng'],text:'Đối chiếu dung lượng cell, dung lượng định mức, công suất sạc và cổng kết nối. Cân nhắc kích thước, dây tích hợp và sạc không dây nếu cần.',category:'Sạc dự phòng'},
+      {title:'Phân biệt cáp USB-C và Lightning',image:categoryImages['Cáp sạc'],text:'Xác định đầu cắm của điện thoại và củ sạc, sau đó chọn cáp hỗ trợ công suất phù hợp. Kiểm tra cả hai đầu cáp trước khi đặt.',category:'Cáp sạc'},
+    ]
+    content=<>{items.length>0&&<div className="article-grid">{items.map(item=><article className="panel content-card" key={item.id}>{item.image&&<img src={item.image} alt={item.imageAlt||item.title} width="320" height="200" loading="lazy"/>}<h2><Link href={'/'+section+'/'+item.slug}>{item.title}</Link></h2><p>{item.summary}</p><Link className="text-link" href={'/'+section+'/'+item.slug}>Xem chi tiết →</Link></article>)}</div>}
+      {section==='bai-viet'?<section className="content-guides"><div className="content-intro"><h2>Hướng dẫn chọn phụ kiện</h2><p>Kiến thức cơ bản giúp khách hàng chọn đúng mẫu. Các bài viết từ cửa hàng sẽ hiện ở trên sau khi được duyệt.</p></div><div className="guide-grid">{guides.map(guide=><article className="panel guide-card" key={guide.title}><img src={guide.image} alt="" loading="lazy" width="160" height="150"/><h3>{guide.title}</h3><p>{guide.text}</p><Link className="text-link" href={categoryLink(guide.category)}>Xem sản phẩm →</Link></article>)}</div></section>:!items.length&&<div className="panel offer-empty"><h2>Chưa có ưu đãi đang công khai</h2><p>Chủ cửa hàng có thể gửi danh sách mã hàng và số lượng để nhận báo giá hiện hành. Không mặc định áp dụng mức giảm giá chưa được công bố.</p><div className="actions"><Link className="button primary" href="/ban-si">Hỏi ưu đãi hiện hành</Link><Link className="button secondary" href="/san-pham">Xem phụ kiện</Link></div></div>}
+      <div className="panel content-support"><b>Cần hỗ trợ chọn sản phẩm?</b><Link className="button secondary" href="/lien-he">Liên hệ Phụ Kiện 665 →</Link></div></>
+
   }
   return <div className="wrap inner"><Crumbs title={title} /><div className="page-heading"><h1>{heading}</h1></div>{content}</div>
 }
