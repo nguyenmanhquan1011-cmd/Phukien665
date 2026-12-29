@@ -5,7 +5,7 @@ import type { CategoryArtKind } from './category-art'
 import { HomeProducts } from './home-products'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
-import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation } from './shop-client'
+import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare } from './shop-client'
 import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
 import { contactBarSlug, isOfferBanner, money, normalize, orderLabel } from '../lib/model'
 import type { Version } from '../lib/model'
@@ -13,6 +13,7 @@ import type { Product } from '../lib/store'
 import { sectionNames } from '../lib/public-site'
 
 const mobileHeroMedia = '(max-width: 860px)'
+const isDraft = () => isReadOnlyPreview() || process.env.VERCEL_ENV === 'preview'
 
 export type Query = Record<string, string | string[] | undefined>
 export const param = (query: Query, name: string) => typeof query[name] === 'string' ? query[name] : undefined
@@ -53,7 +54,7 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     { label: 'Trang chủ', href: '/' }, { label: 'Tất cả phụ kiện', href: '/san-pham' },
     { label: 'Danh mục', href: section ? '/#danh-muc' : '#danh-muc' }, { label: 'Ưu đãi', href: '/khuyen-mai' },
     { label: 'Linh kiện', href: '/linh-kien' }, { label: 'Bán sỉ', href: '/ban-si' },
-    { label: 'Liên hệ', href: '/lien-he' }, ...approvedMenu,
+    { label: 'Liên hệ', href: '/lien-he' }, { label: 'Bài viết', href: '/bai-viet' }, ...approvedMenu.filter(item => !['/','/san-pham','/#danh-muc','/khuyen-mai','/linh-kien','/ban-si','/lien-he','/bai-viet'].includes(item.href)),
   ]
   return <>
     <LegacyNavigation />
@@ -63,14 +64,15 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
           : <span>Phụ kiện điện thoại · Bán lẻ & bán sỉ</span>}
         <div className="topline-links"><Link href="/lien-he">Hỗ trợ</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div>
       </div></div>
-      <div className="head-main wrap"><Brand /><Search compact /><div className="header-actions">{isReadOnlyPreview() ? <a className="cart-nav" href="https://phukien665.vercel.app">Cửa hàng hiện tại ↗</a> : <CartNav />}</div></div>
+      <div className="head-main wrap"><Brand /><Search compact /><div className="header-actions"><CartNav /></div></div>
       <div className="nav-border"><nav className="navigation wrap" aria-label="Điều hướng cửa hàng">
         {navigation.map(item => <Link key={item.href + item.label} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label}</Link>)}
       </nav></div>
     </header>
-    {isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
+    {isDraft() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
     {demo() && !isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản thử nghiệm · Giá, tồn kho, phí giao và đơn hàng là dữ liệu thử</div></div>}
     <main id="main">{children}</main>
+    <nav className="mobile-dock" aria-label="Điều hướng nhanh">{[{ href: "/", label: "Trang chủ", icon: "home" }, { href: "/san-pham", label: "Danh mục", icon: "grid" }, { href: "/gio-hang", label: "Giỏ hàng", icon: "cart" }, { href: "/ban-si", label: "Bán sỉ", icon: "box" }, { href: "/lien-he", label: "Hỗ trợ", icon: "message" }].map(item => <Link key={item.href} href={item.href} aria-current={item.href === "/" + section ? "page" : undefined}><span className={"dock-icon dock-" + item.icon} aria-hidden="true" /><span>{item.label}</span></Link>)}</nav>
     {!section ? <footer className="storefront-footer">
       <div className="wrap footer-grid">
         <div><Brand />{contact?.summary && <p>{contact.summary}</p>}</div>
@@ -87,9 +89,9 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
       </div>
     </footer> : <footer className="shop-footer"><div className="wrap footer-grid">
       <div><Brand /><p>Phụ kiện công nghệ và linh kiện điện thoại.</p></div>
-      <div><b>Mua sắm</b><Link href="/san-pham">Danh mục phụ kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link></div>
+      <div><b>Mua sắm</b><Link href="/san-pham">Danh mục phụ kiện</Link><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link></div>
       <div><b>Hỗ trợ</b><Link href="/lien-he">Liên hệ tư vấn</Link><Link href="/ban-si">Yêu cầu báo giá sỉ</Link><Link href="/tra-cuu">Tra cứu đơn hàng</Link></div>
-      <div><b>Phụ Kiện 665</b>{!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}</div>
+      <div><b>Liên hệ cửa hàng</b>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <a key={phone} href={"tel:" + phone.replace(/\D/g, "")}>{phone}</a>)}{!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}</div>
     </div></footer>}
   </>
 }
@@ -99,7 +101,7 @@ export function Crumbs({ title, listing }: { title: string; listing?: boolean })
 function ProductCard({ product }: { product: Product }) {
   return <article className="product-card"><Link className="product-media" href={'/san-pham/' + product.slug} tabIndex={-1} aria-hidden="true">
     {product.image ? <img src={product.image} alt="" width="320" height="260" loading="lazy" /> : <span className="missing-image">Đang cập nhật ảnh</span>}
-  </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3><small>{product.sku}</small>
+  </Link><div className="product-text"><span className="eyebrow muted">{product.category}</span><h3><Link href={'/san-pham/' + product.slug}>{product.title}</Link></h3>{product.summary && <p className="card-summary">{product.summary}</p>}<small>{product.sku}</small>
     <div className="card-end"><strong>{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong><Link aria-label={'Xem ' + product.title} tabIndex={-1} href={'/san-pham/' + product.slug}>↗</Link></div></div></article>
 }
 const lensmateImage = '/media/lensmate-do-cutout.webp'
@@ -148,8 +150,8 @@ export async function Home({ preview }: { preview?: Version }) {
   const categoryShortcuts = ['Củ sạc', 'Sạc dự phòng'].filter(category => categories.includes(category))
   const promo = preview?.slug === 'uu-dai-trang-chu' ? preview : approved.find(item => item.slug === 'uu-dai-trang-chu')
   const filters = ['Bộ sạc', 'Củ sạc', 'Cáp sạc', 'Tai nghe', 'Sạc dự phòng', 'Quạt cầm tay'].filter(name => productGroups.has(name))
-  const catalogCards = products.map(({ id, title, slug, sku, category, image, price }) => ({
-    id, title, sku, category, price, href: '/san-pham/' + slug,
+  const catalogCards = products.map(({ id, title, slug, sku, category, image, price, summary }) => ({
+    id, title, sku, category, price, summary, href: '/san-pham/' + slug,
     image: showcases[id] ? '/media/category-cutouts/' + showcases[id] + '.webp' : image,
     art: id === 'slm-pd30-06' ? 'white30' as const : id === 'slm-hf-cfp02' ? 'fan-original' as const : undefined,
   }))
@@ -173,7 +175,7 @@ export async function Home({ preview }: { preview?: Version }) {
           <h1>{hero ? hero.title : showSampleArt ? <>Phụ kiện chuẩn.<br /><em>Chọn đúng gu.</em></> : <>Phụ kiện cho<br /><em>thiết bị của bạn.</em></>}</h1>
           {!mobileImage && <p>{hero?.summary || 'Tìm củ sạc, cáp, tai nghe và pin dự phòng theo dòng máy hoặc mã sản phẩm.'}</p>}
           <div className="actions"><Link className="button primary hero-button" href="/san-pham">Khám phá phụ kiện <span aria-hidden="true">→</span></Link>
-            {!mobileImage && <Link className="hero-secondary" href="/lien-he">Tư vấn chọn mẫu <span aria-hidden="true">↗</span></Link>}</div>
+            <Link className="hero-secondary" href="/ban-si">Nhận báo giá sỉ <span aria-hidden="true">↗</span></Link></div>
         </div>
         {heroImage && <picture className={'hero-art' + (!hero?.image ? ' sample' : '')}>
           {mobileImage && <source media={mobileHeroMedia} srcSet={mobileImage} />}
@@ -191,9 +193,10 @@ export async function Home({ preview }: { preview?: Version }) {
       <Link href="/lien-he"><span aria-hidden="true">◇</span><b>Tư vấn tương thích</b><small>Hỗ trợ chọn theo dòng máy</small></Link>
       <Link href="/ban-si"><span aria-hidden="true">▦</span><b>Báo giá bán sỉ</b><small>Gửi yêu cầu theo số lượng</small></Link>
     </div></section>
-    {orbitItems.length > 0 && <section className="wrap home-categories" id="danh-muc" aria-labelledby="category-heading">
+    {categories.length > 0 && <section className="wrap quick-categories" id="danh-muc" aria-labelledby="quick-category-heading"><div className="section-head"><h2 id="quick-category-heading">Mua theo danh mục</h2><Link className="text-link" href="/san-pham">Xem tất cả →</Link></div><div className="quick-category-grid">{categories.map(name => <Link key={name} href={categoryLink(name)}>{categoryImages[name] ? <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" /> : <span className="quick-category-fallback" aria-hidden="true">＋</span>}<strong>{name}</strong><small>{productGroups.get(name)?.length} sản phẩm</small></Link>)}</div><div className="mobile-secondary-links"><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div></section>}
+    {orbitItems.length > 0 && <section className="wrap home-categories" aria-labelledby="category-heading">
       <span className="category-brand-watermark" aria-hidden="true">Phụ Kiện 665</span>
-      <div className="category-heading"><h2 id="category-heading">Mua theo danh mục</h2>
+      <div className="category-heading"><h2 id="category-heading">Khám phá bộ sưu tập</h2>
         <div className="category-heading-actions">
           {categoryShortcuts.map(category => <Link key={category} className="category-all category-shortcut" href={categoryLink(category)}>{category}</Link>)}
           <Link className="category-all" href="/san-pham">Tất cả phụ kiện <span aria-hidden="true">↗</span></Link>
@@ -227,39 +230,49 @@ export async function Catalog({ query }: { query: Query }) {
   const q = param(query, 'q') ?? ''
   const cat = param(query, 'loai') ?? ''
   const device = param(query, 'may') ?? ''
-  const max = param(query, 'gia') ?? ''
+  const hasPrices = products.some(product => product.price !== null)
+  const max = hasPrices ? param(query, 'gia') ?? '' : ''
+  const feature = param(query, 'tinh-nang') ?? ''
   const stock = param(query, 'ton') === '1'
   const sort = param(query, 'xep') ?? ''
   const raw = normalize(q.trim())
+  const searchable = (product: Product) => normalize([product.title, product.category, product.sku, product.compatibility, product.summary, product.body, product.variant].join(' '))
   const categories = [...new Set(products.map(product => product.category))].sort((a, b) => a.localeCompare(b, 'vi'))
   const shown = products.filter(product =>
-    (!cat || product.category === cat) && (!device || normalize([product.title, product.compatibility, product.summary, product.body].join(' ')).includes(normalize(device))) &&
+    (!cat || product.category === cat) && (!device || searchable(product).includes(normalize(device))) && (!feature || searchable(product).includes(normalize(feature.trim()))) &&
     (!stock || product.stock > 0) && (!max || (product.price !== null && product.price <= Number(max))) &&
-    (!raw || raw.split(/\s+/).every(word => normalize([product.title, product.sku, product.compatibility, product.summary, product.body].join(' ')).includes(word))))
-  if (sort === 'asc') shown.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))
-  if (sort === 'desc') shown.sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
+    (!raw || raw.split(/\s+/).every(word => searchable(product).includes(word))))
+  if (hasPrices && sort === 'asc') shown.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))
+  if (hasPrices && sort === 'desc') shown.sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
   return <div className="wrap inner"><Crumbs title="Phụ kiện" /><div className="page-heading"><h1>{cat || 'Tất cả phụ kiện'}</h1><p>{shown.length} sản phẩm{q ? ' cho “' + q + '”' : ''}</p></div>
     <div className="catalog-layout">
-      <form className="filter panel" action="/san-pham">
+      <FilterDisclosure><form className="filter panel" action="/san-pham">
         <h2>Bộ lọc</h2>
         <label>Tìm phụ kiện<input name="q" type="search" defaultValue={q} placeholder="Tên, SKU, dòng máy" /></label>
         <label>Loại phụ kiện<select name="loai" defaultValue={cat}><option value="">Tất cả</option>{categories.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Dòng máy<input name="may" placeholder="Ví dụ iPhone" defaultValue={device} /></label>
-        <label>Giá tối đa<select name="gia" defaultValue={max}><option value="">Tất cả</option><option value="200000">200.000 ₫</option><option value="400000">400.000 ₫</option><option value="600000">600.000 ₫</option></select></label>
-        <label>Sắp xếp<select name="xep" defaultValue={sort}><option value="">Mặc định</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option></select></label>
+        <label>Đặc tính<input name="tinh-nang" placeholder="Ví dụ: 65W, USB-C, 10000mAh" defaultValue={feature} /></label>
+        {hasPrices ? <><label>Giá tối đa<select name="gia" defaultValue={max}><option value="">Tất cả</option><option value="200000">200.000 ₫</option><option value="400000">400.000 ₫</option><option value="600000">600.000 ₫</option></select></label><label>Sắp xếp<select name="xep" defaultValue={sort}><option value="">Mặc định</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option></select></label></> : <p className="filter-note">Giá đang được cung cấp theo yêu cầu. <Link className="text-link" href="/ban-si">Nhận báo giá</Link></p>}
         <label className="check"><input type="checkbox" name="ton" value="1" defaultChecked={stock} /> Chỉ hiện còn hàng</label>
         <button className="button primary">Áp dụng</button><Link href="/san-pham">Xóa bộ lọc</Link>
-      </form>
-      {shown.length ? <div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử mã SKU hoặc bỏ bớt điều kiện lọc.</p><Link className="button secondary" href="/san-pham">Xem tất cả</Link></div>}
+      </form></FilterDisclosure>
+      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(({ title, sku, slug, category, price, summary, compatibility }) => ({ title, sku, slug, category, price, summary, compatibility }))} /><div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div></> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
     </div></div>
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
 export async function ProductDetail({ product, query }: { product: Product; query: Query }) {
-  const redLensmate = product.id === 'slm-pb10-02' && param(query, 'mau') === 'do'
-  const image = redLensmate ? lensmateImage : product.image
-  const title = redLensmate ? product.title + ' màu đỏ' : product.title
+  const lensmate = product.id === 'slm-pb10-02'
+  const redLensmate = lensmate && param(query, 'mau') === 'do'
+  const purpleLensmate = lensmate && param(query, 'mau') === 'tim'
+  const selectedColor = redLensmate ? 'đỏ' : purpleLensmate ? 'tím' : ''
+  const image = redLensmate ? lensmateImage : purpleLensmate ? '/media/category-cutouts/lensmate-purple.webp' : product.image
+  const title = selectedColor ? product.title + ' màu ' + selectedColor : product.title
+  const inquiryHref = '/lien-he?san-pham=' + encodeURIComponent(product.slug) + (selectedColor ? '&mau=' + (redLensmate ? 'do' : 'tim') : '')
+  const wholesaleHref = '/ban-si?san-pham=' + encodeURIComponent(product.slug) + (selectedColor ? '&mau=' + (redLensmate ? 'do' : 'tim') : '')
   const currentUrl = siteOrigin() + '/san-pham/' + product.slug
-  const variants = product.family ? (await (await store()).products()).filter(item => item.family === product.family) : []
+  const allProducts = await (await store()).products()
+  const variants = product.family ? allProducts.filter(item => item.family === product.family) : []
+  const related = allProducts.filter(item => item.id !== product.id && item.category === product.category).slice(0, 4)
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: product.title, sku: product.sku,
     ...(product.summary && { description: product.summary }),
@@ -271,14 +284,16 @@ export async function ProductDetail({ product, query }: { product: Product; quer
     <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p>{product.summary}</p>
       {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
         <Link className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
+      {lensmate && <div className="compatibility color-select"><b>Chọn màu</b><nav className="variant-list" aria-label="Màu sắc"><Link href={'/san-pham/' + product.slug} className="button secondary" aria-current={!selectedColor ? "page" : undefined}>Ảnh catalogue</Link><Link className="button secondary" href={'/san-pham/' + product.slug + '?mau=do'} aria-current={redLensmate ? "page" : undefined}><i className="swatch red" />Đỏ</Link><Link className="button secondary" href={'/san-pham/' + product.slug + '?mau=tim'} aria-current={purpleLensmate ? "page" : undefined}><i className="swatch purple" />Tím</Link></nav></div>}
       <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
       {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
-      <div className="compatibility"><b>Tương thích và phân loại</b><p>{redLensmate ? 'Màu đỏ' : product.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href="/lien-he">Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
-      <AddToCart product={product} />
-      <Link className="text-link" href="/ban-si">Yêu cầu báo giá sỉ</Link>
+      <div className="compatibility"><b>Tương thích và phân loại</b><p>{selectedColor ? 'Màu ' + selectedColor + '. ' : ''}{product.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
+      <div className="detail-actions">{product.price === null ? <Link className="button primary" href={inquiryHref}>Hỏi giá sản phẩm</Link> : <AddToCart product={product} preview={isDraft()} />}<Link className="button secondary" href={wholesaleHref}>Báo giá sỉ</Link></div>
+      <div className="detail-assurance"><b>Hỗ trợ chọn đúng mẫu</b><p>Liên hệ để xác nhận tồn kho, tương thích và chính sách bảo hành theo sản phẩm.</p></div>
     </div>
   </div>
-  {product.body && <article className="panel description"><h2>Thông tin sản phẩm</h2><p>{product.body}</p></article>}
+  {product.body && <article className="panel description"><h2>Thông tin sản phẩm</h2><div className="spec-list">{product.body.split(/\r?\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div></article>}
+  {related.length > 0 && <section className="related-products"><div className="section-head"><h2>Sản phẩm cùng nhóm</h2><Link className="text-link" href={categoryLink(product.category)}>Xem thêm →</Link></div><div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div></section>}
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema(jsonLd) }} />
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Trang chủ', item: siteOrigin() }, { '@type': 'ListItem', position: 2, name: 'Phụ kiện', item: siteOrigin() + '/san-pham' }, { '@type': 'ListItem', position: 3, name: product.title, item: currentUrl }] }) }} />
   </div>
@@ -297,17 +312,19 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
   const data = await store()
   let content: React.ReactNode
   let heading = title
-  if (isReadOnlyPreview() && ['gio-hang','thanh-toan','tra-cuu','ban-si','lien-he'].includes(section)) {
+  if (isDraft() && ['thanh-toan','tra-cuu'].includes(section)) {
     content = <div className="panel"><p>Liên hệ và giao dịch tại cửa hàng đang hoạt động.</p><a className="button primary" href="https://phukien665.vercel.app">Mở cửa hàng ↗</a></div>
-  } else if (section === 'gio-hang' || section === 'thanh-toan') content = <Cart areas={await data.areas()} checkout={section === 'thanh-toan'} />
+  } else if (section === 'gio-hang' || section === 'thanh-toan') content = <Cart areas={await data.areas()} checkout={section === 'thanh-toan'} preview={isDraft()} />
   else if (section === 'lien-he' || section === 'ban-si') {
-    const requested = section === 'lien-he' ? param(query, 'san-pham') : undefined
-    const item = requested && (await data.products()).find(product => product.slug === requested)
-    const inquiry = item ? 'Tôi muốn hỏi giá ' + item.title + ' (' + item.sku + ').'
-      : requested === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : ''
-    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} /><aside className="panel"><h2>{section === 'ban-si' ? 'Đặt theo số lượng' : 'Tra đúng phụ kiện'}</h2><p>{section === 'ban-si' ? 'Gửi danh sách mã hàng và số lượng. Nhân viên có thể tiếp nhận và phản hồi theo yêu cầu.' : 'Thêm mã phụ kiện hoặc dòng máy để cửa hàng xác định sản phẩm bạn đang tìm.'}</p></aside></div>
+    const requested = param(query, 'san-pham')
+    const allProducts = await data.products()
+    const item = requested ? allProducts.find(product => product.slug === requested) : undefined
+    const color = item?.id === 'slm-pb10-02' ? (param(query, 'mau') === 'do' ? ' màu đỏ' : param(query, 'mau') === 'tim' ? ' màu tím' : '') : ''
+    const inquiry = item ? 'Tôi muốn hỏi giá ' + item.title + color + ' (' + item.sku + ').' : requested === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : param(query, 'noi-dung') ?? ''
+    const contact = (await data.publicItems('banner')).find(item => item.slug === contactBarSlug)
+    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(({ sku, title, slug }) => ({ sku, title, slug })) : []} initialSku={item?.sku} initialColor={color} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button secondary" href={"https://zalo.me/" + phone.replace(/\D/g, "")}>Zalo</a></div>)}</aside></div>
   }
-  else if (section === 'linh-kien') content = <div className="panel"><h2>Tìm linh kiện theo đời máy</h2><p>Gửi đời máy và mã linh kiện, nếu có, để được tư vấn.</p><Link className="button primary" href="/lien-he">Hỏi về linh kiện</Link></div>
+  else if (section === 'linh-kien') content = <><div className="panel"><h2>Tìm linh kiện theo đời máy</h2><p>Chọn nhóm linh kiện cần tư vấn. Danh mục và tồn kho sẽ được cửa hàng xác nhận.</p></div><div className="parts-grid">{["Pin điện thoại","Màn hình","Kính ép","Cảm ứng","Cụm chân sạc","Loa điện thoại"].map(name => <Link className="panel" key={name} href={"/lien-he?noi-dung=" + encodeURIComponent("Tôi cần tư vấn " + name + " cho dòng máy: ")}><h2>{name}</h2><span className="text-link">Hỏi về linh kiện →</span></Link>)}</div></>
   else if (section === 'tra-cuu') {
     const order = token ? await data.tracking(token) : undefined
     if (token && !order) notFound()
@@ -317,7 +334,7 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
     } else content = <div className="panel"><h2>Dùng liên kết tra cứu riêng</h2><p>Liên kết xuất hiện trên trang xác nhận sau khi bạn đặt hàng.</p><Link className="text-link" href="/lien-he">Liên hệ nếu cần trợ giúp</Link></div>
   } else {
     const items = (await data.publicItems(section === 'bai-viet' ? 'article' : 'banner')).filter(item => section === 'bai-viet' || isOfferBanner(item.slug))
-    content = items.length ? <div className="article-grid">{items.map(item => <article className="panel" key={item.id}>{item.image && <img src={item.image} alt="" width="320" height="200" loading="lazy" />}<h2><Link href={'/' + section + '/' + item.slug}>{item.title}</Link></h2><p>{item.summary}</p></article>)}</div> : <div className="empty"><h2>{section === 'bai-viet' ? 'Bài viết đang được cập nhật' : 'Chưa có ưu đãi đang công khai'}</h2><Link className="button secondary" href="/san-pham">Xem phụ kiện</Link></div>
+    content = items.length ? <div className="article-grid">{items.map(item => <article className="panel" key={item.id}>{item.image && <img src={item.image} alt="" width="320" height="200" loading="lazy" />}<h2><Link href={'/' + section + '/' + item.slug}>{item.title}</Link></h2><p>{item.summary}</p></article>)}</div> : <div className="empty"><h2>{section === 'bai-viet' ? 'Bài viết đang được cập nhật' : 'Chưa có ưu đãi đang công khai'}</h2><div className="actions"><Link className="button primary" href="/san-pham">Xem phụ kiện</Link><Link className="button secondary" href={section === "bai-viet" ? "/lien-he" : "/ban-si"}>{section === "bai-viet" ? "Hỏi đáp sản phẩm" : "Hỏi ưu đãi hiện hành"}</Link></div></div>
   }
   return <div className="wrap inner"><Crumbs title={title} /><div className="page-heading"><h1>{heading}</h1></div>{content}</div>
 }
