@@ -879,6 +879,15 @@ body { line-height:1.45; }
   .quote-line-product img { display:none; }
 }
 
-/* Scale just the adjacent Lensmate red and original black 30W charger for more breathing room. */
-.home-categories .category-orbit-item.orbit-compact { width:clamp(62px,15%,185px); }
-@media(max-width:730px) { .home-categories .category-orbit-item.orbit-compact { width:clamp(52px,21%,108px); } }
+
+/* Uniform carousel artwork: identical long-edge sizes at every orbital position.
+   Maintain proportions and depth through the ellipse and lighting, not scaling. */
+.home-categories .category-orbit { height:clamp(230px,32vw,410px); }
+.home-categories .category-orbit-item { width:clamp(80px,15%,175px); top:72%; }
+.home-categories .category-orbit-link { width:100%; aspect-ratio:1; }
+.home-categories .category-orbit-link > .category-art,
+.home-categories .category-orbit-link > img[src$="charger-30w-black.webp"] { width:95%; height:95%; }
+@media(max-width:730px) {
+  .home-categories .category-orbit { height:clamp(155px,46vw,240px); }
+  .home-categories .category-orbit-item { width:clamp(48px,21%,110px); top:72%; }
+}

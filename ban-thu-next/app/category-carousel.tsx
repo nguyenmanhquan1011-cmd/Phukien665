@@ -18,9 +18,9 @@ function orbitStyle(index: number, phase: number, total: number) {
   const angle = (index - phase) * 2 * Math.PI / total
   const depth = (1 + Math.cos(angle)) / 2
   return {
-    '--orbit-x': Math.sin(angle) * 37.5,
-    '--orbit-y': `${(1 - depth) * -33}%`,
-    '--orbit-scale': .48 + depth * .52,
+    '--orbit-x': Math.sin(angle) * 39,
+    '--orbit-y': `${(1 - depth) * -100}%`,
+    '--orbit-scale': 1,
     '--orbit-opacity': .37 + depth * .63,
     zIndex: Math.round(depth * 100),
   }
@@ -174,7 +174,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
         swipeStart.current = null
         resumeAfterTouch(swiped)
       }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch(true) }}>
-      <ul className="category-orbit-items">{items.map((item, index) => <li className={'category-orbit-item' + (item.art === 'lensmate-red' || item.image === '/media/category-cutouts/charger-30w-black.webp' ? ' orbit-compact' : '')}
+      <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
         ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href + ':' + index}>
           <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
             aria-label={item.count === undefined ? item.name : `${item.name}, ${item.count} sản phẩm`}

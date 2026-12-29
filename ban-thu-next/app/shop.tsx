@@ -110,6 +110,9 @@ const lensmateImage = '/media/lensmate-do-cutout.webp'
 const nanoTitle = 'Củ sạc Salaman Nano E3C 20W'
 const showcases: Record<string, string> = {
   'slm-hf-cf03': 'fan',
+  // Same approved product cutouts as the homepage carousel; leave the catalogue images intact.
+  'slm-pd65g-01': 'gold',
+  'slm-ep-edgas': 'earbuds',
 }
 export async function Home({ preview }: { preview?: Version }) {
   const products = await (await store()).products()
