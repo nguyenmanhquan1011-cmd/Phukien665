@@ -193,7 +193,6 @@ export async function Home({ preview }: { preview?: Version }) {
       <Link href="/lien-he"><span aria-hidden="true">◇</span><b>Tư vấn tương thích</b><small>Hỗ trợ chọn theo dòng máy</small></Link>
       <Link href="/ban-si"><span aria-hidden="true">▦</span><b>Báo giá bán sỉ</b><small>Gửi yêu cầu theo số lượng</small></Link>
     </div></section>
-    {categories.length > 0 && <section className="wrap quick-categories" id="danh-muc" aria-labelledby="quick-category-heading"><div className="section-head"><h2 id="quick-category-heading">Mua theo danh mục</h2><Link className="text-link" href="/san-pham">Xem tất cả →</Link></div><div className="quick-category-grid">{categories.map(name => <Link key={name} href={categoryLink(name)}>{categoryImages[name] ? <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" /> : <span className="quick-category-fallback" aria-hidden="true">＋</span>}<strong>{name}</strong><small>{productGroups.get(name)?.length} sản phẩm</small></Link>)}</div><div className="mobile-secondary-links"><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div></section>}
     {orbitItems.length > 0 && <section className="wrap home-categories" aria-labelledby="category-heading">
       <span className="category-brand-watermark" aria-hidden="true">Phụ Kiện 665</span>
       <div className="category-heading"><h2 id="category-heading">Khám phá bộ sưu tập</h2>
@@ -204,6 +203,7 @@ export async function Home({ preview }: { preview?: Version }) {
       </div>
       <CategoryCarousel items={orbitItems} />
     </section>}
+    {categories.length > 0 && <section className="wrap quick-categories" id="danh-muc" aria-labelledby="quick-category-heading"><div className="section-head"><h2 id="quick-category-heading">Mua theo danh mục</h2><Link className="text-link" href="/san-pham">Xem tất cả →</Link></div><div className="quick-category-grid">{categories.map(name => <Link key={name} href={categoryLink(name)}>{categoryImages[name] ? <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" /> : <span className="quick-category-fallback" aria-hidden="true">＋</span>}<strong>{name}</strong><small>{productGroups.get(name)?.length} sản phẩm</small></Link>)}</div><div className="mobile-secondary-links"><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div></section>}
     <HomeProducts products={cards} categories={filters} />
     <div className="wrap home-promo"><Link className="storefront-offer" href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
       <div className="offer-copy">
