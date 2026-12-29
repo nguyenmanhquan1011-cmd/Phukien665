@@ -6,8 +6,9 @@ import { CategoryArt } from './category-art'
 import type { CategoryArtKind } from './category-art'
 import { money } from '../lib/model'
 import type { Product } from '../lib/store'
+import type { ColorOption } from '../lib/product-colors'
 
-type Card = Pick<Product, 'title' | 'sku' | 'category' | 'image' | 'price' | 'summary'> & { href: string; art?: CategoryArtKind }
+type Card = Pick<Product, 'title' | 'sku' | 'category' | 'image' | 'price' | 'summary'> & { href: string; art?: CategoryArtKind; colors?: ColorOption[] }
 
 export function HomeProducts({ products, categories }: { products: Card[]; categories: string[] }) {
   const [category, setCategory] = useState('')
@@ -39,6 +40,7 @@ export function HomeProducts({ products, categories }: { products: Card[]; categ
             </div>
           </div>
         </Link>
+        {item.colors?.length ? <div className="card-colors featured-colors" aria-label={'Màu sắc ' + item.title}>{item.colors.map(color => <Link key={color.key} href={item.href.split('?')[0] + '?mau=' + encodeURIComponent(color.key)} className="card-swatch" aria-label={'Chọn màu ' + color.name} title={color.name}><span style={{ background: color.swatch }} /></Link>)}</div> : null}
       </article>
     )}</div> : <p>Danh mục đang được cập nhật.</p>}
   </section>
