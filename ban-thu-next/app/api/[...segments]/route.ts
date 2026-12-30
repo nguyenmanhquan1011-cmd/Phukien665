@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { assistantReply, assistantPreview } from '../../../lib/assistant'
 import { admin, login, safeEqual, sessionCookie, sessionToken, verifyOrigin } from '../../../lib/auth'
 import { authChallenge, mcp } from '../../../lib/mcp'
 import { StoreError } from '../../../lib/store'
@@ -69,6 +70,7 @@ export async function GET(request: Request, context: Context) {
 export async function POST(request: Request, context: Context) {
   const path = (await context.params).segments.join('/')
   try {
+    if (path === 'assistant' && assistantPreview()) { const input = await body(request); return json(await assistantReply(input.messages,request,input.sample===true)) }
     if (isReadOnlyPreview()) throw new StoreError('Bản xem trước dùng để duyệt giao diện và danh mục.', 405)
     if (path === 'mcp') return await mcp(request, await body(request))
     if (path === 'seo-plugin' || path === 'seo-plugin/media') {
@@ -93,6 +95,7 @@ export async function POST(request: Request, context: Context) {
       return json({ url: await (await store()).upload(actor, kind, format(bytes), bytes) }, 201)
     }
     const input = await body(request)
+    if (path === 'assistant') return json(await assistantReply(input.messages, request))
     if (path === 'login') {
       const token = await login(input)
       return json({ signedIn: Boolean(token) }, 200, token ? { 'Set-Cookie': sessionCookie(token) } : {})

@@ -444,6 +444,19 @@ export class Store {
       await this.record(actor, 'settings', key, 'update')
     })
   }
+  // Shared production quota: atomic with existing Postgres advisory lock, no customer data stored.
+  async consumeAssistantQuota() {
+    const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10)
+    const max = Number(process.env.PK665_AI_DAILY_LIMIT || '25')
+    if (!Number.isInteger(max) || max < 1 || max > 500) throw new StoreError('Hạn mức AI chưa được cấu hình đúng.',503)
+    await this.db.transaction(async () => {
+      const row = await this.db.prepare("SELECT value FROM settings WHERE key='assistant_daily_quota'").get()
+      const state = row ? JSON.parse(String(row.value)) : { day:'', count:0 }
+      const count = state.day === day ? Number(state.count) : 0
+      if (!Number.isSafeInteger(count) || count < 0 || count >= max) throw new StoreError('Trợ lý đã hết lượt tư vấn chuyên sâu trong ngày. Anh/chị vẫn có thể hỏi danh mục, hoặc liên hệ nhân viên.',429)
+      await this.db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('assistant_daily_quota', JSON.stringify({day,count:count+1}))
+    })
+  }
   async channels(): Promise<Record<string, string>> {
     const row = await this.db.prepare("SELECT value FROM settings WHERE key='channels'").get()
     return row ? JSON.parse(String(row.value)) : {}

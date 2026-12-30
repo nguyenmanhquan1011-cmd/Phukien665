@@ -3,6 +3,8 @@ import { CategoryCarousel } from './category-carousel'
 import type { CategoryItem } from './category-carousel'
 import type { CategoryArtKind } from './category-art'
 import { HomeProducts } from './home-products'
+import { AssistantChat } from './assistant-chat'
+import { assistantEnabled, assistantPreview as isAssistantPreview } from '../lib/assistant'
 import { ProductTile } from './product-tile'
 import { cleanSummary, compareSpecs, matchesSearch, normalizedSearch, searchRank, searchText, specRows } from '../lib/product-ui'
 import { ArticleBody } from './article-body'
@@ -55,6 +57,16 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
       return url.origin === siteOrigin() && item.body.startsWith('/') ? [{ label: item.title, href: item.body }] : []
     } catch { return [] }
   })
+  const assistantPreview = isAssistantPreview()
+  const showAssistant = assistantPreview || (assistantEnabled() && !isReadOnlyPreview())
+  let zaloUrl: string | null = null
+  if (showAssistant) {
+    try {
+      const channels = await (await store()).channels()
+      const link = new URL(process.env.PK665_ZALO_URL || channels.zalo || '')
+      if (link.protocol === 'https:' && link.hostname === 'zalo.me' && !link.username && !link.password && link.pathname !== '/') zaloUrl = link.toString()
+    } catch { /* fallback to contact page */ }
+  }
   const navigation = [
     { label: 'Trang chủ', href: '/' }, { label: 'Tất cả phụ kiện', href: '/san-pham' },
     { label: 'Danh mục', href: section ? '/#danh-muc' : '#danh-muc' }, { label: 'Ưu đãi', href: '/khuyen-mai' },
@@ -98,6 +110,7 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
       <div><b>Hỗ trợ</b><Link href="/lien-he">Liên hệ tư vấn</Link><Link href="/ban-si">Yêu cầu báo giá sỉ</Link><Link href="/tra-cuu">Tra cứu đơn hàng</Link></div>
       <div><b>Liên hệ cửa hàng</b>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <a key={phone} href={"tel:" + phone.replace(/\D/g, "")}>{phone}</a>)}{!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}</div>
     </div></footer>}
+    {showAssistant && <AssistantChat zaloUrl={zaloUrl} preview={assistantPreview} />}
   </>
 }
 export function Crumbs({ title, listing }: { title: string; listing?: boolean }) {
