@@ -57,7 +57,8 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
       return url.origin === siteOrigin() && item.body.startsWith('/') ? [{ label: item.title, href: item.body }] : []
     } catch { return [] }
   })
-  const showAssistant = assistantEnabled() && !isReadOnlyPreview()
+  const assistantPreview = process.env.VERCEL_ENV === 'preview'
+  const showAssistant = assistantPreview || (assistantEnabled() && !isReadOnlyPreview())
   let zaloUrl: string | null = null
   if (showAssistant) {
     try {
@@ -109,7 +110,7 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
       <div><b>Hỗ trợ</b><Link href="/lien-he">Liên hệ tư vấn</Link><Link href="/ban-si">Yêu cầu báo giá sỉ</Link><Link href="/tra-cuu">Tra cứu đơn hàng</Link></div>
       <div><b>Liên hệ cửa hàng</b>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <a key={phone} href={"tel:" + phone.replace(/\D/g, "")}>{phone}</a>)}{!isReadOnlyPreview() && <Link href="/admin">Quản trị</Link>}</div>
     </div></footer>}
-    {showAssistant && <AssistantChat zaloUrl={zaloUrl} />}
+    {showAssistant && <AssistantChat zaloUrl={zaloUrl} preview={assistantPreview} previewProducts={assistantPreview ? publishedProducts.map(p => ({ title: p.title, sku: p.sku, href: '/san-pham/' + p.slug, image: displayProductPhoto(p) || '', price: null })) : []} />}
   </>
 }
 export function Crumbs({ title, listing }: { title: string; listing?: boolean }) {

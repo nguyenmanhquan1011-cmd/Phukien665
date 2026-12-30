@@ -7,3 +7,5 @@
 - Không hiện chat nếu chưa đặt PK665_ASSISTANT_ENABLED=1, OPENAI_API_KEY, PK665_ASSISTANT_MODEL. Key chỉ ở server. Không bật trong preview chỉ đọc.
 - Giới hạn lịch sử 9 tin, tối đa 1600 ký tự/tin, timeout 25 giây; chưa có giới hạn phân tán theo IP.
 - **Trước khi bật:** xác nhận tài khoản Zalo, model có quyền sử dụng, ngân sách, áp dụng giới hạn tốc độ tại hosting (POST /api/assistant), kiểm tra chính sách bảo mật và nội dung giá/bảo hành, xác nhận deployment root, thử hội thoại AI thực tế và responsive. Không bật production chỉ để xem thử.
+
+Preview Vercel hiển thị widget ở chế độ minh họa, có sản phẩm từ danh mục, không gọi API OpenAI. Production giữ nguyên cờ bật/tắt.
