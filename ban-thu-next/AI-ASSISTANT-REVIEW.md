@@ -9,3 +9,6 @@
 - **Trước khi bật:** xác nhận tài khoản Zalo, model có quyền sử dụng, ngân sách, áp dụng giới hạn tốc độ tại hosting (POST /api/assistant), kiểm tra chính sách bảo mật và nội dung giá/bảo hành, xác nhận deployment root, thử hội thoại AI thực tế và responsive. Không bật production chỉ để xem thử.
 
 Preview Vercel hiển thị widget ở chế độ minh họa, có sản phẩm từ danh mục, không gọi API OpenAI. Production giữ nguyên cờ bật/tắt.
+
+## Bản thử AI chuyên sâu
+- Preview riêng nhánh codex/665-ai-zalo-assistant-draft sử dụng GPT-5 mini qua OIDC AI Gateway; không đọc/chép khóa OpenAI production. Giới hạn đầu vào, đầu ra, 5 lượt/phút/IP và 40 lượt/giờ/instance, chỉ dùng cùng origin deployment; chưa phải hạn mức phân tán. Không mở public preview, không promote production. Model đọc danh mục công khai, không tự báo giá, tạo thẻ ảnh biến thể đúng khi có ảnh được duyệt, thiếu ảnh thì không dùng ảnh màu khác. Đã gắn hành động hỏi tiếp và nút reset. Vẫn cần xác nhận Zalo và hạn mức trước khi bật public.
