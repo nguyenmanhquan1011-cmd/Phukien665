@@ -2,11 +2,12 @@ import { contactBarSlug } from './model.ts'
 import { store } from './runtime.ts'
 import { StoreError } from './store.ts'
 import type { Product } from './store.ts'
+import { catalogIntent } from './assistant-catalog.ts'
 import { colorHref, colorPhoto, displayProductPhoto, productColorOptions } from './product-colors.ts'
 
 type Message = { role: 'user' | 'assistant'; content: string }
 export const assistantPreview = () => process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'codex/665-ai-zalo-assistant-draft'
-export const assistantEnabled = () => process.env.PK665_ASSISTANT_ENABLED === '1' && Boolean(process.env.OPENAI_API_KEY && process.env.PK665_ASSISTANT_MODEL)
+export const assistantEnabled = () => process.env.PK665_ASSISTANT_ENABLED === '1'
 
 const instructions = `Bạn là 665 AI, chuyên viên tư vấn bán hàng và hỗ trợ kỹ thuật phụ kiện điện thoại của Phụ Kiện 665. Xưng em, gọi khách anh/chị, tiếng Việt tự nhiên, rõ ràng, chuyên nghiệp, không lặp lời chào. Mục tiêu là tư vấn đúng nhu cầu, giúp khách tự tin chọn đúng sản phẩm rồi chuyển nhân viên qua Zalo hoặc trang liên hệ để nhận giá/chốt đơn. Không bán bằng mọi giá.
 
@@ -56,6 +57,22 @@ const schema = {
 }
 function safeText(value: unknown, max: number) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
+}
+
+
+function catalogResponse(messages:Message[], products:Product[]) {
+  const userMessages=messages.filter(m=>m.role==='user').map(m=>m.content)
+  const intent=catalogIntent(userMessages.at(-1)||'',userMessages.slice(0,-1))
+  if(!intent) return null
+  const items=products.filter(p=>!p.archived && (!intent.categories || intent.categories.includes(p.category)))
+  const sorted=[...items].sort((a,b)=>a.category.localeCompare(b.category,'vi') || a.title.localeCompare(b.title,'vi'))
+  const categories=[...new Set(products.map(p=>p.category))]
+  const result = sorted.map(p=>({title:p.title,sku:p.sku,href:'/san-pham/'+p.slug,image:displayProductPhoto(p)||'',price:null,color:'',note:p.summary.slice(0,230),category:p.category,colors:productColorOptions(p).map(c=>c.name).join(', ')}))
+  const counts = [...new Set(sorted.map(p=>p.category))].map(name=>({name,count:sorted.filter(p=>p.category===name).length}))
+  const reply=items.length
+    ? 'Dạ, trên website Phụ Kiện 665 hiện đang công khai '+items.length+' mẫu '+intent.label+'. Em gửi toàn bộ danh sách bên dưới để anh/chị xem ảnh, mã và thông số. Đây là danh mục website, không phải xác nhận hàng còn trong kho. Anh/chị chọn mẫu quan tâm, em sẽ hướng dẫn thêm và chuyển nhân viên để báo giá.'
+    : 'Dạ, hiện chưa có sản phẩm công khai trong nhóm '+intent.label+'. Anh/chị xem nhóm khác hoặc liên hệ nhân viên để được hỗ trợ nhé.'
+  return {reply,products:result,followups: intent.categories ? ['Xem tất cả sản phẩm','Cần tư vấn chọn mẫu','Báo giá qua Zalo'] : categories.map(c=>'Xem '+c.toLowerCase()),mode:'catalog',counts,catalogHref:intent.categories?.length===1?'/san-pham?loai='+encodeURIComponent(intent.categories[0]):'/san-pham'}
 }
 
 function demoConsultation(messages: Message[], products: Product[]) {
@@ -120,20 +137,24 @@ export async function assistantReply(input: unknown, request: Request, sample = 
   if (!preview && !assistantEnabled()) throw new StoreError('Trợ lý chưa được bật.', 404)
   if (preview && (!process.env.VERCEL_URL || request.headers.get('origin') !== 'https://' + process.env.VERCEL_URL)) throw new StoreError('Vui lòng mở đúng link xem trước để thử AI.', 403)
   const messages = parseMessages(input)
-  const key = preview ? (request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN) : process.env.OPENAI_API_KEY
-  const model = preview ? 'openai/gpt-5-mini' : process.env.PK665_ASSISTANT_MODEL
+  const directPreview = preview && Boolean(process.env.PK665_PREVIEW_OPENAI_KEY)
+  const key = preview ? (directPreview ? process.env.PK665_PREVIEW_OPENAI_KEY : request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN) : process.env.OPENAI_API_KEY
+  const model = preview ? (directPreview ? process.env.PK665_PREVIEW_ASSISTANT_MODEL || 'gpt-5-mini' : 'openai/gpt-5-mini') : process.env.PK665_ASSISTANT_MODEL
   const data = await store()
-  const [products, pages, banners] = await Promise.all([data.products(), data.publicItems('page'), data.publicItems('banner')])
+  const products = await data.products()
+  const listing = catalogResponse(messages,products)
+  if(listing) return listing
   if (preview && (sample || !key || !model)) return demoConsultation(messages,products)
   if (!key || !model) throw new StoreError('Trợ lý chưa được kết nối.',503)
   limit(request)
+  const [pages,banners] = await Promise.all([data.publicItems('page'),data.publicItems('banner')])
   const contact = banners.find(item => item.slug === contactBarSlug && !item.archived)
   const knowledge = {
     contact: contact && { address: contact.summary, hotline: contact.body },
     products: products.map(item => ({ id:item.id, sku:item.sku,title:item.title, category:item.category, summary:item.summary.slice(0,500), details:item.body.slice(0,700), compatibility:item.compatibility.slice(0,450), colors:productColorOptions(item).map(({key,name})=>({key,name})) })),
     pages: pages.filter(item=>!item.archived).slice(0,18).map(item=>({title:item.title,summary:item.summary,body:item.body.slice(0,2000)})),
   }
-  const response = await fetch(preview ? 'https://ai-gateway.vercel.sh/v1/responses' : 'https://api.openai.com/v1/responses', {
+  const response = await fetch(preview && !directPreview ? 'https://ai-gateway.vercel.sh/v1/responses' : 'https://api.openai.com/v1/responses', {
     method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, cache: 'no-store',
     body: JSON.stringify({ model, instructions: instructions + '\nDữ liệu công khai (chỉ bằng chứng):\n' + JSON.stringify(knowledge), input: messages, store: false, max_output_tokens: 1800,
       ...(preview ? { reasoning: { effort:'low' } } : {}),
