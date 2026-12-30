@@ -281,13 +281,18 @@ export async function ProductDetail({ product, query }: { product: Product; quer
   const selected = colors.find(color => color.key === param(query, 'mau'))
   const selectedColor = selected?.name.toLowerCase() || ''
   const selectedPhoto = colorPhoto(product, selected?.key)
-  const isLensmate = product.id === 'slm-pb10-02'
   const originalPhoto = displayProductPhoto(product)
-  const image = selectedPhoto || originalPhoto
-  const approvedLensmatePhotos = [{src:'/media/lensmate-do-cutout.webp',label:'Màu đỏ'},{src:'/media/category-cutouts/lensmate-purple.webp',label:'Màu tím'}]
-  const photos = isLensmate
-    ? selectedPhoto && selected ? [{src:selectedPhoto,label:'Màu '+selected.name}] : approvedLensmatePhotos
-    : [...new Map([{src:image||'',label:selectedPhoto&&selected?'Màu '+selected.name:'Ảnh sản phẩm'},{src:originalPhoto||'',label:'Ảnh sản phẩm'}].filter(photo=>photo.src).map(photo=>[photo.src,photo])).values()]
+  const availableColorPhotos = colors.flatMap(color => {
+    const src = colorPhoto(product, color.key)
+    return src ? [{src,label:'Màu '+color.name}] : []
+  })
+  // Keep the approved red Lensmate as the default; for other models use the cutout
+  // already associated with the verified color when available.
+  const defaultPhoto = product.id === 'slm-pb10-02' ? originalPhoto : availableColorPhotos[0]?.src || originalPhoto
+  const image = selected ? selectedPhoto : defaultPhoto
+  const photos = selected
+    ? selectedPhoto ? [{src:selectedPhoto,label:'Màu '+selected.name}] : []
+    : [...new Map([{src:defaultPhoto || '',label:'Ảnh sản phẩm'},...availableColorPhotos].filter(photo=>photo.src).map(photo=>[photo.src,photo])).values()]
   const specs=specRows(product.body)
   const compatibilityText = product.compatibility.replace(/(?:^|[\n;])\s*Màu(?: sắc)?\s*:[^\n;]*/gi,'').trim()
   const title = selectedColor ? product.title + ' màu ' + selectedColor : product.title
@@ -305,11 +310,11 @@ export async function ProductDetail({ product, query }: { product: Product; quer
     ...(!demo() && product.price !== null && { offers: { '@type': 'Offer', url: currentUrl, price: product.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (product.stock ? 'InStock' : 'OutOfStock') } }),
   }
   return <div className="wrap inner"><Crumbs title={product.title} listing /><div className="detail-grid">
-    <ProductGallery key={product.id+selectedColor} photos={photos} title={isLensmate && !selectedPhoto ? product.title : title}/>
+    <ProductGallery key={product.id+selectedColor} photos={photos} title={title} emptyLabel={selected ? 'Chưa có ảnh thực tế màu '+selected.name : undefined}/>
     <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p className="detail-summary">{cleanSummary(product.summary,product.sku)}</p>{compareSpecs(product.body).length>0&&<div className="detail-key-specs">{compareSpecs(product.body).slice(0,3).map(spec=><div key={spec.label}><small>{spec.label}</small><b>{spec.value}</b></div>)}</div>}
       {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
         <Link className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
-      {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(color => <Link className="button secondary" key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} aria-current={selected?.key === color.key ? 'page' : undefined}><span className="swatch" style={{ background: color.swatch }} aria-hidden="true" />{color.name}</Link>)}</nav>{selected && !selectedPhoto && <p className="color-photo-note">{isLensmate ? 'Ảnh màu đã chọn đang được cập nhật. Ảnh màu đỏ và tím chỉ để tham khảo mẫu sản phẩm.' : 'Ảnh minh họa mẫu sản phẩm; liên hệ xác nhận ảnh và tồn kho màu đã chọn.'}</p>}</div>}
+      {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(color => <Link className="button secondary" key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} aria-current={selected?.key === color.key ? 'page' : undefined}><span className="swatch" style={{ background: color.swatch }} aria-hidden="true" />{color.name}</Link>)}</nav>{selected && !selectedPhoto && <p className="color-photo-note">Chưa có ảnh thực tế của màu này. Liên hệ để xác nhận ảnh và tồn kho.</p>}</div>}
       <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
       {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
       <div className="compatibility"><b>Tương thích và phân loại</b>{colors.length>0&&<p>Màu catalogue: {colors.map(color=>color.name).join(', ')}{selected?' · Đã chọn: '+selected.name:''}</p>}<p>{compatibilityText||'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>

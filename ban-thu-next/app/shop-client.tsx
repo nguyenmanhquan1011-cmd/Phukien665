@@ -83,10 +83,10 @@ export function SmartSearch({ entries, query = '' }: { entries: SearchEntry[]; q
     {show&&<div className="smart-results" id="smart-results"><div className="smart-heading">Gợi ý sản phẩm</div>{results.length?results.map((item,i)=><Link key={item.sku} className={'smart-result'+(active===i?' active':'')} href={item.href} onClick={()=>setFocused(false)}>{item.image&&<img src={item.image} alt="" width="48" height="48"/>}<span><b>{item.title}</b><small>{item.sku} · {item.category}</small></span></Link>):<p>Chưa có kết quả phù hợp. Thử tên hoặc mã sản phẩm khác.</p>}<Link className="smart-all" href={'/san-pham?q='+encodeURIComponent(value)} onClick={()=>setFocused(false)}>Xem tất cả kết quả →</Link></div>}
   </form>
 }
-export function ProductGallery({ photos, title }: { photos: {src:string;label:string}[]; title:string }) {
+export function ProductGallery({ photos, title, emptyLabel }: { photos: {src:string;label:string}[]; title:string; emptyLabel?:string }) {
   const [active,setActive]=useState(0)
   const item=photos[active]||photos[0]
-  return <div className="detail-gallery"><div className="detail-photo">{item?<img src={item.src} alt={title+' – '+item.label} width="760" height="650"/>:<span className="missing-image">Đang cập nhật ảnh</span>}</div>{photos.length>1&&<div className="gallery-thumbs" aria-label="Ảnh sản phẩm">{photos.map((photo,i)=><button key={photo.src} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}><img src={photo.src} alt="" width="64" height="64"/><span>{photo.label}</span></button>)}</div>}</div>
+  return <div className="detail-gallery"><div className="detail-photo">{item?<img src={item.src} alt={title+' – '+item.label} width="760" height="650"/>:<span className="missing-image" role="status">{emptyLabel || "Đang cập nhật ảnh"}</span>}</div>{photos.length>1&&<div className="gallery-thumbs" aria-label="Ảnh sản phẩm">{photos.map((photo,i)=><button key={photo.src} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}><img src={photo.src} alt="" width="64" height="64"/><span>{photo.label}</span></button>)}</div>}</div>
 }
 export function PartFinder({ categories }: { categories:string[] }) {
   const [group,setGroup]=useState(categories[0]||'')
