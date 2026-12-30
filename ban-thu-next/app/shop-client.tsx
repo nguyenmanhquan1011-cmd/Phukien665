@@ -86,7 +86,7 @@ export function SmartSearch({ entries, query = '' }: { entries: SearchEntry[]; q
 export function ProductGallery({ photos, title, emptyLabel }: { photos: {src:string;label:string}[]; title:string; emptyLabel?:string }) {
   const [active,setActive]=useState(0)
   const item=photos[active]||photos[0]
-  return <div className="detail-gallery"><div className="detail-photo">{item?<img src={item.src} alt={title+' – '+item.label} width="760" height="650"/>:<span className="missing-image" role="status">{emptyLabel || "Đang cập nhật ảnh"}</span>}</div>{photos.length>1&&<div className="gallery-thumbs" aria-label="Ảnh sản phẩm">{photos.map((photo,i)=><button key={photo.src} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}><img src={photo.src} alt="" width="64" height="64"/><span>{photo.label}</span></button>)}</div>}</div>
+  return <div className="detail-gallery"><div className="detail-photo">{item?<img src={item.src} alt={title+' – '+item.label} width="760" height="650" fetchPriority="high" decoding="async"/>:<span className="missing-image" role="status">{emptyLabel || "Đang cập nhật ảnh"}</span>}</div>{photos.length>1&&<div className="gallery-thumbs" aria-label="Ảnh sản phẩm">{photos.map((photo,i)=><button key={photo.src} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}><img src={photo.src} alt="" width="64" height="64" loading="lazy" decoding="async"/><span>{photo.label}</span></button>)}</div>}</div>
 }
 export function PartFinder({ categories }: { categories:string[] }) {
   const [group,setGroup]=useState(categories[0]||'')

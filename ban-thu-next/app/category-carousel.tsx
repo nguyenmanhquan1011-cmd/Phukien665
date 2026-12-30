@@ -35,6 +35,8 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const [reducedMotion, setReducedMotion] = useState(false)
   const [target, setTarget] = useState<number | null>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const homeOrbit = useRef(false)
+  const [pageVisible, setPageVisible] = useState(true)
   const elements = useRef<(HTMLLIElement | null)[]>([])
   const phase = useRef(0)
   const activeRef = useRef(0)
@@ -51,11 +53,12 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     elements.current.forEach((element, index) => {
       if (!element || index >= total) return
       const style = orbitStyle(index, position, total)
-      element.style.setProperty('--orbit-x', String(style['--orbit-x']))
-      element.style.setProperty('--orbit-y', style['--orbit-y'])
-      element.style.setProperty('--orbit-scale', String(style['--orbit-scale']))
-      element.style.setProperty('--orbit-opacity', String(style['--orbit-opacity']))
-      element.style.zIndex = String(style.zIndex)
+      // Update composited properties directly rather than invalidating inherited CSS variables.
+      element.style.transform = `translate3d(calc(-50% + ${style['--orbit-x']}cqw), calc(-50% + ${style['--orbit-y']}), 0) scale(${style['--orbit-scale']})`
+      if (homeOrbit.current) element.style.filter = `brightness(${style['--orbit-opacity']})`
+      else element.style.opacity = String(style['--orbit-opacity'])
+      const z = String(style.zIndex)
+      if (element.style.zIndex !== z) element.style.zIndex = z
     })
     const next = wrap(Math.round(position), total)
     if (next !== activeRef.current) {
@@ -70,8 +73,14 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     updateMotion()
     motion.addEventListener('change', updateMotion)
     const observer = new IntersectionObserver(entries => setVisible(entries[0].isIntersecting), { threshold: 0.35 })
-    if (stage.current) observer.observe(stage.current)
-    return () => { motion.removeEventListener('change', updateMotion); observer.disconnect() }
+    if (stage.current) {
+      homeOrbit.current = Boolean(stage.current.closest('.home-categories'))
+      observer.observe(stage.current)
+    }
+    const updatePageVisibility = () => setPageVisible(!document.hidden)
+    updatePageVisibility()
+    document.addEventListener('visibilitychange', updatePageVisibility)
+    return () => { motion.removeEventListener('change', updateMotion); observer.disconnect(); document.removeEventListener('visibilitychange', updatePageVisibility) }
   }, [])
 
   useEffect(() => () => {
@@ -85,7 +94,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       setTarget(null)
       return
     }
-    if (!visible || reducedMotion || ((paused || interactionPaused) && target === null)) return
+    if (!visible || !pageVisible || reducedMotion || ((paused || interactionPaused) && target === null)) return
 
     let frame = 0
     let previousTime: number | null = null
@@ -107,7 +116,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     }
     frame = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(frame)
-  }, [total, visible, reducedMotion, paused, interactionPaused, target, paint])
+  }, [total, visible, pageVisible, reducedMotion, paused, interactionPaused, target, paint])
 
   function select(position: number) {
     setPaused(true)
@@ -176,10 +185,10 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       }} onTouchCancel={() => { swipeStart.current = null; resumeAfterTouch(true) }}>
       <ul className="category-orbit-items">{items.map((item, index) => <li className="category-orbit-item"
         ref={element => { elements.current[index] = element }} style={orbitStyle(index, 0, total) as CSSProperties} key={item.href + ':' + index}>
-          <Link href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
+          <Link prefetch={false} href={item.href} className={'category-orbit-link' + (index === current ? ' is-active' : '')}
             aria-label={item.count === undefined ? item.name : `${item.name}, ${item.count} sản phẩm`}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) selectIndex(index) }}>
-            {item.art ? <CategoryArt kind={item.art} /> : item.image ? <img src={item.image} alt="" width="512" height="512" loading="lazy" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
+            {item.art ? <CategoryArt kind={item.art} /> : item.image ? <img src={item.image} alt="" width="512" height="512" loading="lazy" decoding="async" draggable={false} /> : <span className="category-orbit-placeholder">{item.name}</span>}
           </Link>
         </li>)}</ul>
       {total > 1 && <>
@@ -189,7 +198,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     </div>
     <div className="category-orbit-caption" aria-live={paused ? 'polite' : 'off'}
       onTouchStart={pauseForTouch} onTouchEnd={() => resumeAfterTouch()} onTouchCancel={() => resumeAfterTouch(true)}>
-      <Link href={selected.href}><strong>{selected.name}</strong><span>{selected.count !== undefined && `${selected.count} sản phẩm · `}<span aria-hidden="true">{selected.count === undefined ? 'Xem sản phẩm' : 'Xem danh mục'} →</span></span></Link>
+      <Link prefetch={false} href={selected.href}><strong>{selected.name}</strong><span>{selected.count !== undefined && `${selected.count} sản phẩm · `}<span aria-hidden="true">{selected.count === undefined ? 'Xem sản phẩm' : 'Xem danh mục'} →</span></span></Link>
     </div>
     {total > 1 && <div className="category-orbit-controls">
       <div className="category-orbit-dots" aria-label="Chọn danh mục">{items.map((item, index) => <button key={item.href + ':' + index} type="button" aria-label={`Hiện ${item.name}`} aria-pressed={index === current} onClick={() => selectIndex(index)} />)}</div>

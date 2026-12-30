@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { cache } from 'react'
 import { CategoryCarousel } from './category-carousel'
 import type { CategoryItem } from './category-carousel'
 import type { CategoryArtKind } from './category-art'
@@ -14,6 +15,11 @@ import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
 import { colorHref, colorPhoto, displayProductPhoto, productColorOptions } from '../lib/product-colors'
 import { sectionNames } from '../lib/public-site'
+
+// Share live catalogue and content reads only within the current server render.
+// Never cache stock, prices, or CMS content across separate requests.
+const publicProducts = cache(async () => (await store()).products())
+const publicContent = cache(async (kind: 'banner' | 'menu') => (await store()).publicItems(kind))
 
 const mobileHeroMedia = '(max-width: 860px)'
 const isDraft = () => isReadOnlyPreview() || process.env.VERCEL_ENV === 'preview'
@@ -46,10 +52,12 @@ export function Search({ query = '', compact = false }: { query?: string; compac
   </form>
 }
 export async function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
-  const contact = contactPreview ?? (await (await store()).publicItems('banner')).find(item => item.slug === contactBarSlug)
-  const publishedProducts = await (await store()).products()
+  const [banners, publishedProducts, menu] = await Promise.all([
+    contactPreview ? Promise.resolve([contactPreview]) : publicContent('banner'), publicProducts(), publicContent('menu'),
+  ])
+  const contact = contactPreview ?? banners.find(item => item.slug === contactBarSlug)
   const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:displayProductPhoto(product)||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
-  const approvedMenu = (await (await store()).publicItems('menu')).flatMap(item => {
+  const approvedMenu = menu.flatMap(item => {
     try {
       const url = new URL(item.body, siteOrigin())
       return url.origin === siteOrigin() && item.body.startsWith('/') ? [{ label: item.title, href: item.body }] : []
@@ -115,8 +123,7 @@ const showcases: Record<string, string> = {
   'slm-ep-edgas': 'earbuds',
 }
 export async function Home({ preview }: { preview?: Version }) {
-  const products = await (await store()).products()
-  const approved = await (await store()).publicItems('banner')
+  const [products, approved] = await Promise.all([publicProducts(), publicContent('banner')])
   const hero = preview?.slug === 'trang-chu' ? preview : approved.find(item => item.slug === 'trang-chu')
   const showSampleArt = demo() || isReadOnlyPreview()
   const heroImage = hero?.image || (showSampleArt ? '/media/accessories-hero.jpg' : '')
@@ -208,7 +215,7 @@ export async function Home({ preview }: { preview?: Version }) {
       </div>
       <CategoryCarousel items={orbitItems} />
     </section>}
-    {categories.length > 0 && <section className="wrap quick-categories" id="danh-muc" aria-labelledby="quick-category-heading"><div className="section-head"><h2 id="quick-category-heading">Mua theo danh mục</h2><Link className="text-link" href="/san-pham">Xem tất cả →</Link></div><div className="quick-category-grid">{categories.map(name => <Link key={name} href={categoryLink(name)}>{categoryImages[name] ? <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" /> : <span className="quick-category-fallback" aria-hidden="true">＋</span>}<strong>{name}</strong><small>{productGroups.get(name)?.length} sản phẩm</small></Link>)}</div><div className="mobile-secondary-links"><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div></section>}
+    {categories.length > 0 && <section className="wrap quick-categories" id="danh-muc" aria-labelledby="quick-category-heading"><div className="section-head"><h2 id="quick-category-heading">Mua theo danh mục</h2><Link className="text-link" href="/san-pham">Xem tất cả →</Link></div><div className="quick-category-grid">{categories.map(name => <Link key={name} href={categoryLink(name)}>{categoryImages[name] ? <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" decoding="async" /> : <span className="quick-category-fallback" aria-hidden="true">＋</span>}<strong>{name}</strong><small>{productGroups.get(name)?.length} sản phẩm</small></Link>)}</div><div className="mobile-secondary-links"><Link href="/linh-kien">Linh kiện</Link><Link href="/khuyen-mai">Ưu đãi</Link><Link href="/bai-viet">Bài viết</Link><Link href="/tra-cuu">Tra cứu đơn</Link></div></section>}
     <HomeProducts products={cards} categories={filters} />
     <div className="wrap home-promo"><Link className="storefront-offer" href={promo ? '/khuyen-mai/' + promo.slug : '/ban-si'}>
       <div className="offer-copy">
@@ -216,22 +223,22 @@ export async function Home({ preview }: { preview?: Version }) {
         <h2>{promo?.title || 'Phụ kiện cho đơn hàng sỉ'}</h2>
         <span className="button">{promo ? 'Xem ưu đãi' : 'Yêu cầu báo giá'} <span aria-hidden="true">→</span></span>
       </div>
-      {promo?.image ? <img className="offer-image" src={promo.image} width="1900" height="633" alt="" loading="lazy" />
+      {promo?.image ? <img className="offer-image" src={promo.image} width="1900" height="633" alt="" loading="lazy" decoding="async" />
         : <div className="offer-products" aria-hidden="true">
-          {['Bộ sạc GaN', 'Cáp sạc', 'Tai nghe'].map(name => <img key={name} src={categoryImages[name]} alt="" width="180" height="180" loading="lazy" />)}
+          {['Bộ sạc GaN', 'Cáp sạc', 'Tai nghe'].map(name => <img key={name} src={categoryImages[name]} alt="" width="180" height="180" loading="lazy" decoding="async" />)}
         </div>}
     </Link></div>
     {more.length > 0 && <section className="wrap more-accessories">
       <h2>Khám phá thêm</h2>
       <div>{more.map(name => <Link key={name} href={categoryLink(name)}>
         <div><h3>{name}</h3><span>{productGroups.get(name)?.length} sản phẩm <span aria-hidden="true">→</span></span></div>
-        <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" />
+        <img src={categoryImages[name]} alt="" width="100" height="100" loading="lazy" decoding="async" />
       </Link>)}</div>
     </section>}
   </>
 }
 export async function Catalog({ query }: { query: Query }) {
-  const products = await (await store()).products()
+  const products = await publicProducts()
   const q = param(query, 'q') ?? ''
   const cat = param(query, 'loai') ?? ''
   const device = param(query, 'may') ?? ''
@@ -300,7 +307,7 @@ export async function ProductDetail({ product, query }: { product: Product; quer
   const inquiryHref = '/lien-he?san-pham=' + encodeURIComponent(product.slug) + colorQuery
   const wholesaleHref = '/ban-si?san-pham=' + encodeURIComponent(product.slug) + colorQuery
   const currentUrl = siteOrigin() + '/san-pham/' + product.slug
-  const allProducts = await (await store()).products()
+  const allProducts = await publicProducts()
   const variants = product.family ? allProducts.filter(item => item.family === product.family) : []
   const related = allProducts.filter(item => item.id !== product.id && item.category === product.category).slice(0, 4)
   const jsonLd = {
@@ -373,8 +380,8 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
       {title:'Chọn sạc dự phòng theo nhu cầu',image:categoryImages['Sạc dự phòng'],text:'Đối chiếu dung lượng cell, dung lượng định mức, công suất sạc và cổng kết nối. Cân nhắc kích thước, dây tích hợp và sạc không dây nếu cần.',category:'Sạc dự phòng'},
       {title:'Phân biệt cáp USB-C và Lightning',image:categoryImages['Cáp sạc'],text:'Xác định đầu cắm của điện thoại và củ sạc, sau đó chọn cáp hỗ trợ công suất phù hợp. Kiểm tra cả hai đầu cáp trước khi đặt.',category:'Cáp sạc'},
     ]
-    content=<>{items.length>0&&<div className="article-grid">{items.map(item=><article className="panel content-card" key={item.id}>{item.image&&<img src={item.image} alt={item.imageAlt||item.title} width="320" height="200" loading="lazy"/>}<h2><Link href={'/'+section+'/'+item.slug}>{item.title}</Link></h2><p>{item.summary}</p><Link className="text-link" href={'/'+section+'/'+item.slug}>Xem chi tiết →</Link></article>)}</div>}
-      {section==='bai-viet'?<section className="content-guides"><div className="content-intro"><h2>Hướng dẫn chọn phụ kiện</h2><p>Kiến thức cơ bản giúp khách hàng chọn đúng mẫu. Các bài viết từ cửa hàng sẽ hiện ở trên sau khi được duyệt.</p></div><div className="guide-grid">{guides.map(guide=><article className="panel guide-card" key={guide.title}><img src={guide.image} alt="" loading="lazy" width="160" height="150"/><h3>{guide.title}</h3><p>{guide.text}</p><Link className="text-link" href={categoryLink(guide.category)}>Xem sản phẩm →</Link></article>)}</div></section>:!items.length&&<div className="panel offer-empty"><h2>Chưa có ưu đãi đang công khai</h2><p>Chủ cửa hàng có thể gửi danh sách mã hàng và số lượng để nhận báo giá hiện hành. Không mặc định áp dụng mức giảm giá chưa được công bố.</p><div className="actions"><Link className="button primary" href="/ban-si">Hỏi ưu đãi hiện hành</Link><Link className="button secondary" href="/san-pham">Xem phụ kiện</Link></div></div>}
+    content=<>{items.length>0&&<div className="article-grid">{items.map(item=><article className="panel content-card" key={item.id}>{item.image&&<img src={item.image} alt={item.imageAlt||item.title} width="320" height="200" loading="lazy" decoding="async"/>}<h2><Link href={'/'+section+'/'+item.slug}>{item.title}</Link></h2><p>{item.summary}</p><Link className="text-link" href={'/'+section+'/'+item.slug}>Xem chi tiết →</Link></article>)}</div>}
+      {section==='bai-viet'?<section className="content-guides"><div className="content-intro"><h2>Hướng dẫn chọn phụ kiện</h2><p>Kiến thức cơ bản giúp khách hàng chọn đúng mẫu. Các bài viết từ cửa hàng sẽ hiện ở trên sau khi được duyệt.</p></div><div className="guide-grid">{guides.map(guide=><article className="panel guide-card" key={guide.title}><img src={guide.image} alt="" loading="lazy" decoding="async" width="160" height="150"/><h3>{guide.title}</h3><p>{guide.text}</p><Link className="text-link" href={categoryLink(guide.category)}>Xem sản phẩm →</Link></article>)}</div></section>:!items.length&&<div className="panel offer-empty"><h2>Chưa có ưu đãi đang công khai</h2><p>Chủ cửa hàng có thể gửi danh sách mã hàng và số lượng để nhận báo giá hiện hành. Không mặc định áp dụng mức giảm giá chưa được công bố.</p><div className="actions"><Link className="button primary" href="/ban-si">Hỏi ưu đãi hiện hành</Link><Link className="button secondary" href="/san-pham">Xem phụ kiện</Link></div></div>}
       <div className="panel content-support"><b>Cần hỗ trợ chọn sản phẩm?</b><Link className="button secondary" href="/lien-he">Liên hệ Phụ Kiện 665 →</Link></div></>
 
   }
