@@ -894,3 +894,39 @@ body { line-height:1.45; }
 /* Featured product artwork uses consistent breathing room, without changing cards elsewhere. */
 .home-products .product-tile .product-media { padding:11%; }
 @media(max-width:730px) { .home-products .product-tile .product-media { padding:11%; } }
+
+
+/* 665 AI customer assistant */
+.assistant-widget { position: fixed; right: 20px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 25; display: grid; justify-items: end; gap: 12px; }
+.assistant-launcher { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 9px 16px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--orange-text), var(--orange)); color: #fff; font-size: .86rem; font-weight: 800; box-shadow: 0 8px 22px rgba(168, 67, 8, .22); }
+.assistant-launcher span { font-size: 1.15rem; }
+.assistant-panel { width: min(370px, calc(100vw - 28px)); max-height: min(560px, calc(100dvh - 95px)); display: flex; flex-direction: column; overflow: hidden; background: white; border: 1px solid #efccac; border-radius: 19px; box-shadow: 0 14px 60px #0004; }
+.assistant-heading { display: flex; gap: 11px; align-items: center; padding: 14px; color: white; background: linear-gradient(135deg, #9d0b1d 0%, #d81b30 100%); }
+.assistant-avatar { width: 40px; height: 40px; display: grid; place-items: center; background: #fff; color: var(--orange-text); border-radius: 13px; font-weight: 900; }
+.assistant-heading small { display: block; color: rgba(255, 255, 255, .86); margin-top: 4px; }
+.assistant-heading button { margin-left: auto; border: none; background: transparent; color: white; font-size: 1.7rem; }
+.assistant-messages { flex: 1; min-height: 120px; height: 300px; overflow-y: auto; display: flex; align-items: flex-start; flex-direction: column; gap: 12px; padding: 14px; font-size: .91rem; }
+.assistant-bubble { max-width: 92%; padding: 10px 13px; border-radius: 8px 15px 15px; color: var(--ink); background: #f1f3f6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-user { align-self: flex-end; background: #ffe4e7; color: #4a0a12; border-radius: 15px 8px 15px 15px; }
+.assistant-suggestions { display: flex; gap: 7px; flex-wrap: wrap; }
+.assistant-suggestions button { border: 1px solid #efccac; background: white; color: var(--orange-text); border-radius: 16px; padding: 7px 10px; font-size: .8rem; font-weight: 700; }
+.assistant-suggestions button:hover { background: #fff4e8; }
+.assistant-error { color: #ab321a; }
+.assistant-contact { display: flex; gap: 16px; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--orange-text); font-size: .82rem; font-weight: 700; }
+.assistant-compose { display: flex; align-items: center; gap: 9px; padding: 8px 14px; }
+.assistant-compose input { flex: 1; min-width: 0; border: 1px solid #dcdad7; padding: 11px 10px; border-radius: 10px; }
+.assistant-compose button { width: 42px; height: 42px; border: none; border-radius: 12px; background: var(--orange-text); color: #fff; font-size: 1.25rem; font-weight: 800; }
+.assistant-note { padding: 0 14px 12px; font-size: .72rem; color: var(--muted); }
+@media (max-width: 520px) { .assistant-widget { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); } }
+.assistant-widget { z-index: 145; }
+.assistant-launcher { background: #c9152b; }
+.assistant-turn { display: flex; flex-direction: column; width: 100%; align-items: flex-start; gap: 6px; }
+.assistant-turn-user { align-items: flex-end; }
+.assistant-product { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.assistant-product img { object-fit: contain; border-radius: 6px; flex: 0 0 auto; }
+.assistant-product b, .assistant-product small { display: block; }
+.assistant-product small { color: #62646a; font-size: .75rem; margin-top: 3px; }
+.assistant-zalo { color: #0755c9; font-weight: 800; }
+.assistant-copy { padding: 0 14px; }
+.assistant-copy button { background: #edf4ff; border: none; color: #0755c9; border-radius: 8px; padding: 7px; font-size: .76rem; }
+@media(max-width: 860px){ .assistant-widget{ bottom: calc(77px + env(safe-area-inset-bottom)); } .assistant-panel{ max-height: min(560px, calc(100dvh - 145px)); } }

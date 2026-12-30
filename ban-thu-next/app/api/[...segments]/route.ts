@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { assistantReply } from '../../../lib/assistant'
 import { admin, login, safeEqual, sessionCookie, sessionToken, verifyOrigin } from '../../../lib/auth'
 import { authChallenge, mcp } from '../../../lib/mcp'
 import { StoreError } from '../../../lib/store'
@@ -93,6 +94,7 @@ export async function POST(request: Request, context: Context) {
       return json({ url: await (await store()).upload(actor, kind, format(bytes), bytes) }, 201)
     }
     const input = await body(request)
+    if (path === 'assistant') return json(await assistantReply(input.messages))
     if (path === 'login') {
       const token = await login(input)
       return json({ signedIn: Boolean(token) }, 200, token ? { 'Set-Cookie': sessionCookie(token) } : {})

@@ -1,0 +1,9 @@
+# 665 AI – bản nháp triển khai
+
+- Chat nổi trên các trang cửa hàng, tiếng Việt, tư vấn theo danh mục đã công khai, hiển thị thẻ sản phẩm thật từ dữ liệu server.
+- Báo giá qua Zalo nếu cấu hình kênh Zalo chính thức trong CMS hoặc biến môi trường PK665_ZALO_URL (HTTPS zalo.me). Khách tự sao chép và gửi yêu cầu; không tự gửi tin nhắn.
+- Khi Zalo chưa cấu hình, chuyển /lien-he hoặc /ban-si.
+- Không thay đổi sản phẩm, ảnh, giá, đơn hàng, hoặc dữ liệu quản trị.
+- Không hiện chat nếu chưa đặt PK665_ASSISTANT_ENABLED=1, OPENAI_API_KEY, PK665_ASSISTANT_MODEL. Key chỉ ở server. Không bật trong preview chỉ đọc.
+- Giới hạn lịch sử 9 tin, tối đa 1600 ký tự/tin, timeout 25 giây; chưa có giới hạn phân tán theo IP.
+- **Trước khi bật:** xác nhận tài khoản Zalo, model có quyền sử dụng, ngân sách, áp dụng giới hạn tốc độ tại hosting (POST /api/assistant), kiểm tra chính sách bảo mật và nội dung giá/bảo hành, xác nhận deployment root, thử hội thoại AI thực tế và responsive. Không bật production chỉ để xem thử.
