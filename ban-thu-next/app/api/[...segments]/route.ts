@@ -70,7 +70,7 @@ export async function GET(request: Request, context: Context) {
 export async function POST(request: Request, context: Context) {
   const path = (await context.params).segments.join('/')
   try {
-    if (path === 'assistant' && assistantPreview()) return json(await assistantReply((await body(request)).messages, request))
+    if (path === 'assistant' && assistantPreview()) { const input = await body(request); return json(await assistantReply(input.messages,request,input.sample===true)) }
     if (isReadOnlyPreview()) throw new StoreError('Bản xem trước dùng để duyệt giao diện và danh mục.', 405)
     if (path === 'mcp') return await mcp(request, await body(request))
     if (path === 'seo-plugin' || path === 'seo-plugin/media') {

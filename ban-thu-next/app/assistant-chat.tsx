@@ -16,6 +16,7 @@ export function AssistantChat({ zaloUrl, preview = false }: { zaloUrl: string | 
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [sample, setSample] = useState(false)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
@@ -29,7 +30,8 @@ export function AssistantChat({ zaloUrl, preview = false }: { zaloUrl: string | 
     const next: Message[] = [...messages, { role: 'user', content }]
     setMessages(next); setDraft(''); setPending(true); setError(''); setCopied(false)
     try {
-      const result = await post('assistant', { messages: next.slice(-13).map(({role,content}) => ({role,content})) })
+      const result = await post('assistant', { messages: next.slice(-13).map(({role,content}) => ({role,content})), sample })
+      if (result.mode === 'demo-preview') setSample(true)
       setMessages([...next, { role: 'assistant', content: result.reply, products: result.products, followups: result.followups }])
     } catch (err) {
       setMessages(messages); setDraft(content)
@@ -40,9 +42,10 @@ export function AssistantChat({ zaloUrl, preview = false }: { zaloUrl: string | 
     {open && <section className="assistant-panel" aria-label="Tư vấn AI Phụ Kiện 665" onKeyDown={event => {
       if (event.key === 'Escape') { setOpen(false); requestAnimationFrame(() => launcher.current?.focus()) }
     }}>
-      <header className="assistant-heading"><div className="assistant-avatar">665</div><div><strong>Trợ lý Phụ Kiện 665</strong><small>{preview ? 'Bản thử riêng · AI tư vấn chuyên sâu' : 'AI tư vấn tự động · 24/7'}</small></div><button type="button" className="assistant-reset" aria-label="Bắt đầu lại" title="Bắt đầu lại" disabled={pending} onClick={()=>{setMessages([]);setDraft('');setCopied(false);setError('')}}>↻</button><button type="button" aria-label="Đóng chat" onClick={() => { setOpen(false); requestAnimationFrame(() => launcher.current?.focus()) }}>×</button></header>
+      <header className="assistant-heading"><div className="assistant-avatar">665</div><div><strong>Trợ lý Phụ Kiện 665</strong><small>{preview ? sample ? 'Minh họa chuyên sâu · chưa kết nối AI' : 'Bản thử riêng · AI tư vấn chuyên sâu' : 'AI tư vấn tự động · 24/7'}</small></div><button type="button" className="assistant-reset" aria-label="Bắt đầu lại" title="Bắt đầu lại" disabled={pending} onClick={()=>{setMessages([]);setDraft('');setCopied(false);setError('')}}>↻</button><button type="button" aria-label="Đóng chat" onClick={() => { setOpen(false); requestAnimationFrame(() => launcher.current?.focus()) }}>×</button></header>
       <div className="assistant-messages" ref={log} role="log" aria-live="polite" aria-label="Cuộc trò chuyện">
         <p className="assistant-bubble">{welcome}</p>
+        {sample && <p className="assistant-demo-note" role="status">Dịch vụ AI chưa được cấp quyền. Các câu trả lời dưới đây là hội thoại minh họa dựa trên danh mục thật, không phải phản hồi từ mô hình AI.</p>
         {messages.map((message, index) => <div key={index} className={'assistant-turn ' + (message.role === 'user' ? 'assistant-turn-user' : '')}><p className={'assistant-bubble ' + (message.role === 'user' ? 'assistant-user' : '')}>{message.content}</p>{message.products?.map(product => <Link key={product.href} href={product.href} className="assistant-product" onClick={() => setOpen(false)}>{product.image && <img src={product.image} alt="" width="56" height="56" loading="lazy" />}<span><b>{product.title}</b><small>{product.sku} · {product.price === null ? 'Liên hệ báo giá' : new Intl.NumberFormat('vi-VN').format(product.price) + ' đ'}</small>{product.color && <small>Màu: {product.color}{!product.image ? ' · Chờ ảnh đúng màu' : ''}</small>}{product.note && <small className="assistant-product-note">{product.note}</small>}<small>Xem sản phẩm →</small></span></Link>)}</div>)}
         {!messages.length && !pending && <div className="assistant-suggestions">{suggestions.map(suggestion => <button key={suggestion} onClick={() => void send(suggestion)}>{suggestion}</button>)}</div>}
         {!pending && messages.at(-1)?.role === 'assistant' && !!messages.at(-1)?.followups?.length && <div className="assistant-suggestions">{messages.at(-1)?.followups?.map(suggestion=><button key={suggestion} onClick={()=>void send(suggestion)}>{suggestion}</button>)}</div>}

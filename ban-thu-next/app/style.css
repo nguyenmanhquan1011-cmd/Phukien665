@@ -934,3 +934,5 @@ body { line-height:1.45; }
 /* Deep consultation preview */
 .assistant-panel{width:min(430px,calc(100vw - 28px));max-height:min(650px,calc(100dvh - 95px))}.assistant-heading .assistant-reset{font-size:1.2rem; margin-left:auto}.assistant-heading .assistant-reset + button{margin-left:0}.assistant-product-note{color:#3e3f43!important;line-height:1.4}.assistant-messages{height:360px}.assistant-product{align-items:flex-start}.assistant-product img{background:#f5f5f6}.assistant-bubble{max-width:96%}.assistant-suggestions button{text-align:left}.assistant-note{line-height:1.35}.assistant-contact a{font-weight:800}
 @media(max-width:860px){.assistant-panel{max-height:min(650px,calc(100dvh - 145px))}}
+
+.assistant-demo-note{padding:9px 10px;border-radius:8px;background:#fff5e3;color:#71470b;font-size:.76rem;line-height:1.4}

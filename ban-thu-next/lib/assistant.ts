@@ -1,6 +1,7 @@
 import { contactBarSlug } from './model.ts'
 import { store } from './runtime.ts'
 import { StoreError } from './store.ts'
+import type { Product } from './store.ts'
 import { colorHref, colorPhoto, displayProductPhoto, productColorOptions } from './product-colors.ts'
 
 type Message = { role: 'user' | 'assistant'; content: string }
@@ -56,17 +57,76 @@ const schema = {
 function safeText(value: unknown, max: number) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
-export async function assistantReply(input: unknown, request: Request) {
+
+function demoConsultation(messages: Message[], products: Product[]) {
+  const users = messages.filter(m=>m.role==='user')
+  const current = users.at(-1)?.content.toLowerCase() || ''
+  const history = users.map(m=>m.content).join(' ').toLowerCase()
+  const pick = (id:string,note:string,key='') => {
+    const p = products.find(item=>item.id===id)
+    if (!p) return []
+    const color = productColorOptions(p).find(c=>c.key===key)
+    const base = '/san-pham/'+p.slug
+    return [{title:p.title,sku:p.sku,href:color?colorHref(base,color.key):base,image:color?colorPhoto(p,color.key)||'':displayProductPhoto(p),color:color?.name||'',note,price:null}]
+  }
+  let reply = '', cards: ReturnType<typeof pick> = [], followups:string[]=[]
+  const isWholesale = /chủ shop|cửa hàng|đại lý|giá sỉ|nhập hàng|nhập sạc/.test(history)
+  const isBank = /lensmate|airfan|dự phòng/.test(history)
+  const isCharger = /bộ sạc|củ sạc|30w|65w|20w|iphone/.test(history)
+  if (/bảo hành|đổi trả|lỗi kỹ thuật/.test(current)) {
+    reply = 'Dạ, anh/chị đang cần bảo hành sản phẩm nào và gặp lỗi gì? Em sẽ giúp xác định thông tin cần chuẩn bị để nhân viên kiểm tra.\n\nAnh/chị chuẩn bị tên/mã sản phẩm, mô tả tình trạng lỗi và thông tin mua hàng để gửi riêng cho cửa hàng. Em chưa có chính sách được duyệt cho từng mẫu nên không thể cam kết đổi mới hoặc thời hạn bảo hành.\n\nAnh/chị bấm Liên hệ để nhân viên kiểm tra chính xác nhé.'
+    followups=['Sạc không vào pin','Cáp sạc chập chờn','Liên hệ nhân viên']
+  } else if (isWholesale || /báo giá|giá bao nhiêu|mua hàng|đặt hàng/.test(current)) {
+    const product = /lensmate/.test(history)?'Lensmate':/airfan/.test(history)?'AirFan PRO':/65w|gold/.test(history)?'Gold Edition 65W':/30w/.test(history)?'củ sạc 30W':'phụ kiện'
+    const count = history.match(/\b\d+\s*(?:cái|bộ|chiếc|sản phẩm)\b/)?.[0]
+    reply = (isWholesale?'Dạ, nếu anh/chị nhập cho cửa hàng, em ưu tiên tìm đúng mẫu có nhu cầu và dễ tư vấn cho khách lẻ.':'Dạ, em hỗ trợ anh/chị chuẩn bị yêu cầu báo giá.')+'\n\n• Sản phẩm quan tâm: '+product+'\n• Số lượng: '+(count||'anh/chị cho em biết số lượng dự kiến')+'\n• Màu sắc: '+(/màu đỏ|đỏ/.test(history)?'đỏ':'anh/chị chọn màu hoặc yêu cầu phối màu')+'\n\nEm không tự báo giá, chiết khấu hoặc xác nhận tồn kho. Anh/chị gửi các thông tin trên qua mục Liên hệ / Báo giá sỉ để nhân viên xác nhận giá thực tế.'
+    followups = isWholesale?['Nhập 100 bộ','Tư vấn các mẫu dễ bán','Chọn loại dây C-C']:['Muốn mua 1 cái','Cần tư vấn mẫu khác','Hỏi chế độ bảo hành']
+    if(product==='Lensmate') cards=pick('slm-pb10-02','Mẫu khách đang quan tâm',/đỏ/.test(history)?'do':'')
+    else if(product==='AirFan PRO') cards=pick('slm-bp10-01','Mẫu khách đang quan tâm',/xanh/.test(history)?'xanh':'')
+    else if(product==='Gold Edition 65W') cards=pick('slm-pd65g-01','Bộ sạc 3 cổng')
+    else if(product==='củ sạc 30W') cards=pick('slm-pd30-06','Củ sạc một cổng USB-C')
+  } else if (isBank) {
+    const red=/màu đỏ|lensmate đỏ|chọn đỏ/.test(current)
+    const blue=/màu xanh|airfan xanh/.test(current)
+    const travel=/du lịch|máy bay|đi xa/.test(history)
+    const lens=products.find(p=>p.id==='slm-pb10-02'), fan=products.find(p=>p.id==='slm-bp10-01')
+    if (red && lens) {
+      reply='Dạ, Lensmate màu đỏ là lựa chọn hợp lý nếu anh/chị muốn sạc dự phòng gọn với dây tích hợp. Mẫu SLM-PB10-02 có dung lượng 10.000mAh, sạc có dây tối đa 22,5W, không dây tối đa 15W, dây USB-C và Lightning tích hợp.\n\nEm hiển thị đúng bản đỏ đã có ảnh sản phẩm. Nếu muốn sử dụng sạc không dây, anh/chị cần kiểm tra thiết bị và ốp lưng có hỗ trợ phù hợp. Anh/chị muốn mua lẻ hay lấy số lượng?'
+      cards=pick('slm-pb10-02','Dây tích hợp, phù hợp mang theo hằng ngày','do');followups=['Mua 1 cái','Báo giá 10 cái','So sánh với AirFan PRO']
+    } else if (lens && fan) {
+      reply='Dạ, hai mẫu này đều có dung lượng cell 10.000mAh, công suất sạc có dây tối đa 22,5W và không dây tối đa 15W. Điểm khác nhau chính nằm ở cách sử dụng:\n\n• Lensmate (SLM-PB10-02): có dây USB-C và Lightning tích hợp, hợp nhu cầu di chuyển và hạn chế dây rời.\n• AirFan PRO (SLM-BP10-01): có quạt tản nhiệt, giá đỡ điện thoại, tiện khi vừa sạc vừa sử dụng máy trên bàn.\n\nNếu ưu tiên gọn tiện, em nghiêng về Lensmate. Nếu thường xuyên xem nội dung khi sạc, AirFan PRO đáng cân nhắc. '+(travel?'Nếu đi máy bay, kiểm tra quy định của hãng và nhãn pin trước khi khởi hành. ':'')+'Anh/chị đang dùng dòng điện thoại nào?'
+      cards=[...pick('slm-pb10-02','Dây USB-C/Lightning tích hợp'),...pick('slm-bp10-01','Quạt tản nhiệt và giá đỡ',blue?'xanh':'')]
+      followups=['Chọn Lensmate màu đỏ','Tôi muốn AirFan màu xanh','Tôi dùng iPhone 16']
+    }
+  } else if (isCharger) {
+    const needsMulti=/laptop|macbook|nhiều cổng|3 cổng|65w/.test(history)
+    const isSpecific=/iphone\s*(?:1[5-9]|2[0-9])/i.test(history)
+    reply='Dạ, để chọn bộ sạc phù hợp cần phân biệt công suất tối đa của củ với mức máy thực sự nhận. Điện thoại sẽ thương lượng công suất theo chuẩn hỗ trợ và cáp sử dụng.\n\n'+(isSpecific?'Dòng iPhone anh/chị nêu sử dụng USB-C; nên chọn củ USB-C PD và cáp USB-C to USB-C.\n\n':'Anh/chị cho em biết model máy hoặc cổng sạc đang dùng nhé.\n\n')+'• Nano E3C 20W: một cổng USB-C, PD, phù hợp nhu cầu sạc một thiết bị.\n• NextGen GS 30W: USB-C, GaN, PD/QC/PPS, có thêm dư địa công suất nếu thiết bị hỗ trợ.\n• Gold Edition GS 65W: phù hợp nhu cầu nhiều thiết bị với 2 cổng USB-C + 1 USB-A; khi dùng hai cổng C chia 45W + 20W.\n\n'+(needsMulti?'Em ưu tiên Gold Edition nếu cần nhiều cổng, nhưng cần đối chiếu công suất yêu cầu của laptop.':'Nếu chỉ sạc một điện thoại, 20W hoặc 30W là nhóm nên cân nhắc trước. Anh/chị ưu tiên gọn nhẹ hay cần sạc nhiều thiết bị?')
+    cards=needsMulti?[...pick('slm-pd65g-01','3 cổng; tổng tối đa 65W'),...pick('slm-pd30-06','Một cổng USB-C 30W')]:[...pick('slm-wc-e3c-w','20W PD; một cổng USB-C'),...pick('slm-pd30-06','30W GaN, PD/QC/PPS'),...pick('slm-pd65g-01','Nhiều cổng, phù hợp sạc nhiều thiết bị')]
+    followups=['Tôi cần sạc cả laptop','Tôi chỉ sạc điện thoại','Xin báo giá']
+  }
+  if (!reply) {
+    const category = /tai nghe|airpods/.test(history)?'Tai nghe':/quạt/.test(history)?'Quạt cầm tay':/cường lực|kính/.test(history)?'Kính cường lực':/dây|cáp/.test(history)?'Cáp sạc':''
+    const matches=products.filter(p=>category&&p.category===category).slice(0,3)
+    reply=category?'Dạ, với '+category.toLowerCase()+', em sẽ ưu tiên đúng model và nhu cầu sử dụng. Anh/chị cho em biết dòng điện thoại, ngân sách và tính năng cần nhất để chọn đúng mẫu. Một số mẫu có trong danh mục ở dưới; thông số cụ thể cần đối chiếu trước khi mua.':'Dạ, cho em biết anh/chị dùng dòng máy nào và đang tìm củ sạc, cáp sạc, sạc dự phòng, tai nghe hay kính cường lực nhé. Nếu là chủ shop, anh/chị cho thêm nhóm sản phẩm và số lượng dự kiến.'
+    cards = matches.flatMap(p=>pick(p.id,p.summary.slice(0,110)))
+    followups=['Tư vấn bộ sạc iPhone 16','So sánh Lensmate và AirFan PRO','Tôi là chủ shop, muốn nhập sạc']
+  }
+  return {reply,products:cards.slice(0,3),followups,mode:'demo-preview'}
+}
+
+export async function assistantReply(input: unknown, request: Request, sample = false) {
   const preview = assistantPreview()
   if (!preview && !assistantEnabled()) throw new StoreError('Trợ lý chưa được bật.', 404)
   if (preview && (!process.env.VERCEL_URL || request.headers.get('origin') !== 'https://' + process.env.VERCEL_URL)) throw new StoreError('Vui lòng mở đúng link xem trước để thử AI.', 403)
   const messages = parseMessages(input)
   const key = preview ? (request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN) : process.env.OPENAI_API_KEY
   const model = preview ? 'openai/gpt-5-mini' : process.env.PK665_ASSISTANT_MODEL
-  if (!key || !model) throw new StoreError('Bản thử chưa được cấp quyền mô hình AI. Vui lòng liên hệ quản trị.', 503)
-  limit(request)
   const data = await store()
   const [products, pages, banners] = await Promise.all([data.products(), data.publicItems('page'), data.publicItems('banner')])
+  if (preview && (sample || !key || !model)) return demoConsultation(messages,products)
+  if (!key || !model) throw new StoreError('Trợ lý chưa được kết nối.',503)
+  limit(request)
   const contact = banners.find(item => item.slug === contactBarSlug && !item.archived)
   const knowledge = {
     contact: contact && { address: contact.summary, hotline: contact.body },
@@ -82,6 +142,7 @@ export async function assistantReply(input: unknown, request: Request) {
   })
   if (!response.ok) {
     console.warn('665 assistant provider status',response.status)
+    if (preview && [401,402,403].includes(response.status)) return demoConsultation(messages,products)
     throw new StoreError(response.status===402 || response.status===403 ? 'Tài khoản AI chưa có quyền hoặc hạn mức sử dụng. Vui lòng liên hệ quản trị.' : 'Trợ lý đang bận. Anh/chị vui lòng thử lại hoặc liên hệ nhân viên.', 503)
   }
   const result = await response.json() as { output?: { type:string; content?: {type:string;text?:string}[] }[] }
