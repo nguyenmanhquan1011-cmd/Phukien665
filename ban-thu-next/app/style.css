@@ -542,7 +542,7 @@ td .admin-form input { max-width: 85px; }
 .home-categories .category-carousel { max-width:1320px; }
 .home-categories .category-orbit { height:clamp(240px,34vw,470px); }
 .home-categories .category-orbit::before { inset:62% 7% 6%; border:1px solid #b98c43; background:radial-gradient(ellipse,#b8833019,transparent 72%); box-shadow:0 8px 36px #d9a7491c; }
-.home-categories .category-orbit-item { top:52%; width:clamp(115px,29%,365px); opacity:1; filter:brightness(var(--orbit-opacity)); will-change:transform,filter; }
+.home-categories .category-orbit-item { top:52%; width:clamp(115px,29%,365px); opacity:var(--orbit-opacity); will-change:transform,opacity; }
 .home-categories .category-orbit-link::after { background:#0008; }
 .home-categories .category-orbit-link img { filter:drop-shadow(0 16px 14px #0008); }
 .home-categories .category-orbit-link.is-active img { filter:drop-shadow(0 16px 14px #0008); }
@@ -894,3 +894,7 @@ body { line-height:1.45; }
 /* Featured product artwork uses consistent breathing room, without changing cards elsewhere. */
 .home-products .product-tile .product-media { padding:11%; }
 @media(max-width:730px) { .home-products .product-tile .product-media { padding:11%; } }
+
+.catalog-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:14px 0 20px; }
+.catalog-pagination .button { min-width:42px; justify-content:center; }
+.catalog-pagination .is-current { background:#231a10; color:#fff; border-color:#a67c42; }

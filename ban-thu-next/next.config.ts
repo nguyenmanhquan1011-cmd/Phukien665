@@ -9,6 +9,9 @@ const config: NextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       ] },
+      { source: '/media/:path*', headers: [
+        { key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=1800' },
+      ] },
       { source: '/tra-cuu/:path*', headers: [
         { key: 'Referrer-Policy', value: 'no-referrer' },
         { key: 'Cache-Control', value: 'private, no-store' },

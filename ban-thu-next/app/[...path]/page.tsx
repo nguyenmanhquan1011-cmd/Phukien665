@@ -8,7 +8,7 @@ import { isReadOnlyPreview, store } from '../../lib/runtime'
 import type { Kind } from '../../lib/model'
 export const dynamic = 'force-dynamic'
 
-type Props = { params: Promise<{ path?: string[] }>; searchParams: Promise<Query> }
+type Props = { params: Promise<{ path: string[] }>; searchParams: Promise<Query> }
 const paths: Record<string, Kind> = { 'san-pham': 'product', 'bai-viet': 'article', 'khuyen-mai': 'banner' }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

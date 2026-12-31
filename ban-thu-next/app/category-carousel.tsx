@@ -35,7 +35,6 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
   const [reducedMotion, setReducedMotion] = useState(false)
   const [target, setTarget] = useState<number | null>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const homeOrbit = useRef(false)
   const [pageVisible, setPageVisible] = useState(true)
   const elements = useRef<(HTMLLIElement | null)[]>([])
   const phase = useRef(0)
@@ -55,8 +54,7 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
       const style = orbitStyle(index, position, total)
       // Update composited properties directly rather than invalidating inherited CSS variables.
       element.style.transform = `translate3d(calc(-50% + ${style['--orbit-x']}cqw), calc(-50% + ${style['--orbit-y']}), 0) scale(${style['--orbit-scale']})`
-      if (homeOrbit.current) element.style.filter = `brightness(${style['--orbit-opacity']})`
-      else element.style.opacity = String(style['--orbit-opacity'])
+      element.style.opacity = String(style['--orbit-opacity'])
       const z = String(style.zIndex)
       if (element.style.zIndex !== z) element.style.zIndex = z
     })
@@ -74,7 +72,6 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
     motion.addEventListener('change', updateMotion)
     const observer = new IntersectionObserver(entries => setVisible(entries[0].isIntersecting), { threshold: 0.35 })
     if (stage.current) {
-      homeOrbit.current = Boolean(stage.current.closest('.home-categories'))
       observer.observe(stage.current)
     }
     const updatePageVisibility = () => setPageVisible(!document.hidden)

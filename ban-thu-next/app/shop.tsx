@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { cache } from 'react'
+import { publicProducts, publicContent } from '../lib/storefront-data'
 import { CategoryCarousel } from './category-carousel'
 import type { CategoryItem } from './category-carousel'
 import type { CategoryArtKind } from './category-art'
@@ -15,11 +15,6 @@ import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
 import { colorHref, colorPhoto, displayProductPhoto, productColorOptions } from '../lib/product-colors'
 import { sectionNames } from '../lib/public-site'
-
-// Share live catalogue and content reads only within the current server render.
-// Never cache stock, prices, or CMS content across separate requests.
-const publicProducts = cache(async () => (await store()).products())
-const publicContent = cache(async (kind: 'banner' | 'menu') => (await store()).publicItems(kind))
 
 const mobileHeroMedia = '(max-width: 860px)'
 const isDraft = () => isReadOnlyPreview() || process.env.VERCEL_ENV === 'preview'
@@ -264,7 +259,21 @@ export async function Catalog({ query }: { query: Query }) {
   if(q&&!sort) shown.sort((a,b)=>searchRank({title:b.title,sku:b.sku,category:b.category,text:searchable(b)},q)-searchRank({title:a.title,sku:a.sku,category:a.category,text:searchable(a)},q))
   if (hasPrices && sort === 'asc') shown.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))
   if (hasPrices && sort === 'desc') shown.sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
-  return <div className="wrap inner"><Crumbs title="Phụ kiện" /><div className="page-heading"><h1>{cat || 'Tất cả phụ kiện'}</h1><p>{shown.length} sản phẩm{q ? ' cho “' + q + '”' : ''}</p></div>
+  // Render a bounded page of cards and keep comparison across every matching product.
+  const pageSize = 18
+  const pageCount = Math.max(1, Math.ceil(shown.length / pageSize))
+  const requestedPage = Number.parseInt(param(query, 'trang') || '1', 10) || 1
+  const page = Math.max(1, Math.min(pageCount, requestedPage))
+  const visibleProducts = shown.slice((page - 1) * pageSize, page * pageSize)
+  const pageHref = (value: number) => {
+    const params = new URLSearchParams()
+    for (const [key, val] of Object.entries(query)) {
+      if (key !== 'trang' && typeof val === 'string' && val) params.set(key, val)
+    }
+    if (value > 1) params.set('trang', String(value))
+    return '/san-pham' + (params.size ? '?' + params.toString() : '')
+  }
+  return <div className="wrap inner"><Crumbs title="Phụ kiện" /><div className="page-heading"><h1>{cat || 'Tất cả phụ kiện'}</h1><p>{shown.length} sản phẩm{q ? ' cho “' + q + '”' : ''}{pageCount > 1 && ` · Trang ${page}/${pageCount}`}</p></div>
     <div className="catalog-layout">
       <FilterDisclosure><form className="filter panel" action="/san-pham">
         <h2>Bộ lọc</h2>
@@ -279,7 +288,7 @@ export async function Catalog({ query }: { query: Query }) {
         <label className="check"><input type="checkbox" name="ton" value="1" defaultChecked={stock} /> Chỉ hiện còn hàng</label>
         <button className="button primary">Áp dụng</button><Link href="/san-pham">Xóa bộ lọc</Link>
       </form></FilterDisclosure>
-      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(product=>({title:product.title,sku:product.sku,slug:product.slug,category:product.category,price:product.price,summary:cleanSummary(product.summary,product.sku),compatibility:product.compatibility,image:displayProductPhoto(product),colors:productColorOptions(product),specs:compareSpecs(product.body)}))} /><div className="product-grid">{shown.map(product => <ProductCard product={product} key={product.id} />)}</div></> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
+      <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(product=>({title:product.title,sku:product.sku,slug:product.slug,category:product.category,price:product.price,summary:cleanSummary(product.summary,product.sku),compatibility:product.compatibility,image:displayProductPhoto(product),colors:productColorOptions(product),specs:compareSpecs(product.body)}))} /><div className="product-grid">{visibleProducts.map(product => <ProductCard product={product} key={product.id} />)}</div>{pageCount > 1 && <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">{page > 1 && <Link prefetch={false} href={pageHref(page - 1)} className="button secondary">‹ Trước</Link>}{Array.from({length:pageCount},(_,i)=>i+1).filter(i=>i===1||i===pageCount||Math.abs(i-page)<=1).map(i=><Link prefetch={false} key={i} className={'button secondary'+(page===i?' is-current':'')} href={pageHref(i)} aria-current={page===i?'page':undefined} aria-label={'Trang '+i}>{i}</Link>)}{page < pageCount && <Link prefetch={false} href={pageHref(page + 1)} className="button secondary">Sau ›</Link>}</nav>}</> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
     </div></div>
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
