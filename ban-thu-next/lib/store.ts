@@ -555,8 +555,10 @@ export class Store {
     })
   }
   async contact(input: Record<string, unknown>, onCreated?: (notice: { id: string; name: string; phone: string; message: string; kind: 'wholesale' | 'support' }) => void) {
-    const name = text(input.name, 120), phone = text(input.phone, 30), message = text(input.message, 2000)
+    const name = text(input.name, 120), phone = text(input.phone, 30)
     const kind = input.kind === 'wholesale' ? 'wholesale' : 'support'
+    // A wholesale lead needs only a valid name and phone; optional details may be added later.
+    const message = text(input.message, 2000) || (kind === 'wholesale' ? 'Khách muốn được liên hệ báo giá, chưa chọn sản phẩm hoặc ghi chú.' : '')
     if (!name || !/^[+\d ()-]{8,24}$/.test(phone) || !message) throw new StoreError('Hãy kiểm tra tên, số điện thoại và nội dung.')
     const birthday = kind === 'wholesale' ? birthDate(input.birthDate) : null
     const fields = [name, phone, message, kind]
