@@ -945,3 +945,27 @@ body { line-height:1.45; }
   .consult-cta small { display:none; }
 }
 @media(max-width:355px) { .consult-cta { font-size:.72rem; } }
+
+
+/* A compact double heartbeat highlights consultation without reflow or layout shift. */
+@keyframes consult-heartbeat {
+  0%, 32%, 58%, 100% { transform:scale(1); }
+  15% { transform:scale(var(--consult-beat,1.055)); }
+  43% { transform:scale(var(--consult-beat,1.055)); }
+}
+.consult-advice, .hero-scene-message .hero-consult {
+  position:relative;
+  transform-origin:center;
+  animation:consult-heartbeat 2.6s ease-in-out infinite;
+  box-shadow:0 3px 12px #e7712140;
+}
+.hero-scene-message .hero-consult { animation-delay:.65s; }
+.consult-advice:hover, .consult-advice:focus-visible,
+.hero-scene-message .hero-consult:hover, .hero-scene-message .hero-consult:focus-visible {
+  animation:none;
+  transform:none;
+}
+@media(max-width:860px) { .consult-advice { --consult-beat:1.035; } }
+@media(prefers-reduced-motion:reduce) {
+  .consult-advice, .hero-scene-message .hero-consult { animation:none; transform:none; }
+}
