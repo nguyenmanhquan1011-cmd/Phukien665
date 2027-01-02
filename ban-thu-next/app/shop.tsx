@@ -62,6 +62,7 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
   const contact = contactPreview ?? banners.find(item => item.slug === contactBarSlug)
   // Approved direct Zalo consultation number; independent of hotline order.
   const zaloPhone = '0842035888'
+  const quotePage = section === 'ban-si'
   const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:displayProductPhoto(product)||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
   const approvedMenu = menu.flatMap(item => {
     try {
@@ -90,12 +91,12 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     </header>
     {isDraft() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
     {demo() && !isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản thử nghiệm · Giá, tồn kho, phí giao và đơn hàng là dữ liệu thử</div></div>}
-    {!['thanh-toan','gio-hang','tra-cuu'].includes(section) && <section className="consult-banner" aria-label="Tư vấn và báo giá">
+    {!['thanh-toan','gio-hang','tra-cuu'].includes(section) && <section className={'consult-banner' + (quotePage ? ' consult-banner-quote-page' : '')} aria-label={quotePage ? 'Báo giá và liên hệ Zalo' : 'Tư vấn và báo giá'}>
       <div className="wrap consult-banner-inner">
-        <div className="consult-banner-copy"><strong>Cần tư vấn chọn mẫu?</strong><span>Hỏi giá lẻ, giá sỉ và chọn đúng phụ kiện.</span></div>
+        <div className="consult-banner-copy"><strong>{quotePage ? 'Cần báo giá sản phẩm?' : 'Cần tư vấn chọn mẫu?'}</strong><span>{quotePage ? 'Chọn sản phẩm và số lượng để nhận báo giá.' : 'Hỏi giá lẻ, giá sỉ và chọn đúng phụ kiện.'}</span></div>
         <div className="consult-banner-actions">
-          <Link prefetch={false} className="consult-cta consult-advice" href="/lien-he"><span className="consult-icon" aria-hidden="true">?</span><span>Tư vấn chọn mẫu</span></Link>
-          <Link prefetch={false} className="consult-cta consult-quote" href="/ban-si"><span className="consult-icon" aria-hidden="true">₫</span><span>Yêu cầu báo giá</span></Link>
+          {!quotePage && <Link prefetch={false} className="consult-cta consult-advice" href="/lien-he"><span className="consult-icon" aria-hidden="true">?</span><span>Tư vấn chọn mẫu</span></Link>}
+          {quotePage ? <a className="consult-cta consult-quote consult-quote-beat" href="#yeu-cau-bao-gia"><span className="consult-icon" aria-hidden="true">₫</span><span>Yêu cầu báo giá</span></a> : <Link prefetch={false} className="consult-cta consult-quote" href="/ban-si"><span className="consult-icon" aria-hidden="true">₫</span><span>Yêu cầu báo giá</span></Link>}
           {zaloPhone ? <a className="consult-cta consult-zalo" href={'https://zalo.me/' + zaloPhone} target="_blank" rel="noopener noreferrer" aria-label={'Chat Zalo cửa hàng ' + zaloPhone + ' (mở cửa sổ mới)'}><span className="consult-icon consult-chat-icon" aria-hidden="true">Zalo</span><span>Chat Zalo <small>{zaloPhone}</small></span></a> : <Link prefetch={false} className="consult-cta consult-zalo" href="/lien-he"><span className="consult-icon consult-chat-icon" aria-hidden="true">Zalo</span><span>Liên hệ Zalo</span></Link>}
         </div>
       </div>
