@@ -972,3 +972,22 @@ body { line-height:1.45; }
 
 /* Keep the selected Zalo hotline readable on small screens, too. */
 @media(max-width:860px) { .consult-zalo small { display:block; font-size:.66rem; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; } }
+
+
+/* The quote page has one focused action plus direct Zalo contact. */
+.consult-banner-quote-page .consult-quote-beat {
+  color:#251307; background:#ff8528; border-color:#ff8528;
+  box-shadow:0 3px 12px #e7712140;
+  position:relative; transform-origin:center;
+  animation:consult-heartbeat 2.6s ease-in-out infinite;
+}
+.consult-banner-quote-page .consult-quote-beat:hover,
+.consult-banner-quote-page .consult-quote-beat:focus-visible { animation:none; transform:none; background:#ffaa5e; }
+#yeu-cau-bao-gia { scroll-margin-top:175px; }
+@media(max-width:860px) {
+  .consult-banner-quote-page .consult-banner-actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .consult-banner-quote-page .consult-quote-beat { --consult-beat:1.035; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .consult-banner-quote-page .consult-quote-beat { animation:none; transform:none; }
+}
