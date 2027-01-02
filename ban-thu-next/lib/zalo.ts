@@ -7,18 +7,32 @@ export const zaloConfigured = () => process.env.VERCEL_ENV === 'production' && B
 async function botCall(method: 'getUpdates' | 'sendMessage', body: Record<string, unknown>) {
   const token = process.env.PK665_ZALO_BOT_TOKEN?.trim()
   if (!zaloConfigured() || !token) throw new StoreError('Chưa cấu hình Bot Token cho website chính thức.', 409)
+  // Zalo documents a literal bot token in the path (including the colon).
+  // Restrict the alphabet to avoid path injection; never log credentials.
+  if (!/^[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$/.test(token)) throw new StoreError('Bot Token không đúng định dạng. Kiểm tra lại Token đầy đủ trong Vercel.', 409)
+  let response: Response
   try {
-    const response = await fetch('https://bot-api.zaloplatforms.com/bot' + encodeURIComponent(token) + '/' + method, {
+    response = await fetch('https://bot-api.zaloplatforms.com/bot' + token + '/' + method, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(9000),
+      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(4500),
     })
-    const value = await response.json()
-    if (!response.ok || value?.ok !== true) throw new Error()
-    return value.result
   } catch {
-    // Do not expose a URL containing the token or the provider's response.
-    throw new StoreError('Zalo chưa phản hồi thành công. Kiểm tra Bot, kết nối hoặc hạn mức và thử lại.', 502)
+    console.warn('Zalo API transport failed', method)
+    throw new StoreError('Không kết nối được máy chủ Zalo. Vui lòng thử lại.', 409)
   }
+  let value
+  try { value = await response.json() } catch {
+    console.warn('Zalo API non-JSON', method, response.status)
+    throw new StoreError('Máy chủ Zalo trả phản hồi không hợp lệ (HTTP ' + response.status + ').', 409)
+  }
+  if (!response.ok || value?.ok !== true) {
+    const providerCode = Number(value?.error_code ?? value?.code)
+    console.warn('Zalo API rejected', method, response.status, Number.isFinite(providerCode) ? providerCode : 'unknown')
+    if (response.status === 401 || response.status === 403 || providerCode === 401 || providerCode === 403) throw new StoreError('Zalo từ chối xác thực Bot. Kiểm tra Token trên Vercel.', 409)
+    if (method === 'getUpdates' && response.ok && !value?.result) throw new StoreError('Chưa nhận được mã từ Bot. Gửi lại mã và thử tiếp.', 409)
+    throw new StoreError('Zalo chưa tiếp nhận yêu cầu (HTTP ' + response.status + (Number.isFinite(providerCode) ? ', mã ' + providerCode : '') + ').', 409)
+  }
+  return value.result
 }
 
 export async function sendZaloText(chatId: string, text: string) {
@@ -27,7 +41,7 @@ export async function sendZaloText(chatId: string, text: string) {
 
 export async function pairZalo(code: string) {
   if (!/^665-[0-9a-f]{32}$/.test(code)) throw new StoreError('Mã ghép nối không hợp lệ.')
-  const result = await botCall('getUpdates', { timeout: '4' })
+  const result = await botCall('getUpdates', { timeout: 1 })
   const message = result?.message
   if (result?.event_name !== 'message.text.received' || message?.text?.trim() !== code ||
       message?.chat?.chat_type !== 'PRIVATE' || message?.from?.is_bot === true ||
