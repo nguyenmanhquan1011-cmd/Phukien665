@@ -60,8 +60,8 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     contactPreview ? Promise.resolve([contactPreview]) : publicContent('banner'), publicProducts(), publicContent('menu'),
   ])
   const contact = contactPreview ?? banners.find(item => item.slug === contactBarSlug)
-  const contactPhones = [...new Set((contact?.body.match(/\b0(?:[ .]?\d){9}\b/g) || []).map(phone => phone.replace(/\D/g, '')))]
-  const zaloPhone = contactPhones[0]
+  // Approved direct Zalo consultation number; independent of hotline order.
+  const zaloPhone = '0842035888'
   const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:displayProductPhoto(product)||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
   const approvedMenu = menu.flatMap(item => {
     try {
