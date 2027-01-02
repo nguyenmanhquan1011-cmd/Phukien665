@@ -314,7 +314,10 @@ export function ZaloSettings({ configured, connected: initialConnected }: { conf
     if (busy) return
     setBusy(true); setError(''); setStatus('')
     try {
-      const result = await post('admin/zalo', { action: name, code })
+      const response = await fetch('/api/admin/zalo', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: name, code }), cache: 'no-store' })
+      let result
+      try { result = await response.json() } catch { throw new Error('Máy chủ website chưa phản hồi đúng (HTTP ' + response.status + '). Vui lòng thử lại.') }
+      if (!response.ok) throw new Error(result.message || 'Không thể ghép nối Zalo.')
       setConnected(Boolean(result.connected))
       setStatus(name === 'disconnect' ? 'Đã ngừng gửi thông báo.' : name === 'pair' ? 'Đã kết nối. Hãy kiểm tra tin nhắn xác nhận trong Zalo.' : 'Zalo đã tiếp nhận tin nhắn thử.')
       if (name === 'pair') setCode('')
@@ -327,7 +330,7 @@ export function ZaloSettings({ configured, connected: initialConnected }: { conf
     {!configured && <p className="notice">Chủ cửa hàng cần cài biến bảo mật PK665_ZALO_BOT_TOKEN tại Vercel (Production), rồi triển khai lại. Không chia sẻ token trong tin nhắn.</p>}
     {configured && !connected && <>
       <button type="button" className="button secondary" disabled={busy} onClick={()=>{setCode('665-'+crypto.randomUUID().replaceAll('-', ''));setError('');setStatus('')}}>Tạo mã ghép nối</button>
-      {code && <><label>Mã ghép nối<input value={code} readOnly /></label><p>Sao chép mã trên, mở cuộc trò chuyện riêng với Bot Phụ Kiện 665 trên Zalo cá nhân và gửi mã đó. Sau đó bấm nút bên dưới.</p><button type="button" className="button primary" disabled={busy} onClick={()=>action('pair')}>{busy?'Đang kết nối…':'Xác nhận kết nối & gửi tin thử'}</button></>}
+      {code && <><label>Mã ghép nối<input value={code} readOnly /></label><button type="button" className="button secondary" onClick={async()=>{try{await navigator.clipboard.writeText(code);setStatus("Đã sao chép mã ghép nối.")}catch{setError("Hãy chọn và sao chép mã trong ô.")}}}>Sao chép mã</button><p>Sao chép mã trên, mở cuộc trò chuyện riêng với Bot Phụ Kiện 665 trên Zalo cá nhân và gửi mã đó. Sau đó bấm nút bên dưới.</p><button type="button" className="button primary" disabled={busy} onClick={()=>action('pair')}>{busy?'Đang kết nối…':'Xác nhận kết nối & gửi tin thử'}</button></>}
     </>}
     {connected&&<div className="actions"><button type="button" className="button primary" disabled={busy||!configured} onClick={()=>action('test')}>Gửi tin nhắn thử</button><button type="button" className="button secondary" disabled={busy} onClick={()=>action('disconnect')}>Ngừng nhận thông báo</button></div>}
     {error&&<p className="error" role="alert">{error}</p>}{status&&<p className="notice" role="status">{status}</p>}
