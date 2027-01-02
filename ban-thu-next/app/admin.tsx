@@ -7,8 +7,9 @@ import { sessionName } from '../lib/auth'
 import { contactBarSlug, kindLabel, kindRights, money, normalize, orderLabel, roleLabel, statusLabel, transitions } from '../lib/model'
 import type { Actor, Kind, Version } from '../lib/model'
 import { demo, resource, store } from '../lib/runtime'
+import { zaloConfigured } from '../lib/zalo'
 import { birthdayWindow, StoreError } from '../lib/store'
-import { AdminForm, CsvImport, DraftEditor, Login } from './admin-client'
+import { AdminForm, CsvImport, DraftEditor, Login, ZaloSettings } from './admin-client'
 import { ProductReview } from './product-review'
 import { Brand, Home, ShopFrame, param } from './shop'
 import type { Query } from './shop'
@@ -67,6 +68,7 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
     { path: 'khach-hang', label: 'Khách hàng', icon: '◎', show: maySeeContacts },
     { path: 'sinh-nhat', label: 'Sắp sinh nhật', icon: '✧', show: maySeeContacts },
     ...visibleGroups.filter(group => ['seo', 'mang-xa-hoi'].includes(group.path)).map(group => ({ ...group, show: true })),
+    { path: 'zalo', label: 'Thông báo Zalo', icon: '↗', show: owner },
     { path: 'ket-noi', label: 'Kết nối MCP', icon: '⤢', show: owner },
     { path: 'nhat-ky', label: 'Nhật ký', icon: '≡', show: owner },
   ].filter(item => item.show)
@@ -215,6 +217,8 @@ export async function Admin({ path, query }: { path: string[]; query: Query }) {
           <label>Trạng thái<select name="status" defaultValue={row.status}>{Object.entries(contactLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           <label>Người phụ trách<input name="assigned" defaultValue={row.assigned} /></label><label>Thẻ<input name="tags" defaultValue={row.tags} /></label><label>Ghi chú<textarea name="notes" rows={2} defaultValue={row.notes} /></label>
         </AdminForm></article>)}</div> : <Empty>Chưa có yêu cầu khớp bộ lọc.</Empty>}</>
+  } else if (section === 'zalo' && !id && owner) {
+    body = <ZaloSettings configured={zaloConfigured()} connected={Boolean(await data.zaloChat())} />
   } else if (section === 'ket-noi' && !id && owner) {
     const configured = Boolean(process.env.PK665_OAUTH_ISSUER && process.env.PK665_OAUTH_INTROSPECTION_URL &&
       process.env.PK665_OAUTH_INTROSPECTION_CLIENT && process.env.PK665_OAUTH_INTROSPECTION_SECRET)
