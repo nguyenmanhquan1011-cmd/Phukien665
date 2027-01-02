@@ -9,9 +9,10 @@ import { ProductTile } from './product-tile'
 import { cleanSummary, compareSpecs, matchesSearch, normalizedSearch, searchRank, searchText, specRows } from '../lib/product-ui'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
-import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare, SmartSearch, ProductGallery, PartFinder } from './shop-client'
+import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare, SmartSearch, FastProductDetail, PartFinder } from './shop-client'
+import type { FastDetailRecord } from './shop-client'
 import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
-import { contactBarSlug, isOfferBanner, money, orderLabel } from '../lib/model'
+import { contactBarSlug, isOfferBanner, money, orderLabel, slugify } from '../lib/model'
 import type { Version } from '../lib/model'
 import type { Product } from '../lib/store'
 import { colorHref, colorPhoto, displayProductPhoto, productColorOptions } from '../lib/product-colors'
@@ -300,55 +301,60 @@ export async function Catalog({ query }: { query: Query }) {
 }
 function schema(data: object) { return JSON.stringify(data).replace(/</g, '\\u003c') }
 export async function ProductDetail({ product, query }: { product: Product; query: Query }) {
-  const colors = productColorOptions(product)
-  const selected = colors.find(color => color.key === param(query, 'mau'))
-  const selectedColor = selected?.name.toLowerCase() || ''
-  const selectedPhoto = colorPhoto(product, selected?.key)
-  const originalPhoto = displayProductPhoto(product)
-  const availableColorPhotos = colors.flatMap(color => {
-    const src = colorPhoto(product, color.key)
-    return src ? [{src,label:'Màu '+color.name}] : []
-  })
-  // Keep the approved red Lensmate as the default; for other models use the cutout
-  // already associated with the verified color when available.
-  const defaultPhoto = product.id === 'slm-pb10-02' ? originalPhoto : availableColorPhotos[0]?.src || originalPhoto
-  const image = selected ? selectedPhoto : defaultPhoto
-  const photos = selected
-    ? selectedPhoto ? [{src:selectedPhoto,label:'Màu '+selected.name}] : []
-    : [...new Map([{src:defaultPhoto || '',label:'Ảnh sản phẩm'},...availableColorPhotos].filter(photo=>photo.src).map(photo=>[photo.src,photo])).values()]
-  const specs=specRows(product.body)
-  const compatibilityText = product.compatibility.replace(/(?:^|[\n;])\s*Màu(?: sắc)?\s*:[^\n;]*/gi,'').trim()
-  const title = selectedColor ? product.title + ' màu ' + selectedColor : product.title
-  const colorQuery = selected ? '&mau=' + encodeURIComponent(selected.key) : ''
-  const inquiryHref = '/lien-he?san-pham=' + encodeURIComponent(product.slug) + colorQuery
-  const wholesaleHref = '/ban-si?san-pham=' + encodeURIComponent(product.slug) + colorQuery
-  const currentUrl = siteOrigin() + '/san-pham/' + product.slug
   const allProducts = await publicProducts()
-  const variants = product.family ? allProducts.filter(item => item.family === product.family) : []
+  const family = product.family ? allProducts.filter(item => item.family === product.family) : [product]
+  const members = family.some(item => item.id === product.id) ? family : [product, ...family]
+  // Only public SKU rows may supply a variant photo. Drafts never enter this list.
+  const colors = [...new Map(members.flatMap(item => [
+    ...productColorOptions(item),
+    ...productColorOptions({ ...item, compatibility: 'Màu: ' + item.variant }),
+  ]).map(option => [option.key, option])).values()]
+  const variantKey = (item: Product) => {
+    const key = slugify(item.variant || '')
+    return colors.some(option => option.key === key) ? key : ''
+  }
+  const knownPhoto = (item: Product, key: string) => {
+    const exactMember = members.find(member => variantKey(member) === key)
+    return exactMember ? exactMember.image || undefined : colorPhoto(item, key)
+  }
+  const records: FastDetailRecord[] = members.map(item => {
+    const colorPhotos: Record<string, string> = Object.fromEntries(colors.flatMap(option => {
+      const photo = knownPhoto(item, option.key)
+      return photo ? [[option.key, photo]] : []
+    }))
+    const variant = variantKey(item)
+    const originalPhoto = displayProductPhoto(item)
+    const available = colors.flatMap(option => colorPhotos[option.key] ? [{ src: colorPhotos[option.key], label: 'Màu ' + option.name }] : [])
+    const defaultPhoto = variant && colorPhotos[variant] ? colorPhotos[variant]
+      : item.id === 'slm-pb10-02' ? originalPhoto : available[0]?.src || originalPhoto
+    return {
+      product: { id: item.id, slug: item.slug, title: item.title, sku: item.sku, price: item.price, stock: item.stock, category: item.category, variant: item.variant },
+      variantKey: variant,
+      summary: cleanSummary(item.summary, item.sku),
+      compatibility: item.compatibility.replace(/(?:^|[\n;])\s*Màu(?: sắc)?\s*:[^\n;]*/gi, '').trim(),
+      keySpecs: compareSpecs(item.body),
+      specs: specRows(item.body),
+      colorPhotos,
+      defaultPhotos: [...new Map([{src: defaultPhoto || '', label: 'Ảnh sản phẩm'}, ...available].filter(photo => photo.src).map(photo => [photo.src, photo])).values()],
+    }
+  })
+  const initialColor = colors.find(option => option.key === param(query, 'mau'))?.key || ''
+  const initialRecord = (initialColor && records.find(entry => entry.variantKey === initialColor)) || records.find(entry => entry.product.id === product.id) || records[0]
+  const effectiveColor = initialColor || initialRecord.variantKey
+  const image = effectiveColor ? initialRecord.colorPhotos[effectiveColor] : initialRecord.defaultPhotos[0]?.src
+  const currentUrl = siteOrigin() + '/san-pham/' + product.slug
   const related = allProducts.filter(item => item.id !== product.id && item.category === product.category).slice(0, 4)
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'Product', name: product.title, sku: product.sku,
+    '@context': 'https://schema.org', '@type': 'Product', name: initialRecord.product.title, sku: initialRecord.product.sku,
     ...(product.summary && { description: product.summary }),
     ...(image && { image: new URL(image, siteOrigin()).toString() }),
-    ...(!demo() && product.price !== null && { offers: { '@type': 'Offer', url: currentUrl, price: product.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (product.stock ? 'InStock' : 'OutOfStock') } }),
+    ...(!demo() && initialRecord.product.price !== null && { offers: { '@type': 'Offer', url: currentUrl, price: initialRecord.product.price, priceCurrency: 'VND', availability: 'https://schema.org/' + (initialRecord.product.stock ? 'InStock' : 'OutOfStock') } }),
   }
-  return <div className="wrap inner"><Crumbs title={product.title} listing /><div className="detail-grid">
-    <ProductGallery key={product.id+selectedColor} photos={photos} title={title} emptyLabel={selected ? 'Chưa có ảnh thực tế màu '+selected.name : undefined}/>
-    <div className="detail-info"><span className="eyebrow">{product.category} · {product.sku}</span><h1>{title}</h1><p className="detail-summary">{cleanSummary(product.summary,product.sku)}</p>{compareSpecs(product.body).length>0&&<div className="detail-key-specs">{compareSpecs(product.body).slice(0,3).map(spec=><div key={spec.label}><small>{spec.label}</small><b>{spec.value}</b></div>)}</div>}
-      {variants.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{variants.map(item =>
-        <Link prefetch={false} className="button secondary" aria-current={item.id === product.id ? 'page' : undefined} key={item.id} href={'/san-pham/' + item.slug}>{item.variant || item.sku}</Link>)}</nav></div>}
-      {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(color => <Link prefetch={false} className="button secondary" key={color.key} href={colorHref('/san-pham/' + product.slug, color.key)} aria-current={selected?.key === color.key ? 'page' : undefined}><span className="swatch" style={{ background: color.swatch }} aria-hidden="true" />{color.name}</Link>)}</nav>{selected && !selectedPhoto && <p className="color-photo-note">Chưa có ảnh thực tế của màu này. Liên hệ để xác nhận ảnh và tồn kho.</p>}</div>}
-      <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
-      {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
-      <div className="compatibility"><b>Tương thích và phân loại</b>{colors.length>0&&<p>Màu catalogue: {colors.map(color=>color.name).join(', ')}{selected?' · Đã chọn: '+selected.name:''}</p>}<p>{compatibilityText||'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link prefetch={false} href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
-      <div className="detail-actions">{product.price === null || selected ? <Link prefetch={false} className="button primary" href={inquiryHref}>{product.price === null ? 'Hỏi giá sản phẩm' : 'Xác nhận màu đã chọn'}</Link> : <AddToCart product={product} preview={isDraft()} />}<Link prefetch={false} className="button secondary" href={wholesaleHref}>Báo giá sỉ</Link></div>
-      <div className="detail-assurance"><b>Hỗ trợ trực tiếp tại Phụ Kiện 665</b><div className="assurance-links"><Link prefetch={false} href={inquiryHref}>Tư vấn tương thích</Link><Link prefetch={false} href={inquiryHref}>Hỏi chính sách bảo hành</Link><Link prefetch={false} href="/tra-cuu">Tra cứu đơn hàng</Link></div><p>Giá, tồn kho, vận chuyển và bảo hành cần được xác nhận theo từng mẫu.</p></div>
-    </div>
-  </div>
-  {specs.length>0&&<article className="panel description"><h2>Thông tin sản phẩm</h2><dl className="spec-table">{specs.map((row,index)=><div key={index}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></article>}
-  {related.length > 0 && <section className="related-products"><div className="section-head"><h2>Sản phẩm cùng nhóm</h2><Link prefetch={false} className="text-link" href={categoryLink(product.category)}>Xem thêm →</Link></div><div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div></section>}
-  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema(jsonLd) }} />
-  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Trang chủ', item: siteOrigin() }, { '@type': 'ListItem', position: 2, name: 'Phụ kiện', item: siteOrigin() + '/san-pham' }, { '@type': 'ListItem', position: 3, name: product.title, item: currentUrl }] }) }} />
+  return <div className="wrap inner"><Crumbs title={product.title} listing />
+    <FastProductDetail key={product.id + ':' + initialColor} records={records} colors={colors} initialSlug={product.slug} initialColor={initialColor} preview={isDraft()}/>
+    {related.length > 0 && <section className="related-products"><div className="section-head"><h2>Sản phẩm cùng nhóm</h2><Link prefetch={false} className="text-link" href={categoryLink(product.category)}>Xem thêm →</Link></div><div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div></section>}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema(jsonLd) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Trang chủ', item: siteOrigin() }, { '@type': 'ListItem', position: 2, name: 'Phụ kiện', item: siteOrigin() + '/san-pham/' }, { '@type': 'ListItem', position: 3, name: product.title, item: currentUrl }] }) }} />
   </div>
 }
 export function PublicContent({ item }: { item: Version }) {
