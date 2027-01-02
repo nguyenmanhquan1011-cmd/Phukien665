@@ -898,3 +898,9 @@ body { line-height:1.45; }
 .catalog-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:14px 0 20px; }
 .catalog-pagination .button { min-width:42px; justify-content:center; }
 .catalog-pagination .is-current { background:#231a10; color:#fff; border-color:#a67c42; }
+
+/* Smooth navigation without changing the approved layout or product images. */
+.route-pending { position:fixed; z-index:1000; top:0; left:0; width:32%; height:3px; pointer-events:none; background:#e9a62d; animation:route-progress 1.1s ease-in-out infinite; }
+@keyframes route-progress { from { transform:translateX(-100%); } to { transform:translateX(320%); } }
+@media (prefers-reduced-motion:reduce) { .route-pending { width:100%; animation:none; } }
+@media (max-width:860px) { .home-categories .category-orbit-link img,.home-categories .category-orbit-link.is-active img,.home-categories .category-orbit-link:hover img,.home-categories .category-orbit-link:focus-visible img,.home-categories .category-orbit-link .category-art { filter:drop-shadow(0 6px 5px #0007); transition:none; } .category-orbit-link::after { filter:none; opacity:.55; } }
