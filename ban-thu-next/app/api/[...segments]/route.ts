@@ -54,10 +54,11 @@ export async function GET(request: Request, context: Context) {
     if (path === 'mcp') return new Response(null, { status: 405, headers: { Allow: 'POST', 'WWW-Authenticate': authChallenge() } })
     if (path.startsWith('media/')) {
       const data = await store()
-      const image = await data.media(path.slice(6), await data.actor(sessionToken(request.headers)))
+      const token = sessionToken(request.headers)
+      const image = await data.media(path.slice(6), await data.actor(token))
       if (!image) return json({ message: 'Không tìm thấy ảnh.' }, 404)
       return new Response(new Uint8Array(image.bytes), { headers: {
-        'Content-Type': image.mime, 'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'; sandbox",
+        'Content-Type': image.mime, 'Cache-Control': image.published && !token ? 'private, max-age=30, must-revalidate' : 'private, no-store', 'Vary': 'Cookie', 'Content-Security-Policy': "default-src 'none'; sandbox",
       } })
     }
     if (path === 'products') return json((await (await store()).products()).map(({ id, slug, title, sku, stock, price }) => ({ id, slug, title, sku, stock, price })))
