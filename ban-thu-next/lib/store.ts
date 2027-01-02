@@ -444,6 +444,23 @@ export class Store {
       await this.record(actor, 'settings', key, 'update')
     })
   }
+  async zaloChat(): Promise<string> {
+    const row = await this.db.prepare("SELECT value FROM settings WHERE key='zalo_chat'").get()
+    const value = row ? JSON.parse(String(row.value)) : ''
+    return typeof value === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(value) ? value : ''
+  }
+  async setZaloChat(actor: Actor, chatId: string) {
+    this.require(actor, ['owner'])
+    if (actor.source !== 'web') throw new StoreError('Cấu hình yêu cầu quản trị web.', 403)
+    if (chatId && !/^[A-Za-z0-9._:-]{1,200}$/.test(chatId)) throw new StoreError('Tài khoản Zalo không hợp lệ.')
+    await this.db.transaction(async () => {
+      await this.db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('zalo_chat', JSON.stringify(chatId))
+      await this.record(actor, 'settings', 'zalo_chat', chatId ? 'connect' : 'disconnect')
+    })
+  }
+  async recordZaloNotice(id: string, status: 'sent' | 'failed') {
+    await this.record({ id: 'zalo-bot', role: 'support', source: 'web' }, 'contact', id, 'zalo-' + status)
+  }
   async channels(): Promise<Record<string, string>> {
     const row = await this.db.prepare("SELECT value FROM settings WHERE key='channels'").get()
     return row ? JSON.parse(String(row.value)) : {}
@@ -537,20 +554,24 @@ export class Store {
       await this.record(actor, 'order', id, 'update', [`${old} → ${next}`, note].filter(Boolean).join(' · '))
     })
   }
-  async contact(input: Record<string, unknown>) {
+  async contact(input: Record<string, unknown>, onCreated?: (notice: { id: string; name: string; phone: string; message: string }) => void) {
     const name = text(input.name, 120), phone = text(input.phone, 30), message = text(input.message, 2000)
     const kind = input.kind === 'wholesale' ? 'wholesale' : 'support'
     if (!name || !/^[+\d ()-]{8,24}$/.test(phone) || !message) throw new StoreError('Hãy kiểm tra tên, số điện thoại và nội dung.')
     const birthday = kind === 'wholesale' ? birthDate(input.birthDate) : null
     const fields = [name, phone, message, kind]
     if (birthday) fields.push(birthday)
-    return this.db.transaction(async () => await this.replay('contact', text(input.key, 100), digest(JSON.stringify(fields)), async () => {
+    let created = false
+    const result = await this.db.transaction(async () => await this.replay('contact', text(input.key, 100), digest(JSON.stringify(fields)), async () => {
       const id = randomUUID()
       await this.db.prepare('INSERT INTO contacts(id,kind,name,phone,message,created_at,birth_date) VALUES(?,?,?,?,?,?,?)')
         .run(id, kind, name, phone, message, now(), birthday)
       await this.record({ id: 'guest', role: 'support', source: 'web' }, 'contact', id, 'create')
+      created = true
       return { id }
     }))
+    if (created && kind === 'support') onCreated?.({ id: result.id, name, phone, message })
+    return result
   }
   async contacts(actor: Actor): Promise<Contact[]> {
     this.require(actor, ['owner', 'support', 'sales'])
