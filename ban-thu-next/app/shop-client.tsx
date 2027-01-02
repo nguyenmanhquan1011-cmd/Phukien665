@@ -276,7 +276,7 @@ export function ContactForm({ wholesale, inquiry, preview = false, products = []
     <label>{wholesale ? 'Ghi chú / mã hàng khác' : 'Bạn cần hỗ trợ gì?'}<textarea required={!wholesale || !lines.length} name="message" rows={5} maxLength={2000} defaultValue={wholesale && lines.length ? '' : inquiry} placeholder={wholesale ? 'Yêu cầu thêm về màu, số lượng hoặc giao hàng...' : 'Mô tả sản phẩm hoặc dòng máy cần tư vấn'} /></label>
     {wholesale && <details className="birth-option"><summary>Thông tin nhận quà sinh nhật (không bắt buộc)</summary><label>Ngày sinh<input type="date" name="birthDate" autoComplete="bday" min="0001-01-01" max={todayInVietnam()} /></label></details>}
     {error && <p className="error" role="alert">{error}</p>}
-    {!wholesale && <p className="filter-note">Khi gửi yêu cầu, thông tin liên hệ và nội dung tư vấn được chuyển đến cửa hàng (có thể qua Zalo nội bộ) để hỗ trợ bạn.</p>}
+    <p className="filter-note">Khi gửi yêu cầu, họ tên, số điện thoại và nội dung {wholesale ? 'báo giá' : 'tư vấn'} được chuyển đến cửa hàng (có thể qua Zalo nội bộ) để hỗ trợ bạn.</p>
     {preview && <p className="notice">Bản xem trước: nút gửi chỉ mô phỏng, không gửi dữ liệu đến cửa hàng.</p>}
     <button className="button primary" disabled={busy}>{busy ? 'Đang gửi…' : preview ? 'Kiểm thử gửi yêu cầu' : wholesale ? 'Gửi yêu cầu báo giá' : 'Gửi yêu cầu tư vấn'}</button>
   </form>
