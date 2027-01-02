@@ -44,12 +44,12 @@ export async function pageMetadata(path: string[]): Promise<Metadata> {
   const hidden = { index: false, follow: false }
   if (path[0] === 'admin') return { title: 'Quản trị', robots: hidden }
   if (privateSections.has(path[0])) return { title: sectionNames[path[0]], robots: hidden }
-  const route = await publicRoute(path)
+  const [route, seoEntries] = await Promise.all([publicRoute(path), publicContent('seo')])
   if (!route) return { robots: hidden }
 
   const slug = path.at(-1) ?? 'trang-chu'
   const item = 'item' in route ? route.item : undefined
-  const seo = (await publicContent('seo')).find(entry => entry.slug === slug)
+  const seo = seoEntries.find(entry => entry.slug === slug)
   const title = seo?.seoTitle || item?.seoTitle || seo?.title || item?.title ||
     (route.type === 'section' ? route.title : route.type === 'catalog' ? 'Tất cả phụ kiện' : 'Phụ kiện điện thoại và công nghệ')
   const description = seo?.seoDescription || item?.seoDescription || seo?.summary || item?.summary ||
