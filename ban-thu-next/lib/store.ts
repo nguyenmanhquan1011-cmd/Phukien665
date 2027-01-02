@@ -554,7 +554,7 @@ export class Store {
       await this.record(actor, 'order', id, 'update', [`${old} → ${next}`, note].filter(Boolean).join(' · '))
     })
   }
-  async contact(input: Record<string, unknown>, onCreated?: (notice: { id: string; name: string; phone: string; message: string }) => void) {
+  async contact(input: Record<string, unknown>, onCreated?: (notice: { id: string; name: string; phone: string; message: string; kind: 'wholesale' | 'support' }) => void) {
     const name = text(input.name, 120), phone = text(input.phone, 30), message = text(input.message, 2000)
     const kind = input.kind === 'wholesale' ? 'wholesale' : 'support'
     if (!name || !/^[+\d ()-]{8,24}$/.test(phone) || !message) throw new StoreError('Hãy kiểm tra tên, số điện thoại và nội dung.')
@@ -570,7 +570,7 @@ export class Store {
       created = true
       return { id }
     }))
-    if (created && kind === 'support') onCreated?.({ id: result.id, name, phone, message })
+    if (created) onCreated?.({ id: result.id, name, phone, message, kind })
     return result
   }
   async contacts(actor: Actor): Promise<Contact[]> {
