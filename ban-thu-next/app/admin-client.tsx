@@ -303,3 +303,33 @@ export function CsvImport() {
     {rows.length > 0 && <div className="scroll-table"><table><thead><tr><th>Dòng</th><th>SKU</th><th>Kết quả</th></tr></thead><tbody>{rows.map(row => <tr key={row.row}><td>{row.row}</td><td>{row.sku}</td><td className={row.error ? 'error' : ''}>{row.error || labels[row.status]}</td></tr>)}</tbody></table></div>}
   </div>
 }
+
+export function ZaloSettings({ configured, connected: initialConnected }: { configured: boolean; connected: boolean }) {
+  const [connected, setConnected] = useState(initialConnected)
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
+  async function action(name: 'pair' | 'test' | 'disconnect') {
+    if (busy) return
+    setBusy(true); setError(''); setStatus('')
+    try {
+      const result = await post('admin/zalo', { action: name, code })
+      setConnected(Boolean(result.connected))
+      setStatus(name === 'disconnect' ? 'Đã ngừng gửi thông báo.' : name === 'pair' ? 'Đã kết nối. Hãy kiểm tra tin nhắn xác nhận trong Zalo.' : 'Zalo đã tiếp nhận tin nhắn thử.')
+      if (name === 'pair') setCode('')
+    } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
+  }
+  return <section className="panel form-grid">
+    <h2>Thông báo tư vấn qua Zalo</h2>
+    <p>{configured ? connected ? 'Đã kết nối với Zalo cá nhân.' : 'Chưa ghép tài khoản nhận tin.' : 'Chưa cấu hình Bot Token trên website chính thức.'}</p>
+    <p>Khi khách gửi yêu cầu tư vấn, Bot gửi họ tên, điện thoại, nhu cầu và đường dẫn quản trị vào cuộc trò chuyện riêng đã ghép. Yêu cầu vẫn được lưu ngay cả khi Zalo bị gián đoạn.</p>
+    {!configured && <p className="notice">Chủ cửa hàng cần cài biến bảo mật PK665_ZALO_BOT_TOKEN tại Vercel (Production), rồi triển khai lại. Không chia sẻ token trong tin nhắn.</p>}
+    {configured && !connected && <>
+      <button type="button" className="button secondary" disabled={busy} onClick={()=>{setCode('665-'+crypto.randomUUID().replaceAll('-', ''));setError('');setStatus('')}}>Tạo mã ghép nối</button>
+      {code && <><label>Mã ghép nối<input value={code} readOnly /></label><p>Sao chép mã trên, mở cuộc trò chuyện riêng với Bot Phụ Kiện 665 trên Zalo cá nhân và gửi mã đó. Sau đó bấm nút bên dưới.</p><button type="button" className="button primary" disabled={busy} onClick={()=>action('pair')}>{busy?'Đang kết nối…':'Xác nhận kết nối & gửi tin thử'}</button></>}
+    </>}
+    {connected&&<div className="actions"><button type="button" className="button primary" disabled={busy||!configured} onClick={()=>action('test')}>Gửi tin nhắn thử</button><button type="button" className="button secondary" disabled={busy} onClick={()=>action('disconnect')}>Ngừng nhận thông báo</button></div>}
+    {error&&<p className="error" role="alert">{error}</p>}{status&&<p className="notice" role="status">{status}</p>}
+  </section>
+}
