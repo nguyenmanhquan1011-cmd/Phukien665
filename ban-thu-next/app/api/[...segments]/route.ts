@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { after } from 'next/server'
+import { notifyZaloContact, pairZalo, sendZaloText, zaloConfigured } from '../../../lib/zalo'
 import { admin, login, safeEqual, sessionCookie, sessionToken, verifyOrigin } from '../../../lib/auth'
 import { authChallenge, mcp } from '../../../lib/mcp'
 import { StoreError } from '../../../lib/store'
@@ -100,7 +102,9 @@ export async function POST(request: Request, context: Context) {
     }
     const data = await store()
     if (path === 'checkout') return json(await data.checkout(input), 201)
-    if (path === 'contact') return json(await data.contact(input), 201)
+    if (path === 'contact') return json(await data.contact(input, notice => {
+      if (zaloConfigured()) after(() => notifyZaloContact(data, notice))
+    }), 201)
     if (path === 'logout') {
       await data.logout(sessionToken(request.headers))
       return json({}, 200, { 'Set-Cookie': sessionCookie('') })
@@ -110,6 +114,22 @@ export async function POST(request: Request, context: Context) {
     const id = String(input.id ?? '')
     const version = Number(input.version)
     switch (path) {
+      case 'admin/zalo': {
+        if (actor.role !== 'owner' || actor.source !== 'web') throw new StoreError('Chỉ chủ cửa hàng được kết nối Zalo.', 403)
+        if (input.action === 'disconnect') { await data.setZaloChat(actor, ''); return json({ connected: false }) }
+        if (input.action === 'pair') {
+          const chatId = await pairZalo(String(input.code ?? ''))
+          await data.setZaloChat(actor, chatId)
+          return json({ connected: true })
+        }
+        if (input.action === 'test') {
+          const chatId = await data.zaloChat()
+          if (!chatId) throw new StoreError('Chưa kết nối Zalo cá nhân.', 409)
+          await sendZaloText(chatId, '🔔 Phụ Kiện 665: tin nhắn kiểm tra nhận yêu cầu tư vấn (không có dữ liệu khách hàng).')
+          return json({ connected: true })
+        }
+        throw new StoreError('Thao tác không hợp lệ.')
+      }
       case 'admin/import': return json(await importCsv(data, actor, String(input.csv ?? ''), input.apply === true))
       case 'admin/draft':
         if (!input.content || typeof input.content !== 'object' || Array.isArray(input.content)) throw new StoreError('Thiếu nội dung.')
