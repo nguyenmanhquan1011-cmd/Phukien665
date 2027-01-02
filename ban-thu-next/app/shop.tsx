@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Form from 'next/form'
 import { getImageProps } from 'next/image'
 import { publicProducts, publicContent } from '../lib/storefront-data'
 import { CategoryCarousel } from './category-carousel'
@@ -9,7 +10,7 @@ import { ProductTile } from './product-tile'
 import { cleanSummary, compareSpecs, matchesSearch, normalizedSearch, searchRank, searchText, specRows } from '../lib/product-ui'
 import { ArticleBody } from './article-body'
 import { notFound } from 'next/navigation'
-import { AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare, SmartSearch, FastProductDetail, PartFinder } from './shop-client'
+import { IntentLink, AddToCart, Cart, CartNav, ContactForm, ContactTicker, LegacyNavigation, FilterDisclosure, CatalogCompare, SmartSearch, FastProductDetail, PartFinder } from './shop-client'
 import type { FastDetailRecord } from './shop-client'
 import { demo, isReadOnlyPreview, siteOrigin, store } from '../lib/runtime'
 import { contactBarSlug, isOfferBanner, money, orderLabel, slugify } from '../lib/model'
@@ -43,16 +44,16 @@ const categoryImages: Record<string, string> = {
 }
 function categoryLink(category: string) { return '/san-pham?loai=' + encodeURIComponent(category) }
 export function Brand() {
-  return <Link prefetch={false} className="brand" href="/" aria-label="Phụ Kiện 665, trang chủ">
+  return <IntentLink className="brand" href="/" aria-label="Phụ Kiện 665, trang chủ">
     <span className="brand-mark" aria-hidden="true">665</span><span className="brand-name">Phụ Kiện <b>665</b></span>
-  </Link>
+  </IntentLink>
 }
 export function Search({ query = '', compact = false }: { query?: string; compact?: boolean }) {
-  return <form action="/san-pham" className={'search' + (compact ? ' compact' : '')} role="search">
+  return <Form prefetch={false} action="/san-pham" className={'search' + (compact ? ' compact' : '')} role="search">
     <label className="sr-only" htmlFor={compact ? 'search-top' : 'search-main'}>Tìm phụ kiện</label>
     <input name="q" id={compact ? 'search-top' : 'search-main'} type="search" defaultValue={query} placeholder="Tìm tên phụ kiện, SKU, dòng máy…" />
     <button aria-label="Tìm kiếm" type="submit"><span aria-hidden="true" className="search-icon" /></button>
-  </form>
+  </Form>
 }
 export async function ShopFrame({ children, section = '', contactPreview }: { children: React.ReactNode; section?: string; contactPreview?: Version }) {
   const [banners, publishedProducts, menu] = await Promise.all([
@@ -80,15 +81,15 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
           : <span>Phụ kiện điện thoại · Bán lẻ & bán sỉ</span>}
         <div className="topline-links"><Link prefetch={false} href="/lien-he">Hỗ trợ</Link><Link prefetch={false} href="/tra-cuu">Tra cứu đơn</Link></div>
       </div></div>
-      <div className="head-main wrap"><Brand /><SmartSearch entries={entries}/><div className="header-actions"><CartNav /><details className="mobile-menu"><summary aria-label="Mở menu">☰</summary><div className="mobile-menu-panel">{navigation.map(item=><Link prefetch={false} key={item.href+item.label} href={item.href}>{item.label}</Link>)}</div></details></div></div>
+      <div className="head-main wrap"><Brand /><SmartSearch entries={entries}/><div className="header-actions"><CartNav /><details className="mobile-menu"><summary aria-label="Mở menu">☰</summary><div className="mobile-menu-panel">{navigation.map(item=><IntentLink key={item.href+item.label} href={item.href}>{item.label}</IntentLink>)}</div></details></div></div>
       <div className="nav-border"><nav className="navigation wrap" aria-label="Điều hướng cửa hàng">
-        {navigation.map(item => <Link prefetch={false} key={item.href + item.label} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label}</Link>)}
+        {navigation.map(item => <IntentLink key={item.href + item.label} href={item.href} aria-current={item.href === '/' + section ? 'page' : undefined}>{item.label}</IntentLink>)}
       </nav></div>
     </header>
     {isDraft() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
     {demo() && !isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản thử nghiệm · Giá, tồn kho, phí giao và đơn hàng là dữ liệu thử</div></div>}
     <main id="main">{children}</main>
-    <nav className="mobile-dock" aria-label="Điều hướng nhanh">{[{ href: "/", label: "Trang chủ", icon: "home" }, { href: "/san-pham", label: "Danh mục", icon: "grid" }, { href: "/gio-hang", label: "Giỏ hàng", icon: "cart" }, { href: "/ban-si", label: "Bán sỉ", icon: "box" }, { href: "/lien-he", label: "Hỗ trợ", icon: "message" }].map(item => <Link prefetch={false} key={item.href} href={item.href} aria-current={item.href === "/" + section ? "page" : undefined}><span className={"dock-icon dock-" + item.icon} aria-hidden="true" /><span>{item.label}</span></Link>)}</nav>
+    <nav className="mobile-dock" aria-label="Điều hướng nhanh">{[{ href: "/", label: "Trang chủ", icon: "home" }, { href: "/san-pham", label: "Danh mục", icon: "grid" }, { href: "/gio-hang", label: "Giỏ hàng", icon: "cart" }, { href: "/ban-si", label: "Bán sỉ", icon: "box" }, { href: "/lien-he", label: "Hỗ trợ", icon: "message" }].map(item => <IntentLink key={item.href} href={item.href} aria-current={item.href === "/" + section ? "page" : undefined}><span className={"dock-icon dock-" + item.icon} aria-hidden="true" /><span>{item.label}</span></IntentLink>)}</nav>
     {!section ? <footer className="storefront-footer">
       <div className="wrap footer-grid">
         <div><Brand />{contact?.summary && <p>{contact.summary}</p>}</div>
@@ -283,7 +284,7 @@ export async function Catalog({ query }: { query: Query }) {
   }
   return <div className="wrap inner"><Crumbs title="Phụ kiện" /><div className="page-heading"><h1>{cat || 'Tất cả phụ kiện'}</h1><p>{shown.length} sản phẩm{q ? ' cho “' + q + '”' : ''}{pageCount > 1 && ` · Trang ${page}/${pageCount}`}</p></div>
     <div className="catalog-layout">
-      <FilterDisclosure><form className="filter panel" action="/san-pham">
+      <FilterDisclosure><Form key={JSON.stringify(query)} prefetch={false} className="filter panel" action="/san-pham">
         <h2>Bộ lọc</h2>
         <label>Tìm phụ kiện<input name="q" type="search" defaultValue={q} placeholder="Tên, SKU, dòng máy" /></label>
         <label>Loại phụ kiện<select name="loai" defaultValue={cat}><option value="">Tất cả</option>{categories.map(item => <option key={item}>{item}</option>)}</select></label>
@@ -295,7 +296,7 @@ export async function Catalog({ query }: { query: Query }) {
         {hasPrices ? <><label>Giá tối đa<select name="gia" defaultValue={max}><option value="">Tất cả</option><option value="200000">200.000 ₫</option><option value="400000">400.000 ₫</option><option value="600000">600.000 ₫</option></select></label><label>Sắp xếp<select name="xep" defaultValue={sort}><option value="">Mặc định</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option></select></label></> : <p className="filter-note">Giá đang được cung cấp theo yêu cầu. <Link prefetch={false} className="text-link" href="/ban-si">Nhận báo giá</Link></p>}
         <label className="check"><input type="checkbox" name="ton" value="1" defaultChecked={stock} /> Chỉ hiện còn hàng</label>
         <button className="button primary">Áp dụng</button><Link prefetch={false} href="/san-pham">Xóa bộ lọc</Link>
-      </form></FilterDisclosure>
+      </Form></FilterDisclosure>
       <div className="catalog-results">{shown.length ? <><CatalogCompare products={shown.map(product=>({title:product.title,sku:product.sku,slug:product.slug,category:product.category,price:product.price,summary:cleanSummary(product.summary,product.sku),compatibility:product.compatibility,image:displayProductPhoto(product),colors:productColorOptions(product),specs:compareSpecs(product.body)}))} /><div className="product-grid">{visibleProducts.map(product => <ProductCard product={product} key={product.id} />)}</div>{pageCount > 1 && <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">{page > 1 && <Link prefetch={false} href={pageHref(page - 1)} className="button secondary">‹ Trước</Link>}{Array.from({length:pageCount},(_,i)=>i+1).filter(i=>i===1||i===pageCount||Math.abs(i-page)<=1).map(i=><Link prefetch={false} key={i} className={'button secondary'+(page===i?' is-current':'')} href={pageHref(i)} aria-current={page===i?'page':undefined} aria-label={'Trang '+i}>{i}</Link>)}{page < pageCount && <Link prefetch={false} href={pageHref(page + 1)} className="button secondary">Sau ›</Link>}</nav>}</> : <div className="empty"><h2>Chưa tìm thấy phụ kiện phù hợp</h2><p>Thử tên sản phẩm, mã SKU hoặc bỏ bớt điều kiện lọc.</p><div className="actions"><Link prefetch={false} className="button secondary" href="/san-pham">Xóa bộ lọc</Link><Link prefetch={false} className="button primary" href="/lien-he">Nhờ tư vấn</Link></div></div>}</div>
     </div></div>
 }
