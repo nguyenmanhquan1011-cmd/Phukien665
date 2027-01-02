@@ -1,7 +1,7 @@
 import { StoreError } from './store'
 import type { Store } from './store'
 
-type ContactNotice = { id: string; name: string; phone: string; message: string }
+type ContactNotice = { id: string; name: string; phone: string; message: string; kind: 'wholesale' | 'support' }
 export const zaloConfigured = () => process.env.VERCEL_ENV === 'production' && Boolean(process.env.PK665_ZALO_BOT_TOKEN?.trim())
 
 async function botCall(method: 'getUpdates' | 'sendMessage' | 'getMe' | 'getWebhookInfo', body: Record<string, unknown>) {
@@ -66,7 +66,7 @@ export async function notifyZaloContact(data: Store, contact: ContactNotice) {
   try {
     const chatId = await data.zaloChat()
     if (!chatId) return
-    const header = '🔔 KHÁCH CẦN TƯ VẤN – PHỤ KIỆN 665\nHọ tên: ' + contact.name + '\nSĐT: ' + contact.phone + '\nNhu cầu: '
+    const header = (contact.kind === 'wholesale' ? '🔔 KHÁCH YÊU CẦU BÁO GIÁ – PHỤ KIỆN 665' : '🔔 KHÁCH CẦN TƯ VẤN – PHỤ KIỆN 665') + '\nHọ tên: ' + contact.name + '\nSĐT: ' + contact.phone + '\nNhu cầu: '
     const footer = '\nMã yêu cầu: ' + contact.id + '\nXem đầy đủ: https://phukien665q10.ap.vn/admin/khach-hang'
     const max = Math.max(0, 2000 - header.length - footer.length - 1)
     const message = contact.message.length > max ? contact.message.slice(0, max) + '…' : contact.message
