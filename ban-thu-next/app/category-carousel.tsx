@@ -95,11 +95,15 @@ export function CategoryCarousel({ items }: { items: CategoryItem[] }) {
 
     let frame = 0
     let previousTime: number | null = null
+    let lastPaint = 0
     let startedAt: number | null = null
     const start = phase.current
     const duration = target === null ? 0 : Math.min(850, 350 + Math.abs(target - start) * 120)
 
     function animate(now: number) {
+      // Cap automatic orbit painting at 60fps on 90/120Hz displays; manual gestures remain responsive.
+      if (target === null && now - lastPaint < 15) { frame = requestAnimationFrame(animate); return }
+      lastPaint = now
       if (target !== null) {
         startedAt ??= now
         const progress = Math.min((now - startedAt) / duration, 1)
