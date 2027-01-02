@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { FormEvent, MouseEvent, ReactNode } from 'react'
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
+import Form from 'next/form'
+import type { ComponentProps } from 'react'
 import { useRouter } from 'next/navigation'
 import { money, todayInVietnam } from '../lib/model'
 import type { Product } from '../lib/store'
@@ -46,17 +48,27 @@ export async function post(path: string, body: Record<string, unknown>) {
   if (!response.ok) throw Object.assign(new Error(value.message || 'Yêu cầu chưa được xử lý.'), { lines: value.lines })
   return value
 }
+function NavigationHint() {
+  const { pending } = useLinkStatus()
+  return pending ? <span className="route-pending" role="status" aria-label="Đang mở trang" /> : null
+}
+// Only warm a public destination when the shopper actually shows interest in it.
+export function IntentLink({ children, href, ...props }: ComponentProps<typeof Link>) {
+  const [intent, setIntent] = useState(false)
+  const safe = typeof href === 'string' && /^\/(?:san-pham(?:[/?#]|$)|$)/.test(href)
+  return <Link {...props} href={href} prefetch={safe && intent} onMouseEnter={e=>{props.onMouseEnter?.(e);setIntent(true)}} onFocus={e=>{props.onFocus?.(e);setIntent(true)}}>{children}<NavigationHint /></Link>
+}
 export function CartNav() {
   const cart = useCart()
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
-  return <Link className="cart-nav" href="/gio-hang">
+  return <IntentLink className="cart-nav" href="/gio-hang">
     <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 3h3l3 13h11l3-9H6" />
       <circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none" />
       <circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none" />
     </svg>
     Giỏ hàng <b>{count}</b>
-  </Link>
+  </IntentLink>
 }
 export function ContactTicker({ address, hotline }: { address: string; hotline: string }) {
   const [paused, setPaused] = useState(false)
@@ -74,14 +86,14 @@ export function SmartSearch({ entries, query = '' }: { entries: SearchEntry[]; q
   const [focused,setFocused]=useState(false)
   const [active,setActive]=useState(-1)
   const router=useRouter()
-  const results=value.trim().length>=2 ? entries.map(item=>({item,score:searchRank(item,value)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.item) : []
+  const results=useMemo(()=>focused&&value.trim().length>=2 ? entries.map(item=>({item,score:searchRank(item,value)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.item) : [],[entries,value,focused])
   const show=focused&&value.trim().length>=2
-  return <form className="search compact smart-search" action="/san-pham" role="search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}} onSubmit={e=>{if(show&&active>=0&&results[active]){e.preventDefault();setFocused(false);router.push(results[active].href)}}}>
+  return <Form prefetch={false} className="search compact smart-search" action="/san-pham" role="search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}} onSubmit={e=>{if(show&&active>=0&&results[active]){e.preventDefault();setFocused(false);router.push(results[active].href)}else setFocused(false)}}>
     <label className="sr-only" htmlFor="search-top">Tìm phụ kiện</label>
     <input id="search-top" name="q" type="search" autoComplete="off" value={value} placeholder="Tìm sản phẩm, SKU, công suất…" aria-expanded={show} aria-controls={show?'smart-results':undefined} onFocus={()=>setFocused(true)} onChange={e=>{setValue(e.target.value);setActive(-1);setFocused(true)}} onKeyDown={e=>{if(e.key==='Escape'){setFocused(false);setActive(-1)}else if(e.key==='ArrowDown'&&results.length){e.preventDefault();setFocused(true);setActive(i=>(i+1)%results.length)}else if(e.key==='ArrowUp'&&results.length){e.preventDefault();setActive(i=>(i<=0?results.length-1:i-1))}}}/>
     <button aria-label="Tìm kiếm" type="submit"><span className="search-icon" aria-hidden="true"/></button>
-    {show&&<div className="smart-results" id="smart-results"><div className="smart-heading">Gợi ý sản phẩm</div>{results.length?results.map((item,i)=><Link key={item.sku} className={'smart-result'+(active===i?' active':'')} href={item.href} onClick={()=>setFocused(false)}>{item.image&&<img src={item.image} alt="" width="48" height="48"/>}<span><b>{item.title}</b><small>{item.sku} · {item.category}</small></span></Link>):<p>Chưa có kết quả phù hợp. Thử tên hoặc mã sản phẩm khác.</p>}<Link className="smart-all" href={'/san-pham?q='+encodeURIComponent(value)} onClick={()=>setFocused(false)}>Xem tất cả kết quả →</Link></div>}
-  </form>
+    {show&&<div className="smart-results" id="smart-results"><div className="smart-heading">Gợi ý sản phẩm</div>{results.length?results.map((item,i)=><IntentLink key={item.sku} className={'smart-result'+(active===i?' active':'')} href={item.href} onClick={()=>setFocused(false)}>{item.image&&<img src={item.image} alt="" width="48" height="48" decoding="async"/>}<span><b>{item.title}</b><small>{item.sku} · {item.category}</small></span></IntentLink>):<p>Chưa có kết quả phù hợp. Thử tên hoặc mã sản phẩm khác.</p>}<IntentLink className="smart-all" href={'/san-pham?q='+encodeURIComponent(value)} onClick={()=>setFocused(false)}>Xem tất cả kết quả →</IntentLink></div>}
+  </Form>
 }
 export function ProductGallery({ photos, title, emptyLabel }: { photos: {src:string;label:string}[]; title:string; emptyLabel?:string }) {
   const [active,setActive]=useState(0)
