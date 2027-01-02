@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { money, todayInVietnam } from '../lib/model'
@@ -276,4 +276,111 @@ export function LegacyNavigation() {
     if (path && (window.location.pathname === '/' || window.location.pathname.startsWith('/demo-ban-moi'))) router.replace(path)
   }, [router])
   return null
+}
+
+type DetailPhoto = { src: string; label: string }
+export type FastDetailRecord = {
+  product: Pick<Product, 'id' | 'sku' | 'slug' | 'title' | 'price' | 'stock' | 'category' | 'variant'>
+  variantKey: string
+  summary: string
+  compatibility: string
+  keySpecs: Spec[]
+  specs: Spec[]
+  defaultPhotos: DetailPhoto[]
+  colorPhotos: Record<string, string>
+}
+
+function resolveDetail(records: FastDetailRecord[], slug: string, color: string) {
+  const route = records.find(entry => entry.product.slug === slug) || records[0]
+  // A published SKU carrying this color is authoritative. Never substitute another color.
+  const record = color ? records.find(entry => entry.variantKey === color) || route : route
+  return { record, color: color || record.variantKey }
+}
+
+export function FastProductDetail({ records, colors, initialSlug, initialColor, preview }: {
+  records: FastDetailRecord[]; colors: ColorOption[]; initialSlug: string; initialColor: string; preview: boolean
+}) {
+  const [selection, setSelection] = useState({ slug: initialSlug, color: initialColor })
+  const [galleryIndex, setGalleryIndex] = useState(0)
+  const [warm, setWarm] = useState(false)
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({})
+  const [failed, setFailed] = useState<Record<string, boolean>>({})
+  const { record, color } = resolveDetail(records, selection.slug, selection.color)
+  const { product, keySpecs, specs } = record
+  const selected = colors.find(option => option.key === color)
+  const exact = selected ? record.colorPhotos[selected.key] : undefined
+  const photos = selected ? exact ? [{ src: exact, label: 'Màu ' + selected.name }] : [] : record.defaultPhotos
+  const activePhoto = photos[galleryIndex] || photos[0]
+  const initial = resolveDetail(records, initialSlug, initialColor)
+  const initialImage = colors.some(option => option.key === initial.color) ? initial.record.colorPhotos[initial.color] : initial.record.defaultPhotos[0]?.src
+  const pool = [...new Set(records.flatMap(entry => [...entry.defaultPhotos.map(photo => photo.src), ...Object.values(entry.colorPhotos)]).filter(Boolean))]
+  // Keep these image elements mounted. A color switch only toggles visibility, including no-store CMS images.
+  const sources = [...new Set([activePhoto?.src, initialImage, ...(warm ? pool.slice(0, 12) : [])].filter((src): src is string => Boolean(src)))]
+  const title = selected && !product.title.toLocaleLowerCase('vi').endsWith(selected.name.toLocaleLowerCase('vi'))
+    ? product.title + ' màu ' + selected.name.toLocaleLowerCase('vi') : product.title
+  const colorQuery = selected ? '&mau=' + encodeURIComponent(selected.key) : ''
+  const inquiryHref = '/lien-he?san-pham=' + encodeURIComponent(product.slug) + colorQuery
+  const wholesaleHref = '/ban-si?san-pham=' + encodeURIComponent(product.slug) + colorQuery
+  useEffect(() => {
+    // Start warming after hydration; the primary image retains high priority.
+    setWarm(true)
+    function restore() {
+      const slug = decodeURIComponent(window.location.pathname.split('/').filter(Boolean).at(-1) || '')
+      if (!records.some(entry => entry.product.slug === slug)) return
+      const key = new URLSearchParams(window.location.search).get('mau') || ''
+      setSelection({ slug, color: colors.some(option => option.key === key) ? key : '' })
+      setGalleryIndex(0)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [records, colors])
+  useEffect(() => { document.title = title + ' | Phụ Kiện 665' }, [title])
+
+  function choose(event: MouseEvent<HTMLAnchorElement>, slug: string, key: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    const href = '/san-pham/' + encodeURIComponent(slug) + (key ? '?mau=' + encodeURIComponent(key) : '')
+    setSelection({ slug, color: key })
+    setGalleryIndex(0)
+    if (window.location.pathname + window.location.search !== href) window.history.pushState(null, '', href)
+  }
+  return <>
+    <div className="detail-grid">
+      <div className="detail-gallery">
+        <div className="detail-photo" aria-busy={Boolean(activePhoto && !loaded[activePhoto.src] && !failed[activePhoto.src])}>
+          {sources.map(src => {
+            const active = src === activePhoto?.src
+            return <img key={src} src={src} alt={active ? title + ' – ' + (activePhoto?.label || '') : ''} width="760" height="650"
+              fetchPriority={active ? 'high' : 'low'} loading="eager" decoding="async"
+              ref={element => { if (element?.complete && element.naturalWidth) setLoaded(old => old[src] ? old : { ...old, [src]: true }) }}
+              onLoad={() => setLoaded(old => old[src] ? old : { ...old, [src]: true })}
+              onError={() => setFailed(old => old[src] ? old : { ...old, [src]: true })}
+              style={{ display: active && !failed[src] ? undefined : 'none' }} aria-hidden={!active} />
+          })}
+          {!activePhoto || failed[activePhoto.src] ? <span className="missing-image" role="status">{selected ? 'Chưa có ảnh thực tế màu ' + selected.name : 'Đang cập nhật ảnh'}</span>
+            : selection.slug !== initialSlug || selection.color !== initialColor ? !loaded[activePhoto.src] && <span className="missing-image" role="status">Đang tải ảnh {selected ? 'màu ' + selected.name : 'sản phẩm'}…</span> : null}
+        </div>
+        {photos.length > 1 && <div className="gallery-thumbs" aria-label="Ảnh sản phẩm">{photos.map((photo, i) => <button key={photo.src} type="button" aria-pressed={galleryIndex === i} onClick={() => setGalleryIndex(i)}><img src={photo.src} alt="" width="64" height="64" loading="lazy" decoding="async"/><span>{photo.label}</span></button>)}</div>}
+      </div>
+      <div className="detail-info">
+        <span className="eyebrow">{product.category} · {product.sku}</span>
+        <h1>{title}</h1><p className="detail-summary">{record.summary}</p>
+        {keySpecs.length > 0 && <div className="detail-key-specs">{keySpecs.slice(0, 3).map(spec => <div key={spec.label}><small>{spec.label}</small><b>{spec.value}</b></div>)}</div>}
+        {records.length > 1 && <div className="compatibility"><b>Chọn biến thể</b><nav className="variant-list" aria-label="Biến thể sản phẩm">{records.map(entry =>
+          <a className="button secondary" key={entry.product.id} href={'/san-pham/' + entry.product.slug} aria-current={entry.product.id === product.id ? 'page' : undefined}
+            onClick={event => choose(event, entry.product.slug, '')}>{entry.product.variant || entry.product.sku}</a>)}</nav></div>}
+        {colors.length > 0 && <div className="compatibility color-select"><b>Chọn màu sắc{selected ? ': ' + selected.name : ''}</b><nav className="variant-list" aria-label="Màu sắc">{colors.map(option => {
+          const target = records.find(entry => entry.variantKey === option.key)?.product.slug || selection.slug
+          return <a className="button secondary" key={option.key} href={'/san-pham/' + target + '?mau=' + encodeURIComponent(option.key)} aria-current={selected?.key === option.key ? 'page' : undefined}
+            onClick={event => choose(event, target, option.key)}><span className="swatch" style={{ background: option.swatch }} aria-hidden="true"/>{option.name}</a>
+        })}</nav>{selected && !exact && <p className="color-photo-note">Chưa có ảnh thực tế của màu này. Liên hệ để xác nhận ảnh và tồn kho.</p>}</div>}
+        <strong className="detail-price">{product.price === null ? 'Liên hệ để nhận giá' : money(product.price)}</strong>
+        {product.price !== null && <p className="stock">{product.stock ? 'Còn ' + product.stock + ' sản phẩm' : 'Tạm hết hàng'}</p>}
+        <div className="compatibility"><b>Tương thích và phân loại</b>{colors.length > 0 && <p>Màu catalogue: {colors.map(option => option.name).join(', ')}{selected ? ' · Đã chọn: ' + selected.name : ''}</p>}<p>{record.compatibility || 'Kiểm tra chuẩn kết nối và dòng thiết bị của bạn trước khi đặt.'}</p><Link prefetch={false} href={inquiryHref}>Hỏi về dòng máy <span aria-hidden="true">↗</span></Link></div>
+        <div className="detail-actions">{product.price === null || selection.color ? <Link prefetch={false} className="button primary" href={inquiryHref}>{product.price === null ? 'Hỏi giá sản phẩm' : 'Xác nhận màu đã chọn'}</Link> : <AddToCart key={product.id} product={product} preview={preview}/>}<Link prefetch={false} className="button secondary" href={wholesaleHref}>Báo giá sỉ</Link></div>
+        <div className="detail-assurance"><b>Hỗ trợ trực tiếp tại Phụ Kiện 665</b><div className="assurance-links"><Link prefetch={false} href={inquiryHref}>Tư vấn tương thích</Link><Link prefetch={false} href={inquiryHref}>Hỏi chính sách bảo hành</Link><Link prefetch={false} href="/tra-cuu">Tra cứu đơn hàng</Link></div><p>Giá, tồn kho, vận chuyển và bảo hành cần được xác nhận theo từng mẫu.</p></div>
+      </div>
+    </div>
+    {specs.length > 0 && <article className="panel description"><h2>Thông tin sản phẩm</h2><dl className="spec-table">{specs.map((row,index) => <div key={index}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></article>}
+  </>
 }
