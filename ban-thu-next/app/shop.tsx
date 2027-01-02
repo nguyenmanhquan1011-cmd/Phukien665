@@ -60,6 +60,8 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     contactPreview ? Promise.resolve([contactPreview]) : publicContent('banner'), publicProducts(), publicContent('menu'),
   ])
   const contact = contactPreview ?? banners.find(item => item.slug === contactBarSlug)
+  const contactPhones = [...new Set((contact?.body.match(/\b0(?:[ .]?\d){9}\b/g) || []).map(phone => phone.replace(/\D/g, '')))]
+  const zaloPhone = contactPhones[0]
   const entries = publishedProducts.map(product=>({title:product.title,sku:product.sku,category:product.category,image:displayProductPhoto(product)||'',href:'/san-pham/'+product.slug,text:searchText(product,productColorOptions(product))}))
   const approvedMenu = menu.flatMap(item => {
     try {
@@ -88,8 +90,18 @@ export async function ShopFrame({ children, section = '', contactPreview }: { ch
     </header>
     {isDraft() && <div className="demo-strip"><div className="wrap">Bản xem trước · Duyệt giao diện và danh mục</div></div>}
     {demo() && !isReadOnlyPreview() && <div className="demo-strip"><div className="wrap">Bản thử nghiệm · Giá, tồn kho, phí giao và đơn hàng là dữ liệu thử</div></div>}
+    {!['thanh-toan','gio-hang','tra-cuu'].includes(section) && <section className="consult-banner" aria-label="Tư vấn và báo giá">
+      <div className="wrap consult-banner-inner">
+        <div className="consult-banner-copy"><strong>Cần tư vấn chọn mẫu?</strong><span>Hỏi giá lẻ, giá sỉ và chọn đúng phụ kiện.</span></div>
+        <div className="consult-banner-actions">
+          <Link prefetch={false} className="consult-cta consult-advice" href="/lien-he"><span className="consult-icon" aria-hidden="true">?</span><span>Tư vấn chọn mẫu</span></Link>
+          <Link prefetch={false} className="consult-cta consult-quote" href="/ban-si"><span className="consult-icon" aria-hidden="true">₫</span><span>Yêu cầu báo giá</span></Link>
+          {zaloPhone ? <a className="consult-cta consult-zalo" href={'https://zalo.me/' + zaloPhone} target="_blank" rel="noopener noreferrer" aria-label={'Chat Zalo cửa hàng ' + zaloPhone + ' (mở cửa sổ mới)'}><span className="consult-icon consult-chat-icon" aria-hidden="true">Zalo</span><span>Chat Zalo <small>{zaloPhone}</small></span></a> : <Link prefetch={false} className="consult-cta consult-zalo" href="/lien-he"><span className="consult-icon consult-chat-icon" aria-hidden="true">Zalo</span><span>Liên hệ Zalo</span></Link>}
+        </div>
+      </div>
+    </section>}
     <main id="main">{children}</main>
-    <nav className="mobile-dock" aria-label="Điều hướng nhanh">{[{ href: "/", label: "Trang chủ", icon: "home" }, { href: "/san-pham", label: "Danh mục", icon: "grid" }, { href: "/gio-hang", label: "Giỏ hàng", icon: "cart" }, { href: "/ban-si", label: "Bán sỉ", icon: "box" }, { href: "/lien-he", label: "Hỗ trợ", icon: "message" }].map(item => <IntentLink key={item.href} href={item.href} aria-current={item.href === "/" + section ? "page" : undefined}><span className={"dock-icon dock-" + item.icon} aria-hidden="true" /><span>{item.label}</span></IntentLink>)}</nav>
+    <nav className="mobile-dock" aria-label="Điều hướng nhanh">{[{ href: "/", label: "Trang chủ", icon: "home" }, { href: "/san-pham", label: "Danh mục", icon: "grid" }, { href: "/gio-hang", label: "Giỏ hàng", icon: "cart" }, { href: "/ban-si", label: "Báo giá", icon: "box" }, { href: "/lien-he", label: "Tư vấn", icon: "message" }].map(item => <IntentLink key={item.href} href={item.href} className={item.icon === "message" ? "dock-consult" : item.icon === "box" ? "dock-quote" : undefined} aria-current={item.href === "/" + section ? "page" : undefined}><span className={"dock-icon dock-" + item.icon} aria-hidden="true" /><span>{item.label}</span></IntentLink>)}</nav>
     {!section ? <footer className="storefront-footer">
       <div className="wrap footer-grid">
         <div><Brand />{contact?.summary && <p>{contact.summary}</p>}</div>
@@ -191,7 +203,7 @@ export async function Home({ preview }: { preview?: Version }) {
           <h1>{hero ? hero.title : showSampleArt ? <>Phụ kiện chuẩn.<br /><em>Chọn đúng gu.</em></> : <>Phụ kiện cho<br /><em>thiết bị của bạn.</em></>}</h1>
           {!mobileImage && <p>{hero?.summary || 'Tìm củ sạc, cáp, tai nghe và pin dự phòng theo dòng máy hoặc mã sản phẩm.'}</p>}
           <div className="actions"><Link prefetch={false} className="button primary hero-button" href="/san-pham">Khám phá phụ kiện <span aria-hidden="true">→</span></Link>
-            <Link prefetch={false} className="hero-secondary" href="/ban-si">Nhận báo giá sỉ <span aria-hidden="true">↗</span></Link></div>
+            <Link prefetch={false} className="hero-secondary hero-quote" href="/ban-si">Nhận báo giá sỉ <span aria-hidden="true">↗</span></Link></div>
         </div>
         {heroImage && <picture className={'hero-art' + (!hero?.image ? ' sample' : '')}>
           {mobileImage && <source media={mobileHeroMedia} srcSet={publicImageSet(mobileImage, '100vw') || mobileImage} sizes="100vw" />}
@@ -199,7 +211,7 @@ export async function Home({ preview }: { preview?: Version }) {
         </picture>}
         {mobileImage && <div className="hero-scene-message">
           {hero?.summary && <p>{hero.summary.split(/(?<=[.!?])\s+/).map((line, index) => <span key={index}>{line}</span>)}</p>}
-          <Link prefetch={false} className="hero-secondary" href="/lien-he">Tư vấn chọn mẫu <span aria-hidden="true">↗</span></Link>
+          <Link prefetch={false} className="hero-secondary hero-consult" href="/lien-he">Tư vấn chọn mẫu <span aria-hidden="true">↗</span></Link>
         </div>}
       </div>
     </section>
@@ -383,7 +395,7 @@ export async function PublicSection({ path, query }: { path: string[]; query: Qu
     const color = selectedColor ? ' màu ' + selectedColor.name.toLowerCase() : ''
     const inquiry = item ? 'Tôi muốn hỏi giá ' + item.title + color + ' (' + item.sku + ').' : requested === 'nano-e3c-20w' ? 'Tôi muốn hỏi giá ' + nanoTitle + '.' : param(query, 'noi-dung') ?? ''
     const contact = (await data.publicItems('banner')).find(item => item.slug === contactBarSlug)
-    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(product=>({sku:product.sku,title:product.title,slug:product.slug,image:displayProductPhoto(product),colors:productColorOptions(product)})) : []} initialSku={item?.sku} initialColor={selectedColor?.key} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button secondary" href={"https://zalo.me/" + phone.replace(/\D/g, "")}>Zalo</a></div>)}</aside></div>
+    content = <div className="contact-grid"><ContactForm wholesale={section === 'ban-si'} inquiry={inquiry} preview={isDraft()} products={section === "ban-si" ? allProducts.map(product=>({sku:product.sku,title:product.title,slug:product.slug,image:displayProductPhoto(product),colors:productColorOptions(product)})) : []} initialSku={item?.sku} initialColor={selectedColor?.key} /><aside className="panel contact-aside"><h2>{section === 'ban-si' ? 'Nhập hàng cùng 665' : 'Liên hệ cửa hàng'}</h2><p>{section === 'ban-si' ? 'Chọn sản phẩm và số lượng để nhân viên phản hồi báo giá phù hợp.' : 'Gửi tên sản phẩm hoặc dòng máy để chúng em tư vấn đúng phụ kiện.'}</p>{contact?.summary && <p>{contact.summary}</p>}{contact?.body.match(/\b0(?:[ .]?\d){9}\b/g)?.map(phone => <div className="contact-channels" key={phone}><a className="button primary" href={"tel:" + phone.replace(/\D/g, "")}>Gọi {phone}</a><a className="button contact-zalo-button" href={"https://zalo.me/" + phone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer">Chat Zalo {phone}</a></div>)}</aside></div>
   }
   else if (section === 'linh-kien') {
     const groups=['Pin điện thoại','Màn hình','Kính ép','Cảm ứng','Cụm chân sạc','Loa điện thoại']
