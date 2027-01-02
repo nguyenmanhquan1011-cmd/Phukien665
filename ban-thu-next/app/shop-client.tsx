@@ -264,7 +264,7 @@ export function ContactForm({ wholesale, inquiry, preview = false, products = []
     } catch (problem) { setError((problem as Error).message) } finally { setBusy(false) }
   }
   if (result) return <div className="notice" role="status"><b>{preview?'Kiểm thử hoàn tất – chưa gửi yêu cầu thật.':'Đã tiếp nhận yêu cầu.'}</b>{!preview&&<><br/>Mã liên hệ: {result}</>}<div className="actions"><Link className="button secondary" href="/san-pham">Tiếp tục xem sản phẩm</Link>{preview&&<button type="button" className="button secondary" onClick={()=>setResult('')}>Quay lại biểu mẫu</button>}</div></div>
-  return <form className="panel form-grid" onSubmit={submit} onChange={() => setKey('')}>
+  return <form id={wholesale ? "yeu-cau-bao-gia" : undefined} className="panel form-grid" onSubmit={submit} onChange={() => setKey('')}>
     <label>Họ tên<input required name="name" maxLength={120} autoComplete="name" placeholder="Tên người liên hệ" /></label>
     <label>Số điện thoại<input required name="phone" type="tel" minLength={8} maxLength={24} autoComplete="tel" placeholder="Số điện thoại hoặc Zalo" /></label>
     {wholesale && products.length > 0 && <div className="quote-builder"><h2>Chọn sản phẩm cần báo giá</h2>
